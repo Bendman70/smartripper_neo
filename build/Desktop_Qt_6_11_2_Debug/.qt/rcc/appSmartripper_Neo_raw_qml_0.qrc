@@ -1,0 +1,15 @@
+<RCC>
+  <qresource prefix="/qt/qml/Smartripper_Neo/">
+    <file alias="src/qml/Main.qml">/home/joern/project/Smartripper_Neo/src/qml/Main.qml</file>
+    <file alias="src/qml/panels/SourcePanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/SourcePanel.qml</file>
+    <file alias="src/qml/panels/ButtonbarPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/ButtonbarPanel.qml</file>
+    <file alias="src/qml/panels/ConsolePanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/ConsolePanel.qml</file>
+    <file alias="src/qml/panels/TargetPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml</file>
+    <file alias="src/qml/themes/TronTheme.qml">/home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml</file>
+    <file alias="src/qml/panels/ProgressPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml</file>
+    <file alias="src/qml/dialogs/DriveSelectDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml</file>
+    <file alias="src/qml/dialogs/FilterChooseDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml</file>
+    <file alias="src/qml/panels/WorkerPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml</file>
+  </qresource>
+</RCC>
+

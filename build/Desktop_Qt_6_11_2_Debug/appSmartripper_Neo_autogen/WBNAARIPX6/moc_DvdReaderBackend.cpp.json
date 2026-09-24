@@ -1,0 +1,299 @@
+{
+    "classes": [
+        {
+            "className": "DvdReaderBackend",
+            "enums": [
+                {
+                    "isClass": false,
+                    "isFlag": false,
+                    "lineNumber": 59,
+                    "name": "OperationMode",
+                    "values": [
+                        "ModeMovie",
+                        "ModeSeries",
+                        "ModeBackup"
+                    ]
+                }
+            ],
+            "lineNumber": 50,
+            "methods": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "index",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 5,
+                    "lineNumber": 75,
+                    "name": "selectStreamForFilters",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 6,
+                    "lineNumber": 76,
+                    "name": "prepareFilterOptionsForActiveStream",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "filterId",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 7,
+                    "lineNumber": 77,
+                    "name": "addFilterToActiveStream",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "filterIndex",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 8,
+                    "lineNumber": 78,
+                    "name": "removeSelectedFilter",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "strDevicePath",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 9,
+                    "lineNumber": 79,
+                    "name": "openAndParseDvd",
+                    "returnType": "bool"
+                },
+                {
+                    "access": "public",
+                    "index": 10,
+                    "lineNumber": 80,
+                    "name": "getSystemMountPoint",
+                    "returnType": "QString"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "mountPath",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 11,
+                    "lineNumber": 81,
+                    "name": "parseDvdMetadata",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 12,
+                    "lineNumber": 82,
+                    "name": "loadDvdData",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "titleIndex",
+                            "type": "int"
+                        },
+                        {
+                            "name": "pgcIndex",
+                            "type": "int"
+                        },
+                        {
+                            "name": "angleIndex",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 13,
+                    "lineNumber": 83,
+                    "name": "selectTitleOrAngle",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "mode",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 14,
+                    "lineNumber": 84,
+                    "name": "setOperationMode",
+                    "returnType": "void"
+                }
+            ],
+            "object": true,
+            "properties": [
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 0,
+                    "lineNumber": 52,
+                    "name": "dvdTitle",
+                    "notify": "dvdTitleChanged",
+                    "override": false,
+                    "read": "getDvdTitle",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QString",
+                    "user": false,
+                    "virtual": false
+                },
+                {
+                    "constant": true,
+                    "designable": true,
+                    "final": false,
+                    "index": 1,
+                    "lineNumber": 53,
+                    "name": "titleModel",
+                    "override": false,
+                    "read": "titleModel",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QAbstractListModel*",
+                    "user": false,
+                    "virtual": false
+                },
+                {
+                    "constant": true,
+                    "designable": true,
+                    "final": false,
+                    "index": 2,
+                    "lineNumber": 54,
+                    "name": "chapterModel",
+                    "override": false,
+                    "read": "chapterModel",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "ChapterModel*",
+                    "user": false,
+                    "virtual": false
+                },
+                {
+                    "constant": true,
+                    "designable": true,
+                    "final": false,
+                    "index": 3,
+                    "lineNumber": 55,
+                    "name": "combinedStreamModel",
+                    "override": false,
+                    "read": "combinedStreamModel",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "CombinedStreamModel*",
+                    "user": false,
+                    "virtual": false
+                },
+                {
+                    "constant": true,
+                    "designable": true,
+                    "final": false,
+                    "index": 4,
+                    "lineNumber": 56,
+                    "name": "filterManager",
+                    "override": false,
+                    "read": "filterManager",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "StreamFilterManager*",
+                    "user": false,
+                    "virtual": false
+                }
+            ],
+            "qualifiedClassName": "DvdReaderBackend",
+            "signals": [
+                {
+                    "access": "public",
+                    "index": 0,
+                    "lineNumber": 87,
+                    "name": "dvdTitleChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "message",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 88,
+                    "name": "appendToConsole",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "mode",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 2,
+                    "lineNumber": 89,
+                    "name": "operationModeChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "titleIndex",
+                            "type": "int"
+                        },
+                        {
+                            "name": "pgcIndex",
+                            "type": "int"
+                        },
+                        {
+                            "name": "angleIndex",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 3,
+                    "lineNumber": 90,
+                    "name": "requestTreeSelection",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 4,
+                    "lineNumber": 91,
+                    "name": "combinedStreamModelChanged",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QObject"
+                }
+            ]
+        }
+    ],
+    "inputFile": "DvdReaderBackend.h",
+    "outputRevision": 69
+}

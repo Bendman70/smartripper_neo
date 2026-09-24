@@ -1,0 +1,37 @@
+{
+    "classes": [
+        {
+            "className": "CombinedStreamModel",
+            "enums": [
+                {
+                    "isClass": false,
+                    "isFlag": false,
+                    "lineNumber": 10,
+                    "name": "StreamRoles",
+                    "values": [
+                        "IsCheckedRole",
+                        "StreamTypeRole",
+                        "StreamIdRole",
+                        "LangNameRole",
+                        "Details1Role",
+                        "Details2Role",
+                        "Details3Role",
+                        "IsSelectedRole",
+                        "OriginalIndexRole"
+                    ]
+                }
+            ],
+            "lineNumber": 7,
+            "object": true,
+            "qualifiedClassName": "CombinedStreamModel",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QAbstractListModel"
+                }
+            ]
+        }
+    ],
+    "inputFile": "CombinedStreamModel.h",
+    "outputRevision": 69
+}

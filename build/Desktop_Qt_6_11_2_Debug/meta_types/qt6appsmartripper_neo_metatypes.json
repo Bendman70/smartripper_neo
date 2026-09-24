@@ -1,0 +1,782 @@
+[
+    {
+        "classes": [
+            {
+                "className": "ChapterModel",
+                "lineNumber": 15,
+                "object": true,
+                "qualifiedClassName": "ChapterModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QAbstractListModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "ChapterModel.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "CombinedStreamModel",
+                "enums": [
+                    {
+                        "isClass": false,
+                        "isFlag": false,
+                        "lineNumber": 10,
+                        "name": "StreamRoles",
+                        "values": [
+                            "IsCheckedRole",
+                            "StreamTypeRole",
+                            "StreamIdRole",
+                            "LangNameRole",
+                            "Details1Role",
+                            "Details2Role",
+                            "Details3Role",
+                            "IsSelectedRole",
+                            "OriginalIndexRole"
+                        ]
+                    }
+                ],
+                "lineNumber": 7,
+                "object": true,
+                "qualifiedClassName": "CombinedStreamModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QAbstractListModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "CombinedStreamModel.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "DriveManager",
+                "lineNumber": 6,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "targetPath",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 11,
+                        "name": "ejectDisk",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "isCloned": true,
+                        "lineNumber": 11,
+                        "name": "ejectDisk",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "devicePath",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 12,
+                        "name": "getSystemMountPoint",
+                        "returnType": "QString"
+                    },
+                    {
+                        "access": "public",
+                        "index": 3,
+                        "isCloned": true,
+                        "lineNumber": 12,
+                        "name": "getSystemMountPoint",
+                        "returnType": "QString"
+                    }
+                ],
+                "object": true,
+                "qualifiedClassName": "DriveManager",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "DriveManager.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "DvdReaderBackend",
+                "enums": [
+                    {
+                        "isClass": false,
+                        "isFlag": false,
+                        "lineNumber": 59,
+                        "name": "OperationMode",
+                        "values": [
+                            "ModeMovie",
+                            "ModeSeries",
+                            "ModeBackup"
+                        ]
+                    }
+                ],
+                "lineNumber": 50,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "index",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 5,
+                        "lineNumber": 75,
+                        "name": "selectStreamForFilters",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 6,
+                        "lineNumber": 76,
+                        "name": "prepareFilterOptionsForActiveStream",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filterId",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 7,
+                        "lineNumber": 77,
+                        "name": "addFilterToActiveStream",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filterIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 8,
+                        "lineNumber": 78,
+                        "name": "removeSelectedFilter",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "strDevicePath",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 9,
+                        "lineNumber": 79,
+                        "name": "openAndParseDvd",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "index": 10,
+                        "lineNumber": 80,
+                        "name": "getSystemMountPoint",
+                        "returnType": "QString"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "mountPath",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 11,
+                        "lineNumber": 81,
+                        "name": "parseDvdMetadata",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 12,
+                        "lineNumber": 82,
+                        "name": "loadDvdData",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "titleIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "pgcIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "angleIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 13,
+                        "lineNumber": 83,
+                        "name": "selectTitleOrAngle",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "mode",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 14,
+                        "lineNumber": 84,
+                        "name": "setOperationMode",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "properties": [
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 0,
+                        "lineNumber": 52,
+                        "name": "dvdTitle",
+                        "notify": "dvdTitleChanged",
+                        "override": false,
+                        "read": "getDvdTitle",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QString",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": true,
+                        "designable": true,
+                        "final": false,
+                        "index": 1,
+                        "lineNumber": 53,
+                        "name": "titleModel",
+                        "override": false,
+                        "read": "titleModel",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QAbstractListModel*",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": true,
+                        "designable": true,
+                        "final": false,
+                        "index": 2,
+                        "lineNumber": 54,
+                        "name": "chapterModel",
+                        "override": false,
+                        "read": "chapterModel",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "ChapterModel*",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": true,
+                        "designable": true,
+                        "final": false,
+                        "index": 3,
+                        "lineNumber": 55,
+                        "name": "combinedStreamModel",
+                        "override": false,
+                        "read": "combinedStreamModel",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "CombinedStreamModel*",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": true,
+                        "designable": true,
+                        "final": false,
+                        "index": 4,
+                        "lineNumber": 56,
+                        "name": "filterManager",
+                        "override": false,
+                        "read": "filterManager",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "StreamFilterManager*",
+                        "user": false,
+                        "virtual": false
+                    }
+                ],
+                "qualifiedClassName": "DvdReaderBackend",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 87,
+                        "name": "dvdTitleChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "message",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 88,
+                        "name": "appendToConsole",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "mode",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 89,
+                        "name": "operationModeChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "titleIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "pgcIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "angleIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 3,
+                        "lineNumber": 90,
+                        "name": "requestTreeSelection",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 4,
+                        "lineNumber": 91,
+                        "name": "combinedStreamModelChanged",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "DvdReaderBackend.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "RipManager",
+                "lineNumber": 7,
+                "object": true,
+                "properties": [
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 0,
+                        "lineNumber": 11,
+                        "name": "isRipping",
+                        "notify": "isRippingChanged",
+                        "override": false,
+                        "read": "isRipping",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "bool",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 1,
+                        "lineNumber": 12,
+                        "name": "progressPercent",
+                        "notify": "progressChanged",
+                        "override": false,
+                        "read": "progressPercent",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "double",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 2,
+                        "lineNumber": 13,
+                        "name": "bytesRead",
+                        "notify": "progressChanged",
+                        "override": false,
+                        "read": "bytesRead",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "qint64",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 3,
+                        "lineNumber": 14,
+                        "name": "bytesTotal",
+                        "notify": "progressChanged",
+                        "override": false,
+                        "read": "bytesTotal",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "qint64",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 4,
+                        "lineNumber": 15,
+                        "name": "bytesPerSecond",
+                        "notify": "progressChanged",
+                        "override": false,
+                        "read": "bytesPerSecond",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "double",
+                        "user": false,
+                        "virtual": false
+                    }
+                ],
+                "qualifiedClassName": "RipManager",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 34,
+                        "name": "isRippingChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "lineNumber": 35,
+                        "name": "progressChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "success",
+                                "type": "bool"
+                            },
+                            {
+                                "name": "message",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 36,
+                        "name": "ripFinished",
+                        "returnType": "void"
+                    }
+                ],
+                "slots": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "sourcePath",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "targetPath",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "dvdName",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 3,
+                        "lineNumber": 29,
+                        "name": "startRip",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 4,
+                        "lineNumber": 31,
+                        "name": "cancelRip",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "RipManager.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "StreamFilterManager",
+                "lineNumber": 21,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "streamIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "streamType",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 33,
+                        "name": "setActiveStream",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 3,
+                        "lineNumber": 34,
+                        "name": "prepareOptions",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filterId",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 4,
+                        "lineNumber": 35,
+                        "name": "addFilter",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filterIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 5,
+                        "lineNumber": 36,
+                        "name": "removeFilter",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 6,
+                        "lineNumber": 37,
+                        "name": "clearAll",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "properties": [
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 0,
+                        "lineNumber": 23,
+                        "name": "activeFilterModel",
+                        "notify": "activeFilterModelChanged",
+                        "override": false,
+                        "read": "activeFilterModel",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QVariantList",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 1,
+                        "lineNumber": 24,
+                        "name": "availableFilterOptions",
+                        "notify": "availableFilterOptionsChanged",
+                        "override": false,
+                        "read": "availableFilterOptions",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QVariantList",
+                        "user": false,
+                        "virtual": false
+                    }
+                ],
+                "qualifiedClassName": "StreamFilterManager",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 40,
+                        "name": "activeFilterModelChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "lineNumber": 41,
+                        "name": "availableFilterOptionsChanged",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "StreamFilterManager.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "TitleTreeModel",
+                "lineNumber": 21,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "row",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 47,
+                        "name": "toggleNode",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "rowIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 48,
+                        "name": "setSelectedNode",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "titleIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "pgcIndex",
+                                "type": "int"
+                            },
+                            {
+                                "name": "angleIndex",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 49,
+                        "name": "selectNodeByIndices",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "qualifiedClassName": "TitleTreeModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QAbstractListModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "TitleTreeModel.h",
+        "outputRevision": 69
+    }
+]

@@ -1,0 +1,15 @@
+module Smartripper_Neo
+typeinfo appSmartripper_Neo.qmltypes
+prefer :/qt/qml/Smartripper_Neo/
+Main 254.0 src/qml/Main.qml
+SourcePanel 254.0 src/qml/panels/SourcePanel.qml
+ButtonbarPanel 254.0 src/qml/panels/ButtonbarPanel.qml
+ConsolePanel 254.0 src/qml/panels/ConsolePanel.qml
+TargetPanel 254.0 src/qml/panels/TargetPanel.qml
+TronTheme 254.0 src/qml/themes/TronTheme.qml
+ProgressPanel 254.0 src/qml/panels/ProgressPanel.qml
+DriveSelectDialog 254.0 src/qml/dialogs/DriveSelectDialog.qml
+FilterChooseDialog 254.0 src/qml/dialogs/FilterChooseDialog.qml
+WorkerPanel 254.0 src/qml/panels/WorkerPanel.qml
+depends QtQuick
+

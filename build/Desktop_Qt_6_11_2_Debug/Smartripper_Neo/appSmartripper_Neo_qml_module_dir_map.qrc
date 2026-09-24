@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="/qt/qml/Smartripper_Neo">/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo</file>
+
+  </qresource>
+</RCC>

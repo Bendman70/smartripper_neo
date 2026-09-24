@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_appSmartripper_Neo_FILE /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo)
+set(__QT_DEPLOY_TARGET_appSmartripper_Neo_TYPE EXECUTABLE)
