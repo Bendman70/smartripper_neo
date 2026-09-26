@@ -1,10 +1,9 @@
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /home/joern/project/Smartripper_Neo/src/cpp/DvdAnalyzer.cpp \
  /usr/include/stdc-predef.h \
- /home/joern/project/Smartripper_Neo/src/header/DvdAnalyzer.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QString \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstring.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qchar.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QDebug \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qdebug.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcompare.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qglobal.h \
  /usr/include/c++/13/type_traits \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
@@ -167,7 +166,6 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qtresource.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qttranslation.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qversiontagging.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcompare.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstdlibdetection.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcomparehelpers.h \
  /usr/include/c++/13/functional /usr/include/c++/13/bits/stl_function.h \
@@ -194,6 +192,10 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /usr/include/c++/13/bits/stl_bvector.h \
  /usr/include/c++/13/bits/vector.tcc /usr/include/c++/13/array \
  /usr/include/c++/13/compare \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qfloat16.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qhashfunctions.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstring.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qchar.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringview.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qbytearray.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qrefcount.h \
@@ -287,49 +289,14 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringbuilder.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringconverter.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringconverter_base.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QList \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qlist.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qhashfunctions.h \
  /usr/include/c++/13/numeric /usr/include/c++/13/bits/stl_numeric.h \
  /usr/include/c++/13/pstl/glue_numeric_defs.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiterator.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qbytearraylist.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringlist.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmath.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qalgorithms.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/q20bit.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringmatcher.h \
- /home/joern/project/Smartripper_Neo/src/header/DvdReaderBackend.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QObject \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobject.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobjectdefs.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobjectdefs_impl.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qfunctionaltools_impl.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qscopedpointer.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetatype.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qdatastream.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiodevicebase.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qfloat16.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmath.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qtformat_impl.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiterable.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qtaggedpointer.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetacontainer.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcontainerinfo.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qscopeguard.h \
- /usr/include/c++/13/list /usr/include/c++/13/bits/stl_list.h \
- /usr/include/c++/13/bits/list.tcc /usr/include/c++/13/map \
- /usr/include/c++/13/bits/stl_tree.h /usr/include/c++/13/bits/stl_map.h \
- /usr/include/c++/13/bits/stl_multimap.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobject_impl.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qbindingstorage.h \
- /usr/include/c++/13/chrono /usr/include/c++/13/bits/chrono.h \
- /usr/include/c++/13/ratio /usr/include/c++/13/ctime \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QAbstractListModel \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qabstractitemmodel.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qhash.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qvariant.h \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qdebug.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qtextstream.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiodevicebase.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcontiguouscache.h \
  /usr/include/c++/13/climits \
  /usr/lib/gcc/x86_64-linux-gnu/13/include/limits.h \
@@ -343,15 +310,49 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qsharedpointer.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qshareddata.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qsharedpointer_impl.h \
- /usr/include/c++/13/set /usr/include/c++/13/bits/stl_set.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetatype.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qdatastream.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobjectdefs.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobjectdefs_impl.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qfunctionaltools_impl.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qscopedpointer.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiterable.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qtaggedpointer.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetacontainer.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qcontainerinfo.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qscopeguard.h \
+ /usr/include/c++/13/list /usr/include/c++/13/bits/stl_list.h \
+ /usr/include/c++/13/bits/list.tcc /usr/include/c++/13/map \
+ /usr/include/c++/13/bits/stl_tree.h /usr/include/c++/13/bits/stl_map.h \
+ /usr/include/c++/13/bits/stl_multimap.h /usr/include/c++/13/chrono \
+ /usr/include/c++/13/bits/chrono.h /usr/include/c++/13/ratio \
+ /usr/include/c++/13/ctime /usr/include/c++/13/set \
+ /usr/include/c++/13/bits/stl_set.h \
  /usr/include/c++/13/bits/stl_multiset.h \
  /usr/include/c++/13/unordered_set \
  /usr/include/c++/13/bits/unordered_set.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qlist.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qiterator.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qbytearraylist.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringlist.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qstringmatcher.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmap.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qshareddata_impl.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qset.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qhash.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qvarlengtharray.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qalloc.h \
+ /home/joern/project/Smartripper_Neo/src/header/DvdAnalyzer.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QString \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QList \
+ /home/joern/project/Smartripper_Neo/src/header/DvdReaderBackend.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QObject \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobject.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qobject_impl.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qbindingstorage.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QAbstractListModel \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qabstractitemmodel.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qvariant.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/q23utility.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/q20utility.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QVector \
@@ -367,6 +368,4 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o: \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QVariantList \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qvariantlist.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QList \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QVariant \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QStringList \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QDebug
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QVariant

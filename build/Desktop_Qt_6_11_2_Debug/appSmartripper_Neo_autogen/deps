@@ -68,6 +68,7 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmap.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmath.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetacontainer.h \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetaobject.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetatype.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qminmax.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qnamespace.h \
@@ -131,6 +132,11 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qversiontagging.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qxptype_traits.h \
 	/home/joern/Qt/6.11.2/gcc_64/include/QtCore/qyieldcpu.h \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtSql/QSqlDatabase \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtSql/qsqldatabase.h \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsql-config.h \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlexports.h \
+	/home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlglobal.h \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6/FindWrapAtomic.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6/FindWrapOpenGL.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6/FindWrapVulkanHeaders.cmake \
@@ -973,6 +979,51 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6QuickTools/Qt6QuickToolsTargetsPrecheck.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6QuickTools/Qt6QuickToolsVersionlessTargets.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6QuickTools/Qt6SvgToQmlMacros.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QIBaseDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QIBaseDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QIBaseDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QIBaseDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QIBaseDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMYSQLDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMYSQLDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMYSQLDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMYSQLDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMYSQLDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMimerSQLDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMimerSQLDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMimerSQLDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMimerSQLDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QMimerSQLDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QOCIDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QOCIDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QOCIDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QOCIDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QOCIDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QODBCDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QODBCDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QODBCDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QODBCDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QODBCDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QPSQLDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QPSQLDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QPSQLDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QPSQLDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QPSQLDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QSQLiteDriverPluginAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QSQLiteDriverPluginConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QSQLiteDriverPluginTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QSQLiteDriverPluginTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6QSQLiteDriverPluginTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlConfigVersion.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlConfigVersionImpl.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlDependencies.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlPlugins.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Sql/Qt6SqlVersionlessAliasTargets.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeAdditionalTargetInfo.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeConfig.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeConfigVersion.cmake \
@@ -982,6 +1033,26 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeTargets.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeTargetsPrecheck.cmake \
 	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6TaskTree/Qt6TaskTreeVersionlessAliasTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfigVersion.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfigVersionImpl.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsDependencies.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsMacros.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsPlugins.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsVersionlessAliasTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsAdditionalTargetInfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfig.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfigVersion.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfigVersionImpl.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsDependencies.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsTargets-relwithdebinfo.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsTargets.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsTargetsPrecheck.cmake \
+	/home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsVersionlessTargets.cmake \
 	/home/joern/Qt/Tools/CMake/share/cmake-3.30/Modules/CMakeCXXInformation.cmake \
 	/home/joern/Qt/Tools/CMake/share/cmake-3.30/Modules/CMakeCheckCompilerFlagCommonPatterns.cmake \
 	/home/joern/Qt/Tools/CMake/share/cmake-3.30/Modules/CMakeCommonLanguageInclude.cmake \
@@ -1028,6 +1099,7 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/project/Smartripper_Neo/src/cpp/DvdAnalyzer.cpp \
 	/home/joern/project/Smartripper_Neo/src/cpp/DvdReaderBackend.cpp \
 	/home/joern/project/Smartripper_Neo/src/cpp/RipManager.cpp \
+	/home/joern/project/Smartripper_Neo/src/cpp/SettingsManager.cpp \
 	/home/joern/project/Smartripper_Neo/src/cpp/StreamFilterManager.cpp \
 	/home/joern/project/Smartripper_Neo/src/cpp/TitleTreeModel.cpp \
 	/home/joern/project/Smartripper_Neo/src/cpp/main.cpp \
@@ -1039,6 +1111,7 @@ appSmartripper_Neo_autogen/timestamp: \
 	/home/joern/project/Smartripper_Neo/src/header/DvdReaderBackend.h \
 	/home/joern/project/Smartripper_Neo/src/header/LanguageUtils.h \
 	/home/joern/project/Smartripper_Neo/src/header/RipManager.h \
+	/home/joern/project/Smartripper_Neo/src/header/SettingsManager.h \
 	/home/joern/project/Smartripper_Neo/src/header/StreamFilterManager.h \
 	/home/joern/project/Smartripper_Neo/src/header/TitleTreeModel.h \
 	/usr/include/alloca.h \

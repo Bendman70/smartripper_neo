@@ -7,9 +7,11 @@
     <file alias="src/qml/panels/TargetPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml</file>
     <file alias="src/qml/themes/TronTheme.qml">/home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml</file>
     <file alias="src/qml/panels/ProgressPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml</file>
+    <file alias="src/qml/panels/WorkerPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml</file>
     <file alias="src/qml/dialogs/DriveSelectDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml</file>
     <file alias="src/qml/dialogs/FilterChooseDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml</file>
-    <file alias="src/qml/panels/WorkerPanel.qml">/home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml</file>
+    <file alias="src/qml/dialogs/SettingsDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml</file>
+    <file alias="src/qml/dialogs/SettingEditDialog.qml">/home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml</file>
   </qresource>
 </RCC>
 

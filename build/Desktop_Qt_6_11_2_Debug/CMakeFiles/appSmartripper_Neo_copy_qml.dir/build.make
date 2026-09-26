@@ -76,9 +76,11 @@ CMakeFiles/appSmartripper_Neo_copy_qml: .qt/appSmartripper_Neo_qml.txt
 .qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 .qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml
 .qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+.qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 .qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 .qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-.qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+.qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+.qt/appSmartripper_Neo_qml.txt: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Copying appSmartripper_Neo qml sources into build dir"
 	/home/joern/Qt/Tools/CMake/bin/cmake -DFILES_INFO_PATH=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/appSmartripper_Neo_qml.cmake -P /home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Qml/Qt6QmlCopyFiles.cmake
 

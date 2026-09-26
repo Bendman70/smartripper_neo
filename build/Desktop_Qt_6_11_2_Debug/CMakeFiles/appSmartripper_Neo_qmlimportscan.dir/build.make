@@ -80,9 +80,11 @@ CMakeFiles/appSmartripper_Neo_qmlimportscan: .qt/qml_imports/appSmartripper_Neo_
 .qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 .qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml
 .qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+.qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 .qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 .qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-.qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+.qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+.qt/qml_imports/appSmartripper_Neo_build.cmake: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Running qmlimportscanner for appSmartripper_Neo"
 	cd /home/joern/project/Smartripper_Neo && /home/joern/Qt/6.11.2/gcc_64/libexec/qmlimportscanner @/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/qml_imports/appSmartripper_Neo_build.rsp
 

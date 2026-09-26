@@ -70,6 +70,7 @@ CMakeFiles/appSmartripper_Neo_copy_res: .qt/appSmartripper_Neo_res.txt
 
 .qt/appSmartripper_Neo_res.txt: /home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Qml/Qt6QmlCopyFiles.cmake
 .qt/appSmartripper_Neo_res.txt: /home/joern/project/Smartripper_Neo/Projekt_Checkliste.txt
+.qt/appSmartripper_Neo_res.txt: /home/joern/project/Smartripper_Neo/src/qml/themes/qmldir
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Copying appSmartripper_Neo qml resources into build dir"
 	/home/joern/Qt/Tools/CMake/bin/cmake -DFILES_INFO_PATH=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/appSmartripper_Neo_res.cmake -P /home/joern/Qt/6.11.2/gcc_64/lib/cmake/Qt6Qml/Qt6QmlCopyFiles.cmake
 

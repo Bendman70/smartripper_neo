@@ -81,10 +81,9 @@ appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/libexe
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6core_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6qml_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6network_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6quick_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6gui_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6opengl_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6quickcontrols2_metatypes.json
+appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6widgets_metatypes.json
+appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6sql_metatypes.json
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Automatic QML type registration for target appSmartripper_Neo"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/qmltyperegistrar --generate-qmltypes=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/appSmartripper_Neo.qmltypes --import-name=Smartripper_Neo --major-version=254 --minor-version=254 @/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/qmltypes/appSmartripper_Neo_foreign_types.txt -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/qt6appsmartripper_neo_metatypes.json
 	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/qmltypes
@@ -213,6 +212,21 @@ Smartripper_Neo/appSmartripper_Neo.qmltypes: appsmartripper_neo_qmltyperegistrat
 .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp
 	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.aotstats
 
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/qmake_Smartripper_Neo.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_res_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: Smartripper_Neo/qmldir
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats"
+	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache
+	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+
+.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
+	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats
+
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: .qt/rcc/qmake_Smartripper_Neo.qrc
@@ -221,7 +235,7 @@ Smartripper_Neo/appSmartripper_Neo.qmltypes: appsmartripper_neo_qmltyperegistrat
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp: Smartripper_Neo/qmldir
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.aotstats"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.aotstats"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache
 	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 
@@ -236,27 +250,42 @@ Smartripper_Neo/appSmartripper_Neo.qmltypes: appsmartripper_neo_qmltyperegistrat
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp: Smartripper_Neo/qmldir
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.aotstats"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.aotstats"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache
 	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
 
 .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp
 	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.aotstats
 
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/qmake_Smartripper_Neo.qrc
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_res_0.qrc
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp: Smartripper_Neo/qmldir
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats"
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: .qt/rcc/qmake_Smartripper_Neo.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_res_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp: Smartripper_Neo/qmldir
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.aotstats"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache
-	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
 
-.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
-	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.aotstats
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp
+	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.aotstats
+
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: .qt/rcc/qmake_Smartripper_Neo.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_res_0.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: Smartripper_Neo/appSmartripper_Neo.qmltypes
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp: Smartripper_Neo/qmldir
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Generating .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp, .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.aotstats"
+	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache
+	/home/joern/Qt/6.11.2/gcc_64/libexec/qmlcachegen --bare --resource-path /qt/qml/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml -I /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug -I /home/joern/Qt/6.11.2/gcc_64/qml -i /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/qmldir --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Smartripper_Neo.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc --resource /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc --dump-aot-stats "--module-id=Smartripper_Neo(appSmartripper_Neo)" -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
+
+.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.aotstats: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp
+	@$(CMAKE_COMMAND) -E touch_nocreate .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.aotstats
 
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/Main.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/SourcePanel.qml
@@ -265,18 +294,21 @@ Smartripper_Neo/appSmartripper_Neo.qmltypes: appsmartripper_neo_qmltyperegistrat
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/rcc
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Running rcc for resource appSmartripper_Neo_raw_qml_0"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Running rcc for resource appSmartripper_Neo_raw_qml_0"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/rcc --output /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp --name appSmartripper_Neo_raw_qml_0 /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0.qrc
 
 .qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp: /home/joern/project/Smartripper_Neo/Projekt_Checkliste.txt
+.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp: /home/joern/project/Smartripper_Neo/src/qml/themes/qmldir
 .qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp: .qt/rcc/appSmartripper_Neo_raw_res_0.qrc
 .qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/rcc
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Running rcc for resource appSmartripper_Neo_raw_res_0"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Running rcc for resource appSmartripper_Neo_raw_res_0"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/rcc --output /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp --name appSmartripper_Neo_raw_res_0 /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_res_0.qrc
 
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp: Smartripper_Neo/src/qml/qmldir
@@ -285,28 +317,29 @@ Smartripper_Neo/appSmartripper_Neo.qmltypes: appsmartripper_neo_qmltyperegistrat
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp: Smartripper_Neo/src/qml/dialogs/qmldir
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp: .qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
 .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp: /home/joern/Qt/6.11.2/gcc_64/libexec/rcc
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Running rcc for resource appSmartripper_Neo_raw_qml_0_extra_qmldirs"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Running rcc for resource appSmartripper_Neo_raw_qml_0_extra_qmldirs"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/rcc --output /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp --name appSmartripper_Neo_raw_qml_0_extra_qmldirs /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appSmartripper_Neo_raw_qml_0_extra_qmldirs.qrc
 
 appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/moc
+appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/uic
 appSmartripper_Neo_autogen/timestamp: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Automatic MOC and UIC for target appSmartripper_Neo"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Automatic MOC and UIC for target appSmartripper_Neo"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E cmake_autogen /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/AutogenInfo.json Debug
 	/home/joern/Qt/Tools/CMake/bin/cmake -E touch /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/timestamp
 
 meta_types/appSmartripper_Neo_json_file_list.txt: /home/joern/Qt/6.11.2/gcc_64/libexec/cmake_automoc_parser
 meta_types/appSmartripper_Neo_json_file_list.txt: appSmartripper_Neo_autogen/timestamp
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Running AUTOMOC file extraction for target appSmartripper_Neo"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Running AUTOMOC file extraction for target appSmartripper_Neo"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/cmake_automoc_parser --cmake-autogen-cache-file /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/ParseCache.txt --cmake-autogen-info-file /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/AutogenInfo.json --output-file-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/appSmartripper_Neo_json_file_list.txt --timestamp-file-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/appSmartripper_Neo_json_file_list.txt.timestamp --cmake-autogen-include-dir-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include
 
 meta_types/qt6appsmartripper_neo_metatypes.json: meta_types/qt6appsmartripper_neo_metatypes.json.gen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Generating meta_types/qt6appsmartripper_neo_metatypes.json"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Generating meta_types/qt6appsmartripper_neo_metatypes.json"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E true
 
 CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o: appSmartripper_Neo_autogen/mocs_compilation.cpp
 CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/mocs_compilation.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.i: cmake_force
@@ -320,7 +353,7 @@ CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cp
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o: /home/joern/project/Smartripper_Neo/src/cpp/main.cpp
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o -c /home/joern/project/Smartripper_Neo/src/cpp/main.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.i: cmake_force
@@ -330,34 +363,6 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.i: cmake_force
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.s"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/src/cpp/main.cpp -o CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.s
-
-CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
-CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: appsmartripper_neo_qmltyperegistrations.cpp
-CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp
-
-CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp > CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i
-
-CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp -o CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s
-
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: .qt/rcc/qrc_qmake_Smartripper_Neo.cpp
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp
-
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i
-
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s
 
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/DriveManager.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/src/cpp/DriveManager.cpp.o: /home/joern/project/Smartripper_Neo/src/cpp/DriveManager.cpp
@@ -471,10 +476,52 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdReaderBackend.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdReaderBackend.cpp.s"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/src/cpp/DvdReaderBackend.cpp -o CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdReaderBackend.cpp.s
 
+CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o: /home/joern/project/Smartripper_Neo/src/cpp/SettingsManager.cpp
+CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o -c /home/joern/project/Smartripper_Neo/src/cpp/SettingsManager.cpp
+
+CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/src/cpp/SettingsManager.cpp > CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.i
+
+CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/src/cpp/SettingsManager.cpp -o CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.s
+
+CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: appsmartripper_neo_qmltyperegistrations.cpp
+CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_34) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp
+
+CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp > CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.i
+
+CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp -o CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.s
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: .qt/rcc/qrc_qmake_Smartripper_Neo.cpp
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_35) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.i
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.s
+
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o: .rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_36) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.i: cmake_force
@@ -488,7 +535,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_34) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_37) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.i: cmake_force
@@ -502,7 +549,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_35) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_38) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.i: cmake_force
@@ -516,7 +563,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_36) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_39) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.i: cmake_force
@@ -530,7 +577,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_37) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_40) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp.i: cmake_force
@@ -544,7 +591,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_38) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_41) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.i: cmake_force
@@ -558,7 +605,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_39) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_42) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.i: cmake_force
@@ -572,7 +619,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_40) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_43) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.i: cmake_force
@@ -583,10 +630,24 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.s"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.s
 
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_44) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s
+
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_41) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_45) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.i: cmake_force
@@ -600,7 +661,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_42) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_46) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.i: cmake_force
@@ -611,24 +672,38 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/ap
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.s"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.s
 
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_43) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_47) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp
 
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.i
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i
 
-CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s"
-	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.s
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_48) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp > CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i
+
+CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s"
+	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o: .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_44) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_49) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.i: cmake_force
@@ -642,7 +717,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appS
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o: .qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_45) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_50) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.i: cmake_force
@@ -656,7 +731,7 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appS
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o: CMakeFiles/appSmartripper_Neo.dir/flags.make
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o: .qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o: CMakeFiles/appSmartripper_Neo.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_46) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_51) "Building CXX object CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o"
 	/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o -MF CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o.d -o CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o -c /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp
 
 CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.i: cmake_force
@@ -671,8 +746,6 @@ CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appS
 appSmartripper_Neo_OBJECTS = \
 "CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o" \
-"CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o" \
-"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/DriveManager.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/RipManager.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/TitleTreeModel.cpp.o" \
@@ -681,6 +754,9 @@ appSmartripper_Neo_OBJECTS = \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/StreamFilterManager.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/CombinedStreamModel.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdReaderBackend.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o" \
@@ -689,9 +765,11 @@ appSmartripper_Neo_OBJECTS = \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o" \
-"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o" \
+"CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o" \
 "CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o"
@@ -701,8 +779,6 @@ appSmartripper_Neo_EXTERNAL_OBJECTS =
 
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o
-appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o
-appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/DriveManager.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/RipManager.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/TitleTreeModel.cpp.o
@@ -711,6 +787,9 @@ appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdAnalyzer.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/StreamFilterManager.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/CombinedStreamModel.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/DvdReaderBackend.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/appsmartripper_neo_qmltyperegistrations.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_qmake_Smartripper_Neo.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_qmlcache_loader.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_Main_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_SourcePanel_qml.cpp.o
@@ -719,24 +798,25 @@ appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_De
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_TargetPanel_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_themes_TronTheme_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ProgressPanel_qml.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.o
-appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_WorkerPanel_qml.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o
+appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_res_0.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qrc_appSmartripper_Neo_raw_qml_0_extra_qmldirs.cpp.o
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/build.make
-appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6QuickControls2.so.6.11.2
-appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Quick.so.6.11.2
-appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6OpenGL.so.6.11.2
+appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Qml.so.6.11.2
+appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Widgets.so.6.11.2
+appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Sql.so.6.11.2
+appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Network.so.6.11.2
 appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Gui.so.6.11.2
 appSmartripper_Neo: /usr/lib/x86_64-linux-gnu/libGLX.so
 appSmartripper_Neo: /usr/lib/x86_64-linux-gnu/libOpenGL.so
-appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Qml.so.6.11.2
-appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Network.so.6.11.2
 appSmartripper_Neo: /home/joern/Qt/6.11.2/gcc_64/lib/libQt6Core.so.6.11.2
 appSmartripper_Neo: CMakeFiles/appSmartripper_Neo.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_47) "Linking CXX executable appSmartripper_Neo"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_52) "Linking CXX executable appSmartripper_Neo"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/appSmartripper_Neo.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -758,6 +838,10 @@ CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_q
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml.cpp.aotstats
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.aotstats
+CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.aotstats
+CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp
+CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.aotstats
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.aotstats
 CMakeFiles/appSmartripper_Neo.dir/depend: .rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ConsolePanel_qml.cpp

@@ -69,6 +69,7 @@ include CMakeFiles/appSmartripper_Neo_autogen.dir/progress.make
 CMakeFiles/appSmartripper_Neo_autogen: appSmartripper_Neo_autogen/timestamp
 
 appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/moc
+appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/uic
 appSmartripper_Neo_autogen/timestamp: CMakeFiles/appSmartripper_Neo_autogen.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC and UIC for target appSmartripper_Neo"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E cmake_autogen /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/AutogenInfo.json Debug

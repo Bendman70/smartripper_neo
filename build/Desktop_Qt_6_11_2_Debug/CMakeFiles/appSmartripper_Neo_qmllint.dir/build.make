@@ -74,9 +74,11 @@ CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/q
 CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml
 CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+CMakeFiles/appSmartripper_Neo_qmllint: /home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
 CMakeFiles/appSmartripper_Neo_qmllint: .rcc/qmllint/appSmartripper_Neo.rsp
 	cd /home/joern/project/Smartripper_Neo && /home/joern/Qt/6.11.2/gcc_64/bin/qmllint @/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.rcc/qmllint/appSmartripper_Neo.rsp
 

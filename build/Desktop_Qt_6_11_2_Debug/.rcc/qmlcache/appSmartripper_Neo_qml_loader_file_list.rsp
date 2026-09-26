@@ -13,6 +13,8 @@
 /qt/qml/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 /qt/qml/Smartripper_Neo/src/qml/themes/TronTheme.qml
 /qt/qml/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+/qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 /qt/qml/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 /qt/qml/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-/qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+/qt/qml/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+/qt/qml/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml

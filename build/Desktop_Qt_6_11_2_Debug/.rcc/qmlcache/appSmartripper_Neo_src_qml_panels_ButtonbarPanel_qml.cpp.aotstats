@@ -154,7 +154,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 77,
+                            "line": 76,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -210,7 +210,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 106,
+                            "line": 104,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -218,7 +218,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 93,
+                            "line": 92,
                             "message": "Cannot access value for name btnSerie"
                         },
                         {
@@ -226,7 +226,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 94,
+                            "line": 93,
                             "message": ""
                         },
                         {
@@ -234,7 +234,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 95,
+                            "line": 94,
                             "message": ""
                         },
                         {
@@ -242,7 +242,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "radius",
-                            "line": 102,
+                            "line": 101,
                             "message": "Cannot access value for name uiRadius"
                         },
                         {
@@ -250,7 +250,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 103,
+                            "line": 102,
                             "message": "Cannot access value for name btnSerie"
                         },
                         {
@@ -258,7 +258,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 100,
+                            "line": 99,
                             "message": "Cannot access value for name colNeonCyan"
                         },
                         {
@@ -266,7 +266,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 135,
+                            "line": 132,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -274,7 +274,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 122,
+                            "line": 120,
                             "message": "Cannot access value for name btnBackup"
                         },
                         {
@@ -282,7 +282,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 123,
+                            "line": 121,
                             "message": ""
                         },
                         {
@@ -290,7 +290,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 124,
+                            "line": 122,
                             "message": ""
                         },
                         {
@@ -298,7 +298,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "radius",
-                            "line": 131,
+                            "line": 129,
                             "message": "Cannot access value for name uiRadius"
                         },
                         {
@@ -306,7 +306,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 132,
+                            "line": 130,
                             "message": "Cannot access value for name btnBackup"
                         },
                         {
@@ -314,7 +314,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 129,
+                            "line": 127,
                             "message": "Cannot access value for name colNeonCyan"
                         },
                         {
@@ -322,7 +322,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 148,
+                            "line": 146,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -330,7 +330,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 173,
+                            "line": 163,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -338,7 +338,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 152,
+                            "line": 150,
                             "message": "Cannot access value for name colTextDark"
                         },
                         {
@@ -346,7 +346,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 153,
+                            "line": 151,
                             "message": ""
                         },
                         {
@@ -354,7 +354,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 154,
+                            "line": 152,
                             "message": ""
                         },
                         {
@@ -362,7 +362,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "radius",
-                            "line": 161,
+                            "line": 159,
                             "message": "Cannot access value for name uiRadius"
                         },
                         {
@@ -370,7 +370,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 162,
+                            "line": 160,
                             "message": "Cannot access value for name btnStartRip"
                         },
                         {
@@ -378,79 +378,23 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 159,
+                            "line": 157,
                             "message": "Cannot access value for name colNeonCyan"
                         },
                         {
                             "codegenResult": 2,
-                            "column": 28,
+                            "column": 24,
                             "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 165,
-                            "message": "Cannot access value for name btnStartRip"
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 34,
-                            "durationMicroseconds": 0,
-                            "functionName": "top",
-                            "line": 164,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 60,
-                            "durationMicroseconds": 0,
-                            "functionName": "left",
-                            "line": 164,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 88,
-                            "durationMicroseconds": 0,
-                            "functionName": "right",
-                            "line": 164,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 28,
-                            "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 169,
-                            "message": "Cannot access value for name btnStartRip"
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 37,
-                            "durationMicroseconds": 0,
-                            "functionName": "bottom",
-                            "line": 168,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 66,
-                            "durationMicroseconds": 0,
-                            "functionName": "left",
-                            "line": 168,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 94,
-                            "durationMicroseconds": 0,
-                            "functionName": "right",
-                            "line": 168,
-                            "message": ""
+                            "functionName": "onClicked",
+                            "line": 190,
+                            "message": "Could not find signal \"clicked\"."
                         },
                         {
                             "codegenResult": 2,
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 187,
+                            "line": 178,
                             "message": "Cannot access value for name btnSettings"
                         },
                         {
@@ -458,7 +402,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 188,
+                            "line": 179,
                             "message": ""
                         },
                         {
@@ -466,7 +410,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 189,
+                            "line": 180,
                             "message": ""
                         },
                         {
@@ -474,7 +418,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "radius",
-                            "line": 196,
+                            "line": 187,
                             "message": "Cannot access value for name uiRadius"
                         },
                         {
@@ -482,7 +426,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 197,
+                            "line": 188,
                             "message": "Cannot access value for name btnSettings"
                         },
                         {
@@ -490,72 +434,8 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 194,
+                            "line": 185,
                             "message": "Cannot access value for name colNeonCyan"
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 28,
-                            "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 200,
-                            "message": "Cannot access value for name btnSettings"
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 34,
-                            "durationMicroseconds": 0,
-                            "functionName": "top",
-                            "line": 199,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 60,
-                            "durationMicroseconds": 0,
-                            "functionName": "left",
-                            "line": 199,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 88,
-                            "durationMicroseconds": 0,
-                            "functionName": "right",
-                            "line": 199,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 28,
-                            "durationMicroseconds": 0,
-                            "functionName": "color",
-                            "line": 204,
-                            "message": "Cannot access value for name btnSettings"
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 37,
-                            "durationMicroseconds": 0,
-                            "functionName": "bottom",
-                            "line": 203,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 66,
-                            "durationMicroseconds": 0,
-                            "functionName": "left",
-                            "line": 203,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 94,
-                            "durationMicroseconds": 0,
-                            "functionName": "right",
-                            "line": 203,
-                            "message": ""
                         }
                     ],
                     "filePath": "/home/joern/project/Smartripper_Neo/src/qml/panels/ButtonbarPanel.qml"

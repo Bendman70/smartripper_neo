@@ -1,1 +1,2 @@
-prefer :/qt/qml/Smartripper_Neo/
+module themes
+singleton TronTheme 1.0 TronTheme.qml

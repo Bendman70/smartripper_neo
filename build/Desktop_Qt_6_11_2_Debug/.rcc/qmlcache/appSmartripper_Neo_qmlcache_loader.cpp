@@ -54,6 +54,13 @@ namespace _qt_qml_Smartripper_Neo_src_qml_panels_ProgressPanel_qml {
         reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], nullptr
     };
 }
+namespace _qt_qml_Smartripper_Neo_src_qml_panels_WorkerPanel_qml { 
+    extern const unsigned char qmlData[];
+    extern const QQmlPrivate::AOTCompiledFunction aotBuiltFunctions[];
+    const QQmlPrivate::CachedQmlUnit unit = {
+        reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], nullptr
+    };
+}
 namespace _qt_qml_Smartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml { 
     extern const unsigned char qmlData[];
     extern const QQmlPrivate::AOTCompiledFunction aotBuiltFunctions[];
@@ -68,7 +75,14 @@ namespace _qt_qml_Smartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml {
         reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], nullptr
     };
 }
-namespace _qt_qml_Smartripper_Neo_src_qml_panels_WorkerPanel_qml { 
+namespace _qt_qml_Smartripper_Neo_src_qml_dialogs_SettingsDialog_qml { 
+    extern const unsigned char qmlData[];
+    extern const QQmlPrivate::AOTCompiledFunction aotBuiltFunctions[];
+    const QQmlPrivate::CachedQmlUnit unit = {
+        reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], nullptr
+    };
+}
+namespace _qt_qml_Smartripper_Neo_src_qml_dialogs_SettingEditDialog_qml { 
     extern const unsigned char qmlData[];
     extern const QQmlPrivate::AOTCompiledFunction aotBuiltFunctions[];
     const QQmlPrivate::CachedQmlUnit unit = {
@@ -96,9 +110,11 @@ Registry::Registry() {
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/panels/TargetPanel.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_panels_TargetPanel_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/themes/TronTheme.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_themes_TronTheme_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/panels/ProgressPanel.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_panels_ProgressPanel_qml::unit);
+    resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_panels_WorkerPanel_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_dialogs_DriveSelectDialog_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml::unit);
-    resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/panels/WorkerPanel.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_panels_WorkerPanel_qml::unit);
+    resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_dialogs_SettingsDialog_qml::unit);
+    resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml"), &QmlCacheGeneratedCode::_qt_qml_Smartripper_Neo_src_qml_dialogs_SettingEditDialog_qml::unit);
     QQmlPrivate::RegisterQmlUnitCacheHook registration;
     registration.structVersion = 0;
     registration.lookupCachedQmlUnit = &lookupCachedUnit;

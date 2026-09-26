@@ -75,10 +75,9 @@ appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/libexe
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6core_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6qml_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6network_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6quick_metatypes.json
 appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6gui_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6opengl_metatypes.json
-appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6quickcontrols2_metatypes.json
+appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6widgets_metatypes.json
+appsmartripper_neo_qmltyperegistrations.cpp: /home/joern/Qt/6.11.2/gcc_64/metatypes/qt6sql_metatypes.json
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic QML type registration for target appSmartripper_Neo"
 	/home/joern/Qt/6.11.2/gcc_64/libexec/qmltyperegistrar --generate-qmltypes=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/appSmartripper_Neo.qmltypes --import-name=Smartripper_Neo --major-version=254 --minor-version=254 @/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/qmltypes/appSmartripper_Neo_foreign_types.txt -o /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appsmartripper_neo_qmltyperegistrations.cpp /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/qt6appsmartripper_neo_metatypes.json
 	/home/joern/Qt/Tools/CMake/bin/cmake -E make_directory /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/.qt/qmltypes
@@ -103,6 +102,7 @@ meta_types/appSmartripper_Neo_json_file_list.txt: appSmartripper_Neo_autogen/tim
 	/home/joern/Qt/6.11.2/gcc_64/libexec/cmake_automoc_parser --cmake-autogen-cache-file /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/ParseCache.txt --cmake-autogen-info-file /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/AutogenInfo.json --output-file-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/appSmartripper_Neo_json_file_list.txt --timestamp-file-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/meta_types/appSmartripper_Neo_json_file_list.txt.timestamp --cmake-autogen-include-dir-path /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include
 
 appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/moc
+appSmartripper_Neo_autogen/timestamp: /home/joern/Qt/6.11.2/gcc_64/libexec/uic
 appSmartripper_Neo_autogen/timestamp: CMakeFiles/appSmartripper_Neo_qmltyperegistration.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Automatic MOC and UIC for target appSmartripper_Neo"
 	/home/joern/Qt/Tools/CMake/bin/cmake -E cmake_autogen /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/CMakeFiles/appSmartripper_Neo_autogen.dir/AutogenInfo.json Debug

@@ -648,6 +648,54 @@ build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_F
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.s
 .PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.cpp.s
 
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.o: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.o
+
+# target to build an object file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.o
+
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.i: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.i
+
+# target to preprocess a source file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.i
+
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.s: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.s
+
+# target to generate assembly for a file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.cpp.s
+
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.o: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.o
+
+# target to build an object file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.o
+
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.i: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.i
+
+# target to preprocess a source file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.i
+
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.s: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.s
+
+# target to generate assembly for a file
+build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s
+.PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.cpp.s
+
 build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.o: build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.cpp.o
 .PHONY : build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.o
 
@@ -960,6 +1008,30 @@ src/cpp/RipManager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/src/cpp/RipManager.cpp.s
 .PHONY : src/cpp/RipManager.cpp.s
 
+src/cpp/SettingsManager.o: src/cpp/SettingsManager.cpp.o
+.PHONY : src/cpp/SettingsManager.o
+
+# target to build an object file
+src/cpp/SettingsManager.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.o
+.PHONY : src/cpp/SettingsManager.cpp.o
+
+src/cpp/SettingsManager.i: src/cpp/SettingsManager.cpp.i
+.PHONY : src/cpp/SettingsManager.i
+
+# target to preprocess a source file
+src/cpp/SettingsManager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.i
+.PHONY : src/cpp/SettingsManager.cpp.i
+
+src/cpp/SettingsManager.s: src/cpp/SettingsManager.cpp.s
+.PHONY : src/cpp/SettingsManager.s
+
+# target to generate assembly for a file
+src/cpp/SettingsManager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/appSmartripper_Neo.dir/build.make CMakeFiles/appSmartripper_Neo.dir/src/cpp/SettingsManager.cpp.s
+.PHONY : src/cpp/SettingsManager.cpp.s
+
 src/cpp/StreamFilterManager.o: src/cpp/StreamFilterManager.cpp.o
 .PHONY : src/cpp/StreamFilterManager.o
 
@@ -1093,6 +1165,12 @@ help:
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.o"
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.i"
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_FilterChooseDialog_qml.s"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.o"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.i"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingEditDialog_qml.s"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.o"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.i"
+	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_dialogs_SettingsDialog_qml.s"
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.o"
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.i"
 	@echo "... build/Desktop_Qt_6_11_2_Debug/.rcc/qmlcache/appSmartripper_Neo_src_qml_panels_ButtonbarPanel_qml.s"
@@ -1132,6 +1210,9 @@ help:
 	@echo "... src/cpp/RipManager.o"
 	@echo "... src/cpp/RipManager.i"
 	@echo "... src/cpp/RipManager.s"
+	@echo "... src/cpp/SettingsManager.o"
+	@echo "... src/cpp/SettingsManager.i"
+	@echo "... src/cpp/SettingsManager.s"
 	@echo "... src/cpp/StreamFilterManager.o"
 	@echo "... src/cpp/StreamFilterManager.i"
 	@echo "... src/cpp/StreamFilterManager.s"

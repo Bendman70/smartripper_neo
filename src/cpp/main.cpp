@@ -6,6 +6,7 @@
 #include "DvdReaderBackend.h"
 #include "DriveManager.h"
 #include "RipManager.h"
+#include "SettingsManager.h" // <-- Hier eingebunden
 
 bool getMediaHandlingSetting(const QString &key) {
     QProcess process;
@@ -38,7 +39,7 @@ int main(int argc, char *argv[]) {
 
     QQmlApplicationEngine engine;
 
-    // 1. ZUERST die Backend-Objekte instanziieren und an den Kontext binden
+    // Backend-Objekte instanziieren und an den Kontext binden
     DriveManager driveManager;
     engine.rootContext()->setContextProperty("driveManager", &driveManager);
 
@@ -48,6 +49,9 @@ int main(int argc, char *argv[]) {
     RipManager ripManager;
     engine.rootContext()->setContextProperty("ripManager", &ripManager);
 
+    SettingsManager settingsManager; // <-- Hier instanziiert
+    engine.rootContext()->setContextProperty("settingsManager", &settingsManager); // <-- Hier an QML übergeben
+
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreationFailed,
@@ -55,7 +59,6 @@ int main(int argc, char *argv[]) {
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
 
-    // 2. ERST DANACH das QML-Modul laden, wenn alle Context Properties garantiert existieren!
     engine.loadFromModule("Smartripper_Neo", "Main");
 
     return app.exec();

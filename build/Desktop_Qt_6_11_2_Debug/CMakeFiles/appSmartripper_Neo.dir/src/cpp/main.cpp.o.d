@@ -433,4 +433,10 @@ CMakeFiles/appSmartripper_Neo.dir/src/cpp/main.cpp.o: \
  /home/joern/project/Smartripper_Neo/src/header/DriveManager.h \
  /home/joern/project/Smartripper_Neo/src/header/RipManager.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QElapsedTimer \
- /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qelapsedtimer.h
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qelapsedtimer.h \
+ /home/joern/project/Smartripper_Neo/src/header/SettingsManager.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/QSqlDatabase \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qsqldatabase.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlglobal.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsql-config.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlexports.h

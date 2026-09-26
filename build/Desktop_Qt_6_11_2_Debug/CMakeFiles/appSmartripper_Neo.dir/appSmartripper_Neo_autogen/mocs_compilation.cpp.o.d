@@ -377,5 +377,13 @@ CMakeFiles/appSmartripper_Neo.dir/appSmartripper_Neo_autogen/mocs_compilation.cp
  /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/WBNAARIPX6/../../../../src/header/RipManager.h \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/QElapsedTimer \
  /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qelapsedtimer.h \
+ /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/WBNAARIPX6/moc_SettingsManager.cpp \
+ /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/WBNAARIPX6/../../../../src/header/SettingsManager.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/QSqlDatabase \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qsqldatabase.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlglobal.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsql-config.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtSql/qtsqlexports.h \
+ /home/joern/Qt/6.11.2/gcc_64/include/QtCore/qmetaobject.h \
  /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/WBNAARIPX6/moc_StreamFilterManager.cpp \
  /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/WBNAARIPX6/moc_TitleTreeModel.cpp

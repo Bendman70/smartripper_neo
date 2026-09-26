@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/qt/qml/Smartripper_Neo/">
     <file alias="Projekt_Checkliste.txt">/home/joern/project/Smartripper_Neo/Projekt_Checkliste.txt</file>
+    <file alias="src/qml/themes/qmldir">/home/joern/project/Smartripper_Neo/src/qml/themes/qmldir</file>
   </qresource>
 </RCC>
 

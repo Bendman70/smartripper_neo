@@ -1,0 +1,2 @@
+module themes
+singleton TronTheme 1.0 TronTheme.qml

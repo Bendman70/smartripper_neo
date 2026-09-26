@@ -586,6 +586,191 @@
     {
         "classes": [
             {
+                "className": "SettingsManager",
+                "enums": [
+                    {
+                        "isClass": true,
+                        "isFlag": false,
+                        "lineNumber": 14,
+                        "name": "DataType",
+                        "values": [
+                            "String",
+                            "Int",
+                            "Bool",
+                            "Double",
+                            "Optionset"
+                        ]
+                    }
+                ],
+                "lineNumber": 8,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "type",
+                                "type": "DataType"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 24,
+                        "name": "dataTypeToString",
+                        "returnType": "QString"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "str",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 35,
+                        "name": "stringToDataType",
+                        "returnType": "DataType"
+                    },
+                    {
+                        "access": "public",
+                        "index": 2,
+                        "isConst": true,
+                        "lineNumber": 44,
+                        "name": "getCategories",
+                        "returnType": "QVariantList"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "categoryKey",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 3,
+                        "isConst": true,
+                        "lineNumber": 47,
+                        "name": "getHooksByCategory",
+                        "returnType": "QVariantList"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "settingKey",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "value",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 4,
+                        "lineNumber": 50,
+                        "name": "setSetting",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "key",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "value",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "categoryKey",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "description",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "uiPath",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "dataType",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 5,
+                        "lineNumber": 53,
+                        "name": "saveSetting",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 6,
+                        "lineNumber": 56,
+                        "name": "moveHookUp",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 7,
+                        "lineNumber": 57,
+                        "name": "moveHookDown",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 8,
+                        "lineNumber": 60,
+                        "name": "moveCategoryUp",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 9,
+                        "lineNumber": 61,
+                        "name": "moveCategoryDown",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "qualifiedClassName": "SettingsManager",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "SettingsManager.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
                 "className": "StreamFilterManager",
                 "lineNumber": 21,
                 "methods": [

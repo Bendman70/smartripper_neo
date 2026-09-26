@@ -22,8 +22,10 @@
 /home/joern/project/Smartripper_Neo/src/qml/panels/TargetPanel.qml
 /home/joern/project/Smartripper_Neo/src/qml/themes/TronTheme.qml
 /home/joern/project/Smartripper_Neo/src/qml/panels/ProgressPanel.qml
+/home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
 /home/joern/project/Smartripper_Neo/src/qml/dialogs/DriveSelectDialog.qml
 /home/joern/project/Smartripper_Neo/src/qml/dialogs/FilterChooseDialog.qml
-/home/joern/project/Smartripper_Neo/src/qml/panels/WorkerPanel.qml
+/home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingsDialog.qml
+/home/joern/project/Smartripper_Neo/src/qml/dialogs/SettingEditDialog.qml
 --json
 /home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_qmllint.json

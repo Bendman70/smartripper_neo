@@ -4,5 +4,6 @@
 #include "WBNAARIPX6/moc_DriveManager.cpp"
 #include "WBNAARIPX6/moc_DvdReaderBackend.cpp"
 #include "WBNAARIPX6/moc_RipManager.cpp"
+#include "WBNAARIPX6/moc_SettingsManager.cpp"
 #include "WBNAARIPX6/moc_StreamFilterManager.cpp"
 #include "WBNAARIPX6/moc_TitleTreeModel.cpp"
