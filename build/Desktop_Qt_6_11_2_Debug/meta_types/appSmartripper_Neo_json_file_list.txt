@@ -1,8 +1,0 @@
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_ChapterModel.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_CombinedStreamModel.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_DriveManager.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_DvdReaderBackend.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_RipManager.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_SettingsManager.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_StreamFilterManager.cpp.json
-/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/appSmartripper_Neo_autogen/include/../WBNAARIPX6/moc_TitleTreeModel.cpp.json

@@ -1,9 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/Smartripper_Neo/">
-    <file alias="src/qml/qmldir">/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/src/qml/qmldir</file>
-    <file alias="src/qml/panels/qmldir">/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/src/qml/panels/qmldir</file>
-    <file alias="src/qml/themes/qmldir">/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/src/qml/themes/qmldir</file>
-    <file alias="src/qml/dialogs/qmldir">/home/joern/project/Smartripper_Neo/build/Desktop_Qt_6_11_2_Debug/Smartripper_Neo/src/qml/dialogs/qmldir</file>
-  </qresource>
-</RCC>
-
