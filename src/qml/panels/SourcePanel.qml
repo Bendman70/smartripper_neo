@@ -24,7 +24,7 @@ Rectangle {
         if (currentMount !== "") {
             txtSource.text = currentMount; // z.B. /media/joern/HEISSER_DRAHT_DVD1
             // Direkt parsen, wenn gewünscht:
-            dvdReaderBackend.openAndParseDvd(currentMount);
+            backend.openAndParseDvd(currentMount);
         } else {
             txtSource.text = ""; // Leer, wenn keine DVD eingelegt ist
         }
@@ -82,7 +82,7 @@ Rectangle {
                 TextField {
                     id: txtDVDName
                     Layout.fillWidth: true
-                    text: dvdReaderBackend.dvdTitle
+                    text: backend.dvdTitle
                     color: colNeonCyan
                     font.family: "Monospace"
                     font.bold: true

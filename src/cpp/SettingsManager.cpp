@@ -43,6 +43,30 @@ SettingsManager::SettingsManager(QObject *parent) : QObject(parent) {
     }
 }
 
+QVariant SettingsManager::getSetting(const QString &keyOrCategory, const QString &settingKey) {
+    if (!m_db.isOpen()) {
+        return QVariant();
+    }
+
+    QSqlQuery query(m_db);
+
+    if (!settingKey.isEmpty()) {
+        query.prepare("SELECT value FROM settings WHERE categoryKey = ? AND settingKey = ?");
+        query.addBindValue(keyOrCategory);
+        query.addBindValue(settingKey);
+    } else {
+        query.prepare("SELECT value FROM settings WHERE settingKey = ? OR key = ?");
+        query.addBindValue(keyOrCategory);
+        query.addBindValue(keyOrCategory);
+    }
+
+    if (query.exec() && query.next()) {
+        return query.value(0);
+    }
+
+    return QVariant();
+}
+
 // Hilfsfunktion: Holt eine verkettete Liste gefiltert nach optionalem categoryKey
 QVariantList SettingsManager::fetchChain(const QString &baseQuery, const QString &categoryKeyFilter) const {
     QVariantList list;
@@ -134,9 +158,8 @@ void SettingsManager::setSetting(const QString &settingKey, const QString &value
     }
 }
 
-// Generische Methode zum Verschieben in einer prev_item_id-basierten Kette (jetzt optional mit Kategorie-Filter)
+// Generische Methode zum Verschieben in einer prev_item_id-basierten Kette
 void SettingsManager::moveItemInChain(const QString &tableName, int id, bool moveUp, const QString &categoryKey) {
-    // 1. Prüfen ob DB offen ist
     if (!m_db.isOpen()) {
         qWarning() << "Datenbank ist nicht geöffnet!";
         return;
@@ -175,8 +198,6 @@ void SettingsManager::moveItemInChain(const QString &tableName, int id, bool mov
         return;
     }
 
-    qDebug() << "Gefundene IDs in Kette für Kat" << categoryKey << ":" << ids << "Verschiebe ID:" << id << (moveUp ? "UP" : "DOWN");
-
     int idx = ids.indexOf(id);
     if (idx == -1) {
         qWarning() << "ID" << id << "nicht in der Kette gefunden!";
@@ -185,7 +206,6 @@ void SettingsManager::moveItemInChain(const QString &tableName, int id, bool mov
 
     int targetIdx = moveUp ? idx - 1 : idx + 1;
     if (targetIdx < 0 || targetIdx >= ids.size()) {
-        qDebug() << "Bereits an der Grenze, kein Verschieben möglich.";
         return;
     }
 
@@ -193,9 +213,6 @@ void SettingsManager::moveItemInChain(const QString &tableName, int id, bool mov
     ids.removeAt(idx);
     ids.insert(targetIdx, movingId);
 
-    qDebug() << "Neue Reihenfolge der IDs:" << ids;
-
-    // 2. Schreibe die neue Verkettung nacheinander in die DB
     for (int i = 0; i < ids.size(); ++i) {
         QSqlQuery updateQ(m_db);
         updateQ.prepare(QString("UPDATE %1 SET prev_item_id = :prev WHERE id = :id").arg(tableName));
@@ -212,12 +229,9 @@ void SettingsManager::moveItemInChain(const QString &tableName, int id, bool mov
             return;
         }
     }
-
-    qDebug() << "Verschieben erfolgreich durchgeführt!";
 }
 
 void SettingsManager::moveHookUp(int id) {
-    // 1. Kategorie des Elements ermitteln, damit nur innerhalb dieser verschoben wird
     QString catKey;
     QSqlQuery q(m_db);
     q.prepare("SELECT categoryKey FROM settings WHERE id = :id");
@@ -225,7 +239,6 @@ void SettingsManager::moveHookUp(int id) {
     if (q.exec() && q.next()) {
         catKey = q.value(0).toString();
     }
-
     moveItemInChain("settings", id, true, catKey);
 }
 
@@ -237,7 +250,6 @@ void SettingsManager::moveHookDown(int id) {
     if (q.exec() && q.next()) {
         catKey = q.value(0).toString();
     }
-
     moveItemInChain("settings", id, false, catKey);
 }
 
@@ -250,7 +262,6 @@ void SettingsManager::moveCategoryDown(int id) {
 }
 
 void SettingsManager::saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType) {
-    // 1. Typschutz gegen Tippfehler (Whitelist)
     QString cleanType = "string";
     QStringList allowedTypes = {"string", "int", "bool", "double", "optionset"};
     if (allowedTypes.contains(dataType)) {
@@ -262,8 +273,6 @@ void SettingsManager::saveSetting(const QString &key, const QString &value, cons
         return;
     }
 
-    // Prüfen, ob der Eintrag bereits existiert (Update vs. Insert)
-    // Hier vereinfacht als UPSERT oder Prüfung über settingKey/id
     QSqlQuery q(m_db);
     q.prepare(R"(
         INSERT INTO settings (settingKey, categoryKey, description, uiPath, value, dataType)
@@ -280,7 +289,7 @@ void SettingsManager::saveSetting(const QString &key, const QString &value, cons
     q.bindValue(":category", categoryKey);
     q.bindValue(":desc", description);
     q.bindValue(":uiPath", uiPath);
-    q.bindValue(":val", value); // Speichert universell (auch JSON-Strings)
+    q.bindValue(":val", value);
     q.bindValue(":dtype", cleanType);
 
     if (!q.exec()) {

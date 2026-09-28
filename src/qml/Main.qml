@@ -23,7 +23,7 @@ Window {
 
     // Verbindung für Konsolenausgaben vom C++ Backend zum ConsolePanel
     Connections {
-        target: dvdReaderBackend
+        target: backend
 
         function onAppendToConsole(message) {
             pnlConsoleInstance.appendLog(message)
@@ -74,8 +74,8 @@ Window {
                 // Wird ausgelöst, wenn der Nutzer auf "Reload" / "Scan" klickt
                 onReloadRequested: (strPath) => {
                                        console.log("[Action] Lade DVD-Pfad: " + strPath)
-                                       dvdReaderBackend.openAndParseDvd(strPath)
-                                       dvdReaderBackend.parseDvdMetadata(strPath)
+                                       backend.openAndParseDvd(strPath)
+                                       backend.parseDvdMetadata(strPath)
                                    }
 
                 // Wird ausgelöst, wenn der Nutzer auf "Eject" klickt

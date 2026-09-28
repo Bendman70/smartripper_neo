@@ -56,7 +56,7 @@ Popup {
             Layout.fillHeight: true
             clip: true
             spacing: 2
-            model: dvdReaderBackend && dvdReaderBackend.filterManager ? dvdReaderBackend.filterManager.availableFilterOptions : null
+            model: backend && backend.filterManager ? backend.filterManager.availableFilterOptions : null
 
             delegate: Rectangle {
                 required property int index
@@ -82,8 +82,8 @@ Popup {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: {
-                        if (dvdReaderBackend) {
-                            dvdReaderBackend.addFilterToActiveStream(filterId);
+                        if (backend) {
+                            backend.addFilterToActiveStream(filterId);
                         }
                         filterChooseDialog.close();
                     }

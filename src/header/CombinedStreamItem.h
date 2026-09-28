@@ -12,4 +12,7 @@ struct CombinedStreamItem {
     QString details3;
     bool isSelected;
     int originalIndex = -1;
+    // --- Manager-Erweiterungen ---
+    QString codecSummary;  // Für CodecManager: Speichert zugewiesene Codecs/Profile
+    QString filterGraph;   // Für FilterManager: Speichert stream-spezifische Filterketten/Segmente
 };

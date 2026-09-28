@@ -2,7 +2,8 @@
 
 #include <QString>
 #include <QList>
-#include "DvdReaderBackend.h" // Für TitleItem
+#include "Backend.h" // Für TitleItem
+#include <dvdread/ifo_types.h>
 
 struct TitleItem;
 

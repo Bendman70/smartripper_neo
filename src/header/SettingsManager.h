@@ -2,13 +2,23 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QVariant>
 #include <QString>
 #include <QSqlDatabase>
 
 class SettingsManager : public QObject {
     Q_OBJECT
 public:
-    explicit SettingsManager(QObject *parent = nullptr);
+    // Singleton Factory Zugriff
+    static SettingsManager* getInstance() {
+        static SettingsManager instance;
+        return &instance;
+    }
+
+    // Kopieren & Zuweisen verbieten
+    SettingsManager(const SettingsManager&) = delete;
+    SettingsManager& operator=(const SettingsManager&) = delete;
+
     ~SettingsManager() = default;
 
     enum class DataType {
@@ -20,7 +30,6 @@ public:
     };
     Q_ENUM(DataType)
 
-    // Hilfsfunktion zur Umwandlung von String zu Enum (mit Fallback auf String)
     Q_INVOKABLE static QString dataTypeToString(DataType type) {
         switch (type) {
         case DataType::Int: return "int";
@@ -40,6 +49,9 @@ public:
         return DataType::String;
     }
 
+    // Liefert einen Einstellungswert (als Instanzmethode)
+    Q_INVOKABLE QVariant getSetting(const QString &keyOrCategory, const QString &settingKey = QString());
+
     // Liefert alle Kategorien sortiert nach der prev_item_id Kette
     Q_INVOKABLE QVariantList getCategories() const;
 
@@ -49,7 +61,7 @@ public:
     // Setzt/Ändert den Wert einer bestehenden Einstellung (Schnelländerung)
     Q_INVOKABLE void setSetting(const QString &settingKey, const QString &value);
 
-    // NEU: Speichert oder aktualisiert eine Einstellung inklusive Kategorie (aus dem Edit-Dialog)
+    // Speichert oder aktualisiert eine Einstellung inklusive Kategorie (aus dem Edit-Dialog)
     Q_INVOKABLE void saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType);
 
     // Verschieben in der Kette (settings / hooks)
@@ -61,9 +73,12 @@ public:
     Q_INVOKABLE void moveCategoryDown(int id);
 
 private:
+    // Privater Konstruktor für Singleton
+    explicit SettingsManager(QObject *parent = nullptr);
+
     QSqlDatabase m_db;
 
-    // Interne Hilfsfunktionen für das Verkettungs-Verschieben (prev_item_id Logik)
+    // Interne Hilfsfunktionen
     void moveItemInChain(const QString &tableName, int id, bool moveUp, const QString &categoryKey);
     QVariantList fetchChain(const QString &baseQuery, const QString &categoryKeyFilter = QString()) const;
 };

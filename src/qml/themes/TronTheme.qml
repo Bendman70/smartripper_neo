@@ -27,5 +27,19 @@ QtObject {
 
     // Rahmen & Radien
     readonly property int borderWidth: 1
-    readonly property int radius: 4
+    readonly property int uiRadius: 4
+/*
+    //Textfarben
+    readonly property color textCyan: "#a6e3e9"       // Ein kühles, sanftes Hellblau statt hartem Weiß
+    readonly property color textBlue: "#a6e3e9"       // Ein kühles, sanftes Hellblau statt hartem Weiß
+    readonly property color textGreen: "#a6e3e9"       // Ein kühles, sanftes Hellblau statt hartem Weiß
+    readonly property color textOrange: "#a6e3e9"       // Ein kühles, sanftes Hellblau statt hartem Weiß
+    readonly property color textSelected: "#00f0ff"    // Leuchtendes Cyan für selektierte Texte
+
+    readonly property color colBackground: "#07090e"
+    readonly property color colNeonCyan: "#00f0ff"
+    readonly property color colNeonBlue: "#0077ff"
+    readonly property color colTextLight: "#e0e6ed"
+    readonly property color colTextDark: "#07090e"
+    */
 }

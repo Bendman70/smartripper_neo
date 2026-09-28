@@ -3,10 +3,10 @@
 #include <QQmlContext>
 #include <QProcess>
 #include <QDebug>
-#include "DvdReaderBackend.h"
+#include "Backend.h"
 #include "DriveManager.h"
 #include "RipManager.h"
-#include "SettingsManager.h" // <-- Hier eingebunden
+#include "SettingsManager.h"
 
 bool getMediaHandlingSetting(const QString &key) {
     QProcess process;
@@ -31,26 +31,25 @@ int main(int argc, char *argv[]) {
     }
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, [originalAutomountOpen]() {
-        if (originalAutomountOpen) {
+        //if (originalAutomountOpen) {
             qDebug() << "Stelle ursprüngliches Medien-Verhalten wieder her...";
-            setMediaHandlingSetting("automount-open", true);
-        }
+            //setMediaHandlingSetting("automount-open", true);
+        //}
     });
 
+    // 1. Backend-Objekte ZUERST instanziieren, damit sie länger leben als die Engine
+    DriveManager driveManager;
+    Backend backend;
+    RipManager ripManager;
+
+    // 2. ERST DANACH die QML-Engine erstellen
     QQmlApplicationEngine engine;
 
-    // Backend-Objekte instanziieren und an den Kontext binden
-    DriveManager driveManager;
+    // Kontext-Properties setzen
     engine.rootContext()->setContextProperty("driveManager", &driveManager);
-
-    DvdReaderBackend dvdReaderBackend;
-    engine.rootContext()->setContextProperty("dvdReaderBackend", &dvdReaderBackend);
-
-    RipManager ripManager;
+    engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("ripManager", &ripManager);
-
-    SettingsManager settingsManager; // <-- Hier instanziiert
-    engine.rootContext()->setContextProperty("settingsManager", &settingsManager); // <-- Hier an QML übergeben
+    engine.rootContext()->setContextProperty("settingsManager", SettingsManager::getInstance());
 
     QObject::connect(
         &engine,

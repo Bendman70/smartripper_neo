@@ -29,8 +29,8 @@ qt_add_executable(appSmartripper_Neo
     src/header/CombinedStreamModel.h
     src/cpp/CombinedStreamModel.cpp
     src/header/CombinedStreamItem.h
-    src/header/DvdReaderBackend.h
-    src/cpp/DvdReaderBackend.cpp
+
+
     src/header/SettingsManager.h
     src/cpp/SettingsManager.cpp
 )
@@ -44,17 +44,28 @@ qt_add_qml_module(appSmartripper_Neo
         src/qml/panels/ButtonbarPanel.qml
         src/qml/panels/ConsolePanel.qml
         src/qml/panels/TargetPanel.qml
-        src/qml/themes/TronTheme.qml
+        src/qml/panels/TestPanel.qml
         src/qml/panels/ProgressPanel.qml
         src/qml/panels/WorkerPanel.qml
         src/qml/dialogs/DriveSelectDialog.qml
         src/qml/dialogs/FilterChooseDialog.qml
         src/qml/dialogs/SettingsDialog.qml
         src/qml/dialogs/SettingEditDialog.qml
+        src/qml/dialogs/CodecChooseDialog.qml
+        src/qml/controls/TronTabControl.qml
+        src/qml/themes/TronTheme.qml
     RESOURCES
         Projekt_Checkliste.txt
         RESOURCES src/qml/themes/qmldir
-)
+        SOURCES src/cpp/CodecManager.cpp
+        SOURCES src/header/CodecManager.h
+        SOURCES src/cpp/DvdReader.cpp
+        SOURCES src/header/DvdReader.h
+        SOURCES src/header/Backend.h
+        SOURCES src/cpp/Backend.cpp
+        SOURCES src/header/FilterManager.h
+        SOURCES src/cpp/FilterManager.cpp
+    )
 
 target_include_directories(appSmartripper_Neo PRIVATE
     src/header
