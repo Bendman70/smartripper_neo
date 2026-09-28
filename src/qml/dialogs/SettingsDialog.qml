@@ -31,17 +31,20 @@ Popup {
         selectedItem = null;
     }
 
-    function checkAdminMode() {
-        if (!settingsManager) return false;
-        var rawHooks = settingsManager.getHooksByCategory("all");
-        for (var i = 0; i < rawHooks.length; ++i) {
-            if (rawHooks[i].settingKey === "adminmode") {
-                var val = rawHooks[i].value;
-                return (val === "true" || val === true);
-            }
-        }
-        return false;
-    }
+    function checkAdminMode() {
+        if (!settingsManager) return true; // Fallback, falls der Manager nicht existiert
+
+        // Ruft die Methode mit Kategorie "gen" und SettingKey "adminmode" auf
+        var val = settingsManager.getSetting("gen", "adminmode");
+
+        // Wenn der Key nicht existiert oder null/undefined ist, standardmäßig true zurückgeben
+        if (val === undefined || val === null || val === "") {
+            return true;
+        }
+
+        // Prüfen, ob der Wert einem Boolean oder String "true" entspricht
+        return (val === "true" || val === true);
+    }
 
     function getHooksModel() {
         if (!settingsManager) return [];

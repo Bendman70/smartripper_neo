@@ -7,6 +7,7 @@
 #include "DriveManager.h"
 #include "RipManager.h"
 #include "SettingsManager.h"
+#include "WindowController.h"
 
 bool getMediaHandlingSetting(const QString &key) {
     QProcess process;
@@ -32,8 +33,8 @@ int main(int argc, char *argv[]) {
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, [originalAutomountOpen]() {
         //if (originalAutomountOpen) {
-            qDebug() << "Stelle ursprüngliches Medien-Verhalten wieder her...";
-            //setMediaHandlingSetting("automount-open", true);
+        qDebug() << "Stelle ursprüngliches Medien-Verhalten wieder her...";
+        //setMediaHandlingSetting("automount-open", true);
         //}
     });
 
@@ -45,7 +46,11 @@ int main(int argc, char *argv[]) {
     // 2. ERST DANACH die QML-Engine erstellen
     QQmlApplicationEngine engine;
 
-    // Kontext-Properties setzen
+    // 3. WindowController registrieren
+    WindowController windowController;
+    engine.rootContext()->setContextProperty("windowController", &windowController);
+
+    // 4. Alle Kontext-Properties setzen
     engine.rootContext()->setContextProperty("driveManager", &driveManager);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("ripManager", &ripManager);
@@ -58,6 +63,7 @@ int main(int argc, char *argv[]) {
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
 
+    // 5. Haupt-QML laden
     engine.loadFromModule("Smartripper_Neo", "Main");
 
     return app.exec();

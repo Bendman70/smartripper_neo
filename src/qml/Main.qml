@@ -4,12 +4,15 @@ import QtQuick.Layouts
 import "panels"   // Importiert den Ordner direkt
 import "themes"   // Importiert den Themes-Ordner direkt
 
-Window {
+ApplicationWindow {
     id: mainWindow
     width: 1024
     height: 768
     visible: true
     title: "Smartripper Neo"
+
+    // Rahmenloses Fenster aktivieren, damit die eigene Titelleiste greift
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.CustomizeWindowHint
 
     readonly property color colBackground: "#07090e"
     readonly property color colNeonCyan: "#00f0ff"
@@ -20,6 +23,105 @@ Window {
     readonly property int uiRadius: 4
 
     color: colBackground
+
+    // Benutzerdefinierte Titelleiste als offizieller Header des ApplicationWindows
+    header: Rectangle {
+        id: customTitleBar
+        width: parent.width
+        height: 36
+        color: mainWindow.colBackground
+
+        // Dezent getrennter unterer Rand in Neon-Cyan
+        Rectangle {
+            width: parent.width
+            height: 1
+            anchors.bottom: parent.bottom
+            color: mainWindow.colNeonCyan
+            opacity: 0.2
+        }
+
+        // 1. MouseArea ZUERST definieren, damit sie im Hintergrund liegt
+        MouseArea {
+            anchors.fill: parent
+            property point clickPos: "0,0"
+            onPressed: (mouse) => {
+                           clickPos = Qt.point(mouse.x, mouse.y)
+                       }
+            onPositionChanged: (mouse) => {
+                                   var delta = Qt.point(mouse.x - clickPos.x, mouse.y - clickPos.y)
+                                   mainWindow.x += delta.x
+                                   mainWindow.y += delta.y
+                               }
+        }
+
+        // 2. RowLayout DANACH definieren, damit die Buttons OBEN LIEGEN und klickbar sind
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 4
+            spacing: 8
+
+            // Fenstertitel in colNeonCyan
+            Text {
+                text: mainWindow.title
+                color: mainWindow.colNeonCyan
+                font.bold: true
+                font.pixelSize: 13
+                Layout.fillWidth: true
+            }
+
+            // Minimieren-Button
+            Button {
+                text: "🗕"
+                implicitWidth: 32
+                implicitHeight: 28
+                contentItem: Text {
+                    text: parent.text
+                    color: mainWindow.colNeonCyan
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: parent.hovered ? "#2200f0ff" : "transparent"
+                }
+                onClicked: windowController.minimize(mainWindow)
+            }
+
+            // Maximieren / Wiederherstellen-Button
+            Button {
+                text: windowController.isMaximized(mainWindow) ? "🗗" : "🗖"
+                implicitWidth: 32
+                implicitHeight: 28
+                contentItem: Text {
+                    text: parent.text
+                    color: mainWindow.colNeonCyan
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: parent.hovered ? "#2200f0ff" : "transparent"
+                }
+                onClicked: windowController.toggleMaximize(mainWindow)
+            }
+
+            // Schließen-Button
+            Button {
+                text: "✕"
+                implicitWidth: 32
+                implicitHeight: 28
+                contentItem: Text {
+                    text: parent.text
+                    color: mainWindow.colNeonCyan
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: parent.hovered ? "#ccff0000" : "transparent"
+                }
+                onClicked: windowController.closeApp()
+            }
+        }
+    }
 
     // Verbindung für Konsolenausgaben vom C++ Backend zum ConsolePanel
     Connections {
@@ -43,9 +145,6 @@ Window {
             Layout.preferredWidth: 160
             Layout.fillHeight: true
 
-            // Validierung, ob alle Voraussetzungen für den Rip erfüllt sind
-            //hasValidSource: pnlSourceInstance.hasValidSource // (Falls im SourcePanel vorhanden, alternativ an Pfad binden)
-            //hasValidTarget: pnlTargetInstance.hasValidTarget // (Falls im TargetPanel vorhanden, alternativ an Pfad binden)
             isRipping: ripManager.isRipping
 
             onStartRequested: {
@@ -71,14 +170,12 @@ Window {
                 id: pnlSourceInstance
                 Layout.fillWidth: true
 
-                // Wird ausgelöst, wenn der Nutzer auf "Reload" / "Scan" klickt
                 onReloadRequested: (strPath) => {
                                        console.log("[Action] Lade DVD-Pfad: " + strPath)
                                        backend.openAndParseDvd(strPath)
                                        backend.parseDvdMetadata(strPath)
                                    }
 
-                // Wird ausgelöst, wenn der Nutzer auf "Eject" klickt
                 onEjectRequested: (path) => {
                                       console.log("[Action] Eject angefordert für Pfad: " + path)
                                       driveManager.ejectDisk(path)
@@ -90,7 +187,7 @@ Window {
                 id: pnlWorkerInstance
             }
 
-            // C) Progress Panel (NEU: Zwischen Worker und Target platziert)
+            // C) Progress Panel
             ProgressPanel {
                 id: pnlProgressInstance
                 Layout.fillWidth: true
