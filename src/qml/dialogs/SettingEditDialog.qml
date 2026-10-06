@@ -1,335 +1,464 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../controls"
 
-Popup {
-    id: editDialog
-    width: 480
-    height: 420
-    modal: true
-    focus: true
+TronDialog {
+    id: editDialog
+    width: 480
+    height: 420
 
-    parent: Overlay.overlay
-    x: (parent ? (parent.width - width) / 2 : 0)
-    y: (parent ? (parent.height - height) / 2 : 0)
+    titleText: editDialog.settingKey === "" ? "Setting hinzufügen" : "Setting bearbeiten"
 
-    closePolicy: Popup.CloseOnEscape
+    showStandardButtons: true
+    okButtonText: "SPEICHERN"
+    cancelButtonText: "ABBRECHEN"
 
-    property string categoryKey: ""
-    property alias settingKey: txtKey.text
-    property alias settingDescription: txtDesc.text
-    property string settingUiPath: ""
-    property string settingValue: ""
-    property string settingDataType: "string"
+    onCancelClicked: editDialog.close()
 
-    // Nur für die UI-Logik: Wurde der Dialog aus dem "Alle"-Tab heraus geöffnet?
-    property bool isAllTabMode: false
+    onOkClicked: {
+        var finalValue = editDialog.settingValue;
 
-    // Signal zum Speichern
-    signal saveRequested(string key, string value, string categoryKey, string description, string uiPath, string dataType)
+        if (editDialog.settingDataType === "bool") {
+            finalValue = (editDialog.settingValue === "true" || editDialog.settingValue === true) ? "true" : "false";
+        }
 
-    // Methode zum Öffnen (Beim Bearbeiten)
-    function openForEdit(key, value, desc, uiPath, dataType, catKey) {
-        isAllTabMode = false;
-        txtKey.text = key || "";
-        settingValue = value || "";
-        txtDesc.text = desc || "";
-        settingUiPath = uiPath || "";
-        categoryKey = catKey || "";
+        editDialog.saveRequested(
+            editDialog.settingKey,
+            finalValue,
+            editDialog.categoryKey,
+            editDialog.settingDescription,
+            editDialog.settingUiPath,
+            editDialog.settingDataType
+        );
+        editDialog.close();
+    }
 
-        var targetType = dataType || "string";
-        var idx = cbType.indexOfValue(targetType);
-        cbType.currentIndex = idx >= 0 ? idx : 0;
+    // --- Root-Eigenschaften ---
+    property string categoryKey: ""
+    property string settingKey: ""
+    property string settingDescription: ""
+    property string settingUiPath: ""
+    property string settingValue: ""
+    property string settingDataType: "string"
 
-        editDialog.open();
-    }
+    property bool isAllTabMode: false
 
-    // Methode zum Hinzufügen (catKey kann "all" sein oder ein echter Key)
-    function openForAdd(catKey) {
-        isAllTabMode = (catKey === "all" || !catKey);
+    signal saveRequested(string key, string value, string categoryKey, string description, string uiPath, string dataType)
 
-        if (isAllTabMode) {
-            // Wenn aus "all" geöffnet, nehmen wir als Vorauswahl die erste echte Kategorie
-            var cats = settingsManager ? settingsManager.getCategories() : [];
-            categoryKey = cats.length > 0 ? (cats[0].key || cats[0].categoryKey || "gen") : "gen";
-        } else {
-            // Ansonsten ist der übergebene catKey direkt die Zielkategorie
-            categoryKey = catKey;
-        }
+    function openForEdit(key, value, desc, uiPath, dataType, catKey) {
+        isAllTabMode = false;
+        settingKey = key || "";
+        settingValue = value || "";
+        settingDescription = desc || "";
+        settingUiPath = uiPath || "";
+        categoryKey = catKey || "";
+        settingDataType = dataType || "string";
 
-        txtKey.text = "";
-        settingValue = "";
-        txtDesc.text = "";
-        settingUiPath = "";
-        cbType.currentIndex = 0; // Standard: "string"
+        editDialog.open();
+    }
 
-        editDialog.open();
-    }
+    function openForAdd(catKey) {
+        isAllTabMode = (catKey === "all" || !catKey);
 
-    background: Rectangle {
-        color: "#161c2b"
-        border.color: colNeonCyan
-        border.width: 1
-        radius: 6
+        if (isAllTabMode) {
+            var cats = settingsManager ? settingsManager.getCategories() : [];
+            categoryKey = cats.length > 0 ? (cats[0].key || cats[0].categoryKey || "gen") : "gen";
+        } else {
+            categoryKey = catKey;
+        }
 
-        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#2f4268" }
-        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#04060a" }
-    }
+        settingKey = "";
+        settingValue = "";
+        settingDescription = "";
+        settingUiPath = "";
+        settingDataType = "string";
 
-    contentItem: ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
+        editDialog.open();
+    }
 
-        // Überschrift
-        Label {
-            text: txtKey.text === "" ? "Setting hinzufügen" : "Setting bearbeiten"
-            color: colNeonCyan
-            font.bold: true
-            font.pixelSize: 15
-        }
+    // --- Inhaltsbereich ---
+    contentComponent: ColumnLayout {
+        spacing: 12
 
-        GridLayout {
-            columns: 2
-            Layout.fillWidth: true
-            columnSpacing: 12
-            rowSpacing: 10
+        GridLayout {
+            columns: 2
+            Layout.fillWidth: true
+            columnSpacing: 12
+            rowSpacing: 10
 
-            // 1. Kategorie (Immer ComboBox; entsperrt nur, wenn isAllTabMode true ist)
-            Label { text: "Kategorie:"; color: "white"; font.pixelSize: 12 }
-            ComboBox {
-                id: cbCategory
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                model: settingsManager ? settingsManager.getCategories() : []
-                textRole: "description"
+            // 1. Kategorie
+            Label { text: "Kategorie:"; color: "white"; font.pixelSize: 12 }
+            ComboBox {
+                id: cbCategory
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+                model: settingsManager ? settingsManager.getCategories() : []
+                textRole: "description"
 
-                // Nur im "Alle"-Tab-Modus frei bedienbar, sonst gesperrt
-                enabled: editDialog.isAllTabMode
+                enabled: editDialog.isAllTabMode
 
-                // Setzt beim Öffnen automatisch den richtigen Index passend zum categoryKey
-                Component.onCompleted: updateIndex()
-                onModelChanged: updateIndex()
+                Component.onCompleted: updateIndex()
+                onModelChanged: updateIndex()
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0 && model && model[currentIndex]) {
+                        var item = model[currentIndex];
+                        editDialog.categoryKey = item.key || item.categoryKey || editDialog.categoryKey;
+                    }
+                }
 
-                Connections {
-                    target: editDialog
-                    function onCategoryKeyChanged() {
-                        cbCategory.updateIndex();
-                    }
-                }
+                Connections {
+                    target: editDialog
+                    function onCategoryKeyChanged() {
+                        cbCategory.updateIndex();
+                    }
+                }
 
-                function updateIndex() {
-                    for (var i = 0; i < count; ++i) {
-                        var item = model[i];
-                        if (item && (item.key === editDialog.categoryKey || item.categoryKey === editDialog.categoryKey)) {
-                            currentIndex = i;
-                            break;
-                        }
-                    }
-                }
+                function updateIndex() {
+                    for (var i = 0; i < count; ++i) {
+                        var item = model[i];
+                        if (item && (item.key === editDialog.categoryKey || item.categoryKey === editDialog.categoryKey)) {
+                            currentIndex = i;
+                            break;
+                        }
+                    }
+                }
 
-                background: Rectangle {
-                    color: cbCategory.enabled ? "#10141e" : "#0d111a"
-                    border.color: "#2f4268"
-                    radius: 4
-                }
-                contentItem: Text {
-                    text: cbCategory.displayText
-                    color: cbCategory.enabled ? "white" : "#888888"
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 8
-                    font.pixelSize: 12
-                }
-            }
+                background: Rectangle {
+                    color: cbCategory.enabled ? "#10141e" : "#0d111a"
+                    border.color: cbCategory.activeFocus ? colNeonCyan : "#2f4268"
+                    border.width: 1
+                    radius: 4
+                }
 
-            // 2. Beschreibung
-            Label { text: "Beschreibung:"; color: "white"; font.pixelSize: 12 }
-            TextField {
-                id: txtDesc
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                placeholderText: "z.B. Hauptschalter Timeout"
-                color: "white"
-                background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-            }
+                contentItem: Text {
+                    text: cbCategory.displayText
+                    color: cbCategory.enabled ? "white" : "#888888"
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 8
+                    rightPadding: 24
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
 
-            // 3. Key
-            Label { text: "Key:"; color: "white"; font.pixelSize: 12 }
-            TextField {
-                id: txtKey
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                placeholderText: "z.B. timeout_ms"
-                color: "white"
-                background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-            }
+                indicator: Text {
+                    x: cbCategory.width - width - 10
+                    y: (cbCategory.height - height) / 2
+                    text: "▼"
+                    color: cbCategory.enabled ? colNeonCyan : "#555555"
+                    font.pixelSize: 9
+                }
 
-            // 4. Type
-            Label { text: "Type:"; color: "white"; font.pixelSize: 12 }
-            ComboBox {
-                id: cbType
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                model: ["string", "int", "bool", "double", "optionset"]
+                popup: Popup {
+                    y: cbCategory.height + 2
+                    width: cbCategory.width
+                    implicitHeight: contentItem.implicitHeight > 150 ? 150 : contentItem.implicitHeight
+                    padding: 1
 
-                background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-                contentItem: Text {
-                    text: cbType.displayText
-                    color: "white"
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 8
-                    font.pixelSize: 12
-                }
-            }
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: cbCategory.popup.visible ? cbCategory.delegateModel : null
+                        ScrollIndicator.vertical: ScrollIndicator {}
+                    }
 
-            // 5. Wert
-            Label { text: "Wert:"; color: "white"; font.pixelSize: 12 }
-            Loader {
-                id: valueLoader
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
+                    background: Rectangle {
+                        color: "#161c2b"
+                        border.color: colNeonCyan
+                        border.width: 1
+                        radius: 4
+                    }
+                }
 
-                sourceComponent: {
-                    switch (cbType.currentText) {
-                        case "bool": return boolComponent;
-                        case "optionset": return optionsetComponent;
-                        case "int":
-                        case "double": return numericComponent;
-                        default: return stringComponent;
-                    }
-                }
-            }
-        }
+                delegate: ItemDelegate {
+                    width: cbCategory.width
+                    height: 28
+                    contentItem: Text {
+                        text: model.description || ""
+                        color: highlighted ? colNeonCyan : "white"
+                        font.pixelSize: 12
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 8
+                    }
+                    background: Rectangle {
+                        color: highlighted ? "#2200f0ff" : "transparent"
+                    }
+                    highlighted: cbCategory.highlightedIndex === index
+                }
+            }
 
-        Item { Layout.fillHeight: true }
+            // 2. Beschreibung
+            Label { text: "Beschreibung:"; color: "white"; font.pixelSize: 12 }
+            TextField {
+                id: txtDesc
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+                placeholderText: "z.B. Hauptschalter Timeout"
+                placeholderTextColor: "#667799"
+                color: "white"
+                font.pixelSize: 12
+                text: editDialog.settingDescription
+                onTextChanged: editDialog.settingDescription = text
+                background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
+            }
 
-        // Footer Buttons
-        RowLayout {
-            Layout.alignment: Qt.AlignRight
-            spacing: 8
+            // 3. Key
+            Label { text: "Key:"; color: "white"; font.pixelSize: 12 }
+            TextField {
+                id: txtKey
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+                placeholderText: "z.B. timeout_ms"
+                placeholderTextColor: "#667799"
+                color: "white"
+                font.pixelSize: 12
+                text: editDialog.settingKey
+                onTextChanged: editDialog.settingKey = text
+                background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
+            }
 
-            Button {
-                id: btnCancel
-                Layout.preferredWidth: 100
-                Layout.preferredHeight: 32
-                contentItem: Text {
-                    text: "Abbrechen"
-                    color: colNeonCyan
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font.bold: true
-                    font.pixelSize: 11
-                }
-                background: Rectangle {
-                    border.color: colNeonCyan
-                    border.width: 1
-                    radius: 4
-                    color: btnCancel.pressed ? "#090d14" : "#1b2436"
-                }
-                onClicked: editDialog.close()
-            }
+            // 4. Type
+            Label { text: "Type:"; color: "white"; font.pixelSize: 12 }
+            ComboBox {
+                id: cbType
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+                model: ["string", "int", "bool", "double", "optionset"]
 
-            Button {
-                id: btnSave
-                Layout.preferredWidth: 100
-                Layout.preferredHeight: 32
-                contentItem: Text {
-                    text: "Speichern"
-                    color: colNeonCyan
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font.bold: true
-                    font.pixelSize: 11
-                }
-                background: Rectangle {
-                    border.color: colNeonCyan
-                    border.width: 1
-                    radius: 4
-                    color: btnSave.pressed ? "#090d14" : "#1b2436"
-                }
-                onClicked: {
-                    var finalValue = "";
-                    if (cbType.currentText === "bool") {
-                        finalValue = valueLoader.item.checked ? "true" : "false";
-                    } else if (cbType.currentText === "optionset") {
-                        finalValue = JSON.stringify({ "selected": valueLoader.item.currentText });
-                    } else {
-                        finalValue = valueLoader.item.text;
-                    }
+                Component.onCompleted: {
+                    var idx = indexOfValue(editDialog.settingDataType);
+                    currentIndex = idx >= 0 ? idx : 0;
+                }
+                onActivated: {
+                    editDialog.settingDataType = currentText;
+                }
 
-                    // Ermittle den echten technischen Key aus der ComboBox (falls im All-Modus geändert) oder fix
-                    var finalCatKey = editDialog.categoryKey;
-                    if (cbCategory.model && cbCategory.currentIndex >= 0) {
-                        var selectedItem = cbCategory.model[cbCategory.currentIndex];
-                        if (selectedItem) {
-                            finalCatKey = selectedItem.key || selectedItem.categoryKey || finalCatKey;
-                        }
-                    }
+                Connections {
+                    target: editDialog
+                    function onSettingDataTypeChanged() {
+                        var idx = cbType.indexOfValue(editDialog.settingDataType);
+                        if (idx >= 0) cbType.currentIndex = idx;
+                    }
+                }
 
-                    editDialog.saveRequested(
-                        txtKey.text,
-                        finalValue,
-                        finalCatKey, // <--- Sendet garantiert den echten technischen Key (z.B. "str")
-                        txtDesc.text,
-                        editDialog.settingUiPath,
-                        cbType.currentText
-                    );
-                    editDialog.close();
-                }
-            }
-        }
-    }
+                background: Rectangle {
+                    color: "#10141e"
+                    border.color: cbType.activeFocus ? colNeonCyan : "#2f4268"
+                    border.width: 1
+                    radius: 4
+                }
 
-    // --- Dynamische Komponenten für das Wert-Feld ---
-    Component {
-        id: stringComponent
-        TextField {
-            text: editDialog.settingValue
-            color: "white"
-            verticalAlignment: TextInput.AlignVCenter
-            background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-        }
-    }
+                contentItem: Text {
+                    text: cbType.displayText
+                    color: "white"
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 8
+                    rightPadding: 24
+                    font.pixelSize: 12
+                }
 
-    Component {
-        id: numericComponent
-        TextField {
-            text: editDialog.settingValue
-            color: "white"
-            verticalAlignment: TextInput.AlignVCenter
-            validator: DoubleValidator {}
-            background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-        }
-    }
+                indicator: Text {
+                    x: cbType.width - width - 10
+                    y: (cbType.height - height) / 2
+                    text: "▼"
+                    color: colNeonCyan
+                    font.pixelSize: 9
+                }
 
-    Component {
-        id: boolComponent
-        CheckBox {
-            checked: editDialog.settingValue === "true"
-            text: checked ? "True (Aktiv)" : "False (Inaktiv)"
-            contentItem: Text {
-                text: parent.text
-                color: "white"
-                leftPadding: parent.indicator.width + 6
-                verticalAlignment: Text.AlignVCenter
-                font.pixelSize: 12
-            }
-        }
-    }
+                popup: Popup {
+                    y: cbType.height + 2
+                    width: cbType.width
+                    implicitHeight: contentItem.implicitHeight
+                    padding: 1
 
-    Component {
-        id: optionsetComponent
-        ComboBox {
-            id: cbOptions
-            model: ["Option 1", "Option 2", "Option 3"]
-            background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
-            contentItem: Text {
-                text: cbOptions.displayText
-                color: "white"
-                verticalAlignment: Text.AlignVCenter
-                leftPadding: 8
-                font.pixelSize: 12
-            }
-        }
-    }
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: cbType.popup.visible ? cbType.delegateModel : null
+                    }
+
+                    background: Rectangle {
+                        color: "#161c2b"
+                        border.color: colNeonCyan
+                        border.width: 1
+                        radius: 4
+                    }
+                }
+
+                delegate: ItemDelegate {
+                    width: cbType.width
+                    height: 28
+                    contentItem: Text {
+                        text: modelData
+                        color: highlighted ? colNeonCyan : "white"
+                        font.pixelSize: 12
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 8
+                    }
+                    background: Rectangle {
+                        color: highlighted ? "#2200f0ff" : "transparent"
+                    }
+                    highlighted: cbType.highlightedIndex === index
+                }
+            }
+
+            // 5. Wert
+            Label { text: "Wert:"; color: "white"; font.pixelSize: 12 }
+            Loader {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+
+                sourceComponent: {
+                    switch (editDialog.settingDataType) {
+                        case "bool": return boolComponent;
+                        case "optionset": return optionsetComponent;
+                        case "int":
+                        case "double": return numericComponent;
+                        default: return stringComponent;
+                    }
+                }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+
+    // --- Dynamische Komponenten ---
+    Component {
+        id: stringComponent
+        TextField {
+            text: editDialog.settingValue
+            onTextChanged: editDialog.settingValue = text
+            color: "white"
+            font.pixelSize: 12
+            verticalAlignment: TextInput.AlignVCenter
+            background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
+        }
+    }
+
+    Component {
+        id: numericComponent
+        TextField {
+            text: editDialog.settingValue
+            onTextChanged: editDialog.settingValue = text
+            color: "white"
+            font.pixelSize: 12
+            verticalAlignment: TextInput.AlignVCenter
+            validator: DoubleValidator {}
+            background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
+        }
+    }
+
+    Component {
+        id: boolComponent
+        CheckBox {
+            id: chkBox
+            checked: editDialog.settingValue === "true" || editDialog.settingValue === true
+            onCheckedChanged: editDialog.settingValue = checked ? "true" : "false"
+            text: checked ? "True (Aktiv)" : "False (Inaktiv)"
+
+            indicator: Rectangle {
+                implicitWidth: 16
+                implicitHeight: 16
+                x: chkBox.leftPadding
+                y: parent.height / 2 - height / 2
+                color: "#10141e"
+                border.color: chkBox.hovered ? colNeonCyan : "#2f4268"
+                border.width: 1
+                radius: 3
+
+                Rectangle {
+                    width: 10
+                    height: 10
+                    anchors.centerIn: parent
+                    color: colNeonCyan
+                    visible: chkBox.checked
+                    radius: 2
+                }
+            }
+
+            contentItem: Text {
+                text: chkBox.text
+                color: "white"
+                leftPadding: chkBox.indicator.width + 8
+                verticalAlignment: Text.AlignVCenter
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    Component {
+        id: optionsetComponent
+        ComboBox {
+            id: cbOptions
+            model: ["Option 1", "Option 2", "Option 3"]
+
+            Component.onCompleted: {
+                editDialog.settingValue = JSON.stringify({ "selected": currentText });
+            }
+            onCurrentTextChanged: {
+                editDialog.settingValue = JSON.stringify({ "selected": currentText });
+            }
+
+            background: Rectangle {
+                color: "#10141e"
+                border.color: cbOptions.activeFocus ? colNeonCyan : "#2f4268"
+                border.width: 1
+                radius: 4
+            }
+
+            contentItem: Text {
+                text: cbOptions.displayText
+                color: "white"
+                verticalAlignment: Text.AlignVCenter
+                leftPadding: 8
+                rightPadding: 24
+                font.pixelSize: 12
+            }
+
+            indicator: Text {
+                x: cbOptions.width - width - 10
+                y: (cbOptions.height - height) / 2
+                text: "▼"
+                color: colNeonCyan
+                font.pixelSize: 9
+            }
+
+            popup: Popup {
+                y: cbOptions.height + 2
+                width: cbOptions.width
+                implicitHeight: contentItem.implicitHeight
+                padding: 1
+
+                contentItem: ListView {
+                    clip: true
+                    implicitHeight: contentHeight
+                    model: cbOptions.popup.visible ? cbOptions.delegateModel : null
+                }
+
+                background: Rectangle {
+                    color: "#161c2b"
+                    border.color: colNeonCyan
+                    border.width: 1
+                    radius: 4
+                }
+            }
+
+            delegate: ItemDelegate {
+                width: cbOptions.width
+                height: 28
+                contentItem: Text {
+                    text: modelData
+                    color: highlighted ? colNeonCyan : "white"
+                    font.pixelSize: 12
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 8
+                }
+                background: Rectangle {
+                    color: highlighted ? "#2200f0ff" : "transparent"
+                }
+                highlighted: cbOptions.highlightedIndex === index
+            }
+        }
+    }
 }

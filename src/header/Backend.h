@@ -1,81 +1,106 @@
-#ifndef BACKEND_H
-#define BACKEND_H
+#pragma once
 
 #include <QObject>
-#include <QVector>
 #include <QAbstractListModel>
-#include "DvdReader.h"
-#include "CodecManager.h"
+#include <QVector>
+
+#include "system/SystemIntegration.h"
+#include "TreeManager.h"
+#include "ChapterManager.h"
+#include "StreamManager.h"
 #include "FilterManager.h"
-#include "CombinedStreamItem.h"
-#include "CombinedStreamModel.h"
-#include "TitleTreeModel.h"
-#include "ChapterModel.h"
+#include "CodecManager.h"
+#include "MediaJobManager.h"
+#include "DvdReader.h"
+#include "DvdAnalyzer.h"
+#include "DriveManager.h"
+#include "RipManager.h"
+#include "metadata/MetadataAggregator.h"
 
 class Backend : public QObject {
     Q_OBJECT
-    Q_PROPERTY(QString dvdTitle READ getDvdTitle NOTIFY dvdTitleChanged)
-    Q_PROPERTY(QAbstractListModel* titleModel READ titleModel CONSTANT)
-    Q_PROPERTY(ChapterModel* chapterModel READ chapterModel CONSTANT)
-    Q_PROPERTY(CombinedStreamModel* combinedStreamModel READ combinedStreamModel NOTIFY combinedStreamModelChanged)
+
+    Q_PROPERTY(TreeManager* treeManager READ treeManager CONSTANT)
+    Q_PROPERTY(ChapterManager* chapterManager READ chapterManager CONSTANT)
+    Q_PROPERTY(StreamManager* streamManager READ streamManager CONSTANT)
     Q_PROPERTY(FilterManager* filterManager READ filterManager CONSTANT)
-    Q_PROPERTY(CodecManager* codecManager READ codecManager CONSTANT)
+    Q_PROPERTY(CodecManager* codecManager CONSTANT)
+    Q_PROPERTY(MediaJobManager* mediaJobManager READ mediaJobManager CONSTANT)
+    Q_PROPERTY(DvdReader* dvdReader READ dvdReader CONSTANT)
+    Q_PROPERTY(DriveManager* driveManager READ driveManager CONSTANT)
+    Q_PROPERTY(RipManager* ripManager READ ripManager CONSTANT)
+
+    Q_PROPERTY(int operationMode READ operationMode WRITE setOperationMode NOTIFY operationModeChanged)
+    Q_PROPERTY(bool isOnline READ isOnline NOTIFY onlineChanged)
+    Q_PROPERTY(QString dvdTitle READ dvdTitle NOTIFY dvdTitleChanged)
+    Q_PROPERTY(QString dvdPath READ dvdPath NOTIFY dvdPathChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
+    ~Backend();
 
-    QAbstractListModel* titleModel() const;
-    ChapterModel* chapterModel() const;
+    DvdReader* dvdReader() const {
+        return &DvdReader::instance();
+    }
+
+    TreeManager* treeManager() const;
+    ChapterManager* chapterManager() const;
+    StreamManager* streamManager() const;
     FilterManager* filterManager() const;
     CodecManager* codecManager() const;
-    CombinedStreamModel* combinedStreamModel() const;
+    MediaJobManager* mediaJobManager() const;
+    DriveManager* driveManager() const;
+    RipManager* ripManager() const;
 
-    QString getDvdTitle() const;
+    int operationMode() const;
+    void setOperationMode(int mode);
+    QString dvdTitle() const { return m_dvdTitle; }
+    QString dvdPath() const { return m_dvdPath; }
+    void prepareCodecOptionsForActiveStream(const QString &streamType);
 
-    // QML Invokables für DVD-Steuerung
-    Q_INVOKABLE bool openAndParseDvd(const QString &strDevicePath);
-    Q_INVOKABLE void selectTitleOrAngle(int titleIndex, int pgcIndex, int angleIndex);
+    // --- Multi-Disk & Projekt-Steuerung für das Frontend ---
+    Q_INVOKABLE void addDisc(const QString &sourcePath, const QString &customTitle = QString());
+    Q_INVOKABLE void clearProject(bool deleteFiles);
+
+    // Hilfsfunktionen & Aktionen
     Q_INVOKABLE QString getSystemMountPoint();
-    Q_INVOKABLE void parseDvdMetadata(const QString &mountPath);
+    Q_INVOKABLE void reloadDvd();
 
-    // QML Invokables für Filter-Workflow
-    Q_INVOKABLE void selectStreamForFilters(int index);
-    Q_INVOKABLE void prepareFilterOptionsForActiveStream();
-    Q_INVOKABLE void addFilterToActiveStream(const QString &filterId);
-    Q_INVOKABLE void removeSelectedFilter(int filterIndex);
-    Q_INVOKABLE QString buildCompleteFilterGraph();
+    Q_INVOKABLE void confirmModeChange(bool accepted);
+    Q_INVOKABLE void handleDiskChangeConfirmed();
 
-    // QML Invokables für Codec-Workflow
-    Q_INVOKABLE void selectStreamForCodec(int index);
-    Q_INVOKABLE void prepareCodecOptionsForActiveStream();
-    Q_INVOKABLE void removeCodecForActiveStream();
+    bool isOnline() const;
 
 signals:
-    void dvdTitleChanged();
-    void combinedStreamModelChanged();
-    void requestTreeSelection(int titleIndex, int pgcIndex, int angleIndex);
     void appendToConsole(const QString &message);
+    void operationModeChanged();
+    void showAppDialog(const QString &title, const QString &message, int warningLevel, bool showCancel);
+    void onlineChanged();
+    void dvdTitleChanged();
+    void dvdPathChanged();
+    void suggestTitle(const QString &title);
+
+private slots:
+    void handleDvdParsed(const QString &title, const QVector<TitleItem> &titles);
 
 private:
-    void loadStreamsForAngle(const AngleItem &angleItem);
-    void setOperationMode(int mode);
-    void applyDefaultProfile();
-    void updateTreeModelNodes();
+    bool validateDiscIndexVsTitle(int discIndex, const QString &title);
 
-    DvdReader m_dvdReader;
-    QString strDvdTitle;
-    int m_operationMode = 0;
-    int m_activeCodecStreamIndex = -1;
-
-    QVector<TitleItem> m_dvdTitles;
-    QVector<CombinedStreamItem> m_combinedStreams; // Korrigierter Typ
-
-    // Modelle
-    TitleTreeModel *m_titleModel = nullptr;
-    ChapterModel *m_chapterModel = nullptr;
-    CombinedStreamModel *m_streamModel = nullptr;
+    TreeManager *m_treeManager = nullptr;
+    ChapterManager *m_chapterManager = nullptr;
+    StreamManager *m_streamManager = nullptr;
     FilterManager *m_filterManager = nullptr;
     CodecManager *m_codecManager = nullptr;
-};
+    MetadataAggregator *m_metadataAggregator = nullptr;
+    DriveManager *m_driveManager = nullptr;
+    RipManager *m_ripManager = nullptr;
+    QScopedPointer<SystemIntegration> m_systemIntegration;
 
-#endif // BACKEND_H
+    int m_discIndex = 0;
+    int m_operationMode = 0;
+    int m_pendingDetectedMode = 0;
+    MediaMetadata m_latestAggregatedMetadata;
+    QString m_dvdTitle;
+    QString m_dvdPath;
+    QVector<TitleItem> m_parsedTitles;
+};

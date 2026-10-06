@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import "panels"   // Importiert den Ordner direkt
-import "themes"   // Importiert den Themes-Ordner direkt
+import "panels"
+import "themes"
+import "dialogs"
+import "controls"
 
 ApplicationWindow {
     id: mainWindow
@@ -25,102 +27,15 @@ ApplicationWindow {
     color: colBackground
 
     // Benutzerdefinierte Titelleiste als offizieller Header des ApplicationWindows
-    header: Rectangle {
-        id: customTitleBar
-        width: parent.width
-        height: 36
-        color: mainWindow.colBackground
+    header: TronTitleBar {
+        titleText: mainWindow.title
+        dragTarget: mainWindow
+        showAsWindow: true
+        isMaximized: windowController ? windowController.isMaximized(mainWindow) : false
 
-        // Dezent getrennter unterer Rand in Neon-Cyan
-        Rectangle {
-            width: parent.width
-            height: 1
-            anchors.bottom: parent.bottom
-            color: mainWindow.colNeonCyan
-            opacity: 0.2
-        }
-
-        // 1. MouseArea ZUERST definieren, damit sie im Hintergrund liegt
-        MouseArea {
-            anchors.fill: parent
-            property point clickPos: "0,0"
-            onPressed: (mouse) => {
-                           clickPos = Qt.point(mouse.x, mouse.y)
-                       }
-            onPositionChanged: (mouse) => {
-                                   var delta = Qt.point(mouse.x - clickPos.x, mouse.y - clickPos.y)
-                                   mainWindow.x += delta.x
-                                   mainWindow.y += delta.y
-                               }
-        }
-
-        // 2. RowLayout DANACH definieren, damit die Buttons OBEN LIEGEN und klickbar sind
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 4
-            spacing: 8
-
-            // Fenstertitel in colNeonCyan
-            Text {
-                text: mainWindow.title
-                color: mainWindow.colNeonCyan
-                font.bold: true
-                font.pixelSize: 13
-                Layout.fillWidth: true
-            }
-
-            // Minimieren-Button
-            Button {
-                text: "🗕"
-                implicitWidth: 32
-                implicitHeight: 28
-                contentItem: Text {
-                    text: parent.text
-                    color: mainWindow.colNeonCyan
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    color: parent.hovered ? "#2200f0ff" : "transparent"
-                }
-                onClicked: windowController.minimize(mainWindow)
-            }
-
-            // Maximieren / Wiederherstellen-Button
-            Button {
-                text: windowController.isMaximized(mainWindow) ? "🗗" : "🗖"
-                implicitWidth: 32
-                implicitHeight: 28
-                contentItem: Text {
-                    text: parent.text
-                    color: mainWindow.colNeonCyan
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    color: parent.hovered ? "#2200f0ff" : "transparent"
-                }
-                onClicked: windowController.toggleMaximize(mainWindow)
-            }
-
-            // Schließen-Button
-            Button {
-                text: "✕"
-                implicitWidth: 32
-                implicitHeight: 28
-                contentItem: Text {
-                    text: parent.text
-                    color: mainWindow.colNeonCyan
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    color: parent.hovered ? "#ccff0000" : "transparent"
-                }
-                onClicked: windowController.closeApp()
-            }
-        }
+        onMinimizeClicked: if (windowController) windowController.minimize(mainWindow)
+        onMaximizeClicked: if (windowController) windowController.toggleMaximize(mainWindow)
+        onCloseClicked: if (windowController) windowController.closeApp()
     }
 
     // Verbindung für Konsolenausgaben vom C++ Backend zum ConsolePanel
@@ -130,6 +45,14 @@ ApplicationWindow {
         function onAppendToConsole(message) {
             pnlConsoleInstance.appendLog(message)
         }
+
+        function onShowAppDialog(title, message, level, showCancel) {
+                appMessageDialog.dialogTitle = title;
+                appMessageDialog.message = message;
+                appMessageDialog.warningLevel = level;
+                appMessageDialog.showCancelButton = showCancel;
+                appMessageDialog.open();
+            }
     }
 
     RowLayout {
@@ -172,7 +95,7 @@ ApplicationWindow {
 
                 onReloadRequested: (strPath) => {
                                        console.log("[Action] Lade DVD-Pfad: " + strPath)
-                                       backend.openAndParseDvd(strPath)
+                                       backend.dvdReader.openAndParseDvd(strPath)
                                        backend.parseDvdMetadata(strPath)
                                    }
 
@@ -204,5 +127,23 @@ ApplicationWindow {
                 id: pnlConsoleInstance
             }
         }
+    }
+
+    // ==========================================
+    // 3. DIALOGE / OVERLAYS
+    // ==========================================
+    AppMessageDialog {
+        id: appMessageDialog
+
+        onConfirmed: {
+            backend.confirmModeChange(true);
+        }
+        onCancelled: {
+            backend.confirmModeChange(false);
+        }
+    }
+
+    RipProgressDialog {
+        id: ripDialog
     }
 }

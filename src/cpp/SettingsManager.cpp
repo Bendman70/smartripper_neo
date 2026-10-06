@@ -43,21 +43,17 @@ SettingsManager::SettingsManager(QObject *parent) : QObject(parent) {
     }
 }
 
-QVariant SettingsManager::getSetting(const QString &keyOrCategory, const QString &settingKey) {
+QVariant SettingsManager::getSetting(const QString &categoryKey, const QString &settingKey) {
     if (!m_db.isOpen()) {
         return QVariant();
     }
 
     QSqlQuery query(m_db);
 
-    if (!settingKey.isEmpty()) {
+    if (!settingKey.isEmpty() && !categoryKey.isEmpty()) {
         query.prepare("SELECT value FROM settings WHERE categoryKey = ? AND settingKey = ?");
-        query.addBindValue(keyOrCategory);
+        query.addBindValue(categoryKey);
         query.addBindValue(settingKey);
-    } else {
-        query.prepare("SELECT value FROM settings WHERE settingKey = ? OR key = ?");
-        query.addBindValue(keyOrCategory);
-        query.addBindValue(keyOrCategory);
     }
 
     if (query.exec() && query.next()) {
@@ -138,7 +134,7 @@ QVariantList SettingsManager::getCategories() const {
     return list;
 }
 
-QVariantList SettingsManager::getHooksByCategory(const QString &categoryKey) const {
+QVariantList SettingsManager::getSettingsByCategory(const QString &categoryKey) const {
     QString baseSQL = "SELECT id, NULL as key, description, categoryKey as category_key, settingKey as setting_key, uiPath as ui_path, value, prev_item_id FROM settings";
 
     if (categoryKey == "all" || categoryKey.isEmpty()) {
@@ -155,6 +151,8 @@ void SettingsManager::setSetting(const QString &settingKey, const QString &value
     q.bindValue(":key", settingKey);
     if (!q.exec()) {
         qWarning() << "setSetting failed:" << q.lastError().text();
+    } else {
+        emit settingsChanged();
     }
 }
 
@@ -231,7 +229,7 @@ void SettingsManager::moveItemInChain(const QString &tableName, int id, bool mov
     }
 }
 
-void SettingsManager::moveHookUp(int id) {
+void SettingsManager::moveSettingUp(int id) {
     QString catKey;
     QSqlQuery q(m_db);
     q.prepare("SELECT categoryKey FROM settings WHERE id = :id");
@@ -240,9 +238,10 @@ void SettingsManager::moveHookUp(int id) {
         catKey = q.value(0).toString();
     }
     moveItemInChain("settings", id, true, catKey);
+    emit settingsChanged();
 }
 
-void SettingsManager::moveHookDown(int id) {
+void SettingsManager::moveSettingDown(int id) {
     QString catKey;
     QSqlQuery q(m_db);
     q.prepare("SELECT categoryKey FROM settings WHERE id = :id");
@@ -251,14 +250,17 @@ void SettingsManager::moveHookDown(int id) {
         catKey = q.value(0).toString();
     }
     moveItemInChain("settings", id, false, catKey);
+    emit settingsChanged();
 }
 
 void SettingsManager::moveCategoryUp(int id) {
     moveItemInChain("categories", id, true, QString());
+    emit categoriesChanged();
 }
 
 void SettingsManager::moveCategoryDown(int id) {
     moveItemInChain("categories", id, false, QString());
+    emit categoriesChanged();
 }
 
 void SettingsManager::saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType) {
@@ -294,5 +296,7 @@ void SettingsManager::saveSetting(const QString &key, const QString &value, cons
 
     if (!q.exec()) {
         qWarning() << "Fehler beim Speichern des Settings:" << q.lastError().text();
+    } else {
+        emit settingsChanged();
     }
 }

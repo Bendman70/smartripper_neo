@@ -1,48 +1,50 @@
-#ifndef FILTERMANAGER_H
-#define FILTERMANAGER_H
+#pragma once
 
-#include <QObject>
-#include <QString>
-#include <QStringList>
+#include <QAbstractListModel>
 #include <QMap>
+#include <QVariantList>
+#include "FilterItem.h"
 
-class FilterManager : public QObject {
+class FilterManager : public QAbstractListModel {
     Q_OBJECT
+    Q_PROPERTY(QVariantList availableFilterOptions READ availableFilterOptions NOTIFY availableFilterOptionsChanged)
+
 public:
+    enum FilterRoles {
+        FilterIdRole = Qt::UserRole + 1,
+        DisplayNameRole,
+        ParametersRole,
+        FilterObjectRole
+    };
+
     explicit FilterManager(QObject *parent = nullptr);
 
-    /**
-     * Setzt den aktuell aktiven Stream (für den Filter bearbeitet werden).
-     */
-    void setActiveStream(int streamIndex, const QString &streamType);
+    // QAbstractListModel Override für QML-Ansichten der Filterkette
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
 
-    /**
-     * Bereitet verfügbare Filteroptionen für den aktiven Stream vor.
-     */
-    void prepareOptions();
+    QVariantList availableFilterOptions() const;
 
-    /**
-     * Fügt einen Filter (z. B. "scale", "crop", "volume") zum aktiven Stream hinzu.
-     */
-    void addFilter(const QString &filterId);
+    // Workflow-Methoden
+    Q_INVOKABLE void setActiveStream(int streamIndex, const QString &streamType);
+    Q_INVOKABLE void prepareOptions();
+    Q_INVOKABLE void addFilter(const QString &filterId, const QString &displayName = "");
+    Q_INVOKABLE void removeFilter(int filterIndex);
+    Q_INVOKABLE void updateFilterParameter(int index, const QString &key, const QVariant &value);
+    Q_INVOKABLE void fetchAvailableFiltersFromFFmpeg();
+    Q_INVOKABLE void addFilterWithOptions(const QString &filterId, const QString &displayName, const QVariantMap &parameters);
 
-    /**
-     * Entfernt einen Filter anhand seines Index aus der aktiven Kette.
-     */
-    void removeFilter(int filterIndex);
+    Q_INVOKABLE QString generateFilterGraphSegment(int streamIndex, const QString &inLabel, const QString &outLabel) const;
 
-    /**
-     * Generiert den FFmpeg-Filtergraphen-Segment für einen bestimmten Stream.
-     * Beispiel: "[0:v:0]scale=1280:720[v_out]"
-     */
-    QString generateFilterGraphSegment(int streamIndex, const QString &inLabel, const QString &outLabel) const;
+signals:
+    void availableFilterOptionsChanged();
 
 private:
     int m_activeStreamIndex = -1;
     QString m_activeStreamType;
+    QVariantList m_availableFilterOptions;
 
-    // Speichert eine Liste von aktiven Filter-IDs pro Stream-Index
-    QMap<int, QStringList> m_streamFilters;
+    // Speichert pro Stream-Index die Liste der aktiven Filter-Items
+    QMap<int, QList<FilterItem*>> m_streamFilters;
 };
-
-#endif // FILTERMANAGER_H

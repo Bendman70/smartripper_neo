@@ -30,4 +30,7 @@ public:
 
     // Ermittelt die erst Episode (für den Serien-Modus)
     static MainFeature findFirstSeriesEpisode(const QList<TitleItem> &titles);
+
+    // Liefert alle gefundene Episoden-PGCs einer Serie zurück
+    static QList<MainFeature> findAllSeriesEpisodes(const QList<TitleItem> &titles);
 };

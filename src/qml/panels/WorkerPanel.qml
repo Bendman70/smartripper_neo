@@ -27,8 +27,8 @@ Rectangle {
         target: backend
 
         function onRequestTreeSelection(titleIndex, pgcIndex, angleIndex) {
-            if (backend && backend.titleModel) {
-                backend.titleModel.selectNodeByIndices(titleIndex, pgcIndex, angleIndex);
+            if (backend && backend.treeManager) {
+                backend.treeManager.selectNodeByIndices(titleIndex, pgcIndex, angleIndex);
             }
         }
     }
@@ -78,7 +78,7 @@ Rectangle {
                             Layout.fillHeight: true
                             clip: true
                             spacing: 1
-                            model: backend ? backend.titleModel : null
+                            model: backend ? backend.treeManager : null
 
                             delegate: Rectangle {
                                 width: treeListView.width
@@ -111,8 +111,8 @@ Rectangle {
                                         MouseArea {
                                             anchors.fill: parent
                                             onClicked: {
-                                                if (backend && backend.titleModel) {
-                                                    backend.titleModel.toggleNode(index);
+                                                if (backend && backend.treeManager) {
+                                                    backend.treeManager.toggleNode(index);
                                                 }
                                             }
                                         }
@@ -147,8 +147,8 @@ Rectangle {
                                     z: -1
                                     hoverEnabled: true
                                     onClicked: {
-                                        if (backend && backend.titleModel) {
-                                            backend.titleModel.setSelectedNode(index);
+                                        if (backend && backend.treeManager) {
+                                            backend.treeManager.setSelectedNode(index);
                                             backend.selectTitleOrAngle(model.titleIndex, model.pgcIndex, model.angleIndex);
                                         }
                                     }
@@ -469,7 +469,6 @@ Rectangle {
                 Layout.fillHeight: true
                 color: "transparent"
 
-                // Platzhalter für den Codec-Auswahl-Dialog (analog zu FilterChooseDialog)
                 CodecChooseDialog {
                     id: codecDialog
                 }
@@ -509,13 +508,13 @@ Rectangle {
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 hoverEnabled: true
                                 onClicked: (mouse) => {
-                                               if (backend) {
-                                                   backend.selectStreamForCodec(streamIndex);
-                                               }
-                                               if (mouse.button === Qt.RightButton) {
-                                                   codecContextMenu.popup();
-                                               }
-                                           }
+                                    if (backend) {
+                                        backend.selectStreamForCodec(streamIndex);
+                                    }
+                                    if (mouse.button === Qt.RightButton) {
+                                        codecContextMenu.popup();
+                                    }
+                                }
                             }
 
                             RowLayout {
@@ -547,7 +546,6 @@ Rectangle {
                                     elide: Text.ElideRight
                                 }
 
-                                // Spalte für den konfigurierten Codec
                                 Text {
                                     text: model.codecSummary || "Kein Codec gewählt"
                                     color: model.codecSummary ? "#00ffcc" : "#556677"
@@ -558,28 +556,51 @@ Rectangle {
                                 }
                             }
 
-                            // Voll funktionsfähiges Kontextmenü
                             Menu {
                                 id: codecContextMenu
 
+                                topPadding: 3
+                                bottomPadding: 3
+                                leftPadding: 2
+                                rightPadding: 2
+
+                                background: Rectangle {
+                                    implicitWidth: 135
+                                    color: "#0c121d"
+                                    border.color: "#2f4268"
+                                    border.width: 1
+                                    radius: 3
+                                }
+
                                 MenuItem {
-                                    text: "Codec wählen"
+                                    id: item1
+                                    implicitHeight: 24
+                                    width: codecContextMenu.width - 4
+
+                                    contentItem: Text {
+                                        text: "Codec wählen"
+                                        color: item1.highlighted ? "#ffffff" : colNeonCyan
+                                        font.pixelSize: 11
+                                        font.family: "Monospace"
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 10
+                                        rightPadding: 10
+                                    }
+
+                                    background: Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 2
+                                        color: item1.highlighted ? "#1e3a5f" : "transparent"
+                                        radius: 2
+                                    }
+
                                     onTriggered: {
                                         if (backend) {
+                                            console.log("[WorkerPanel] CodecStream:", streamIndex);
                                             backend.selectStreamForCodec(streamIndex);
                                             backend.prepareCodecOptionsForActiveStream();
                                         }
                                         codecDialog.open();
-                                    }
-                                }
-
-                                MenuItem {
-                                    text: "Codec löschen"
-                                    onTriggered: {
-                                        if (backend) {
-                                            backend.selectStreamForCodec(streamIndex);
-                                            backend.removeCodecForActiveStream();
-                                        }
                                     }
                                 }
                             }
@@ -598,29 +619,144 @@ Rectangle {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: 8
+                    anchors.margins: 4
+                    spacing: 6
 
-                    Text {
-                        text: "Batch Verarbeitung & Queue"
-                        color: colNeonCyan
-                        font.pixelSize: 12
-                        font.bold: true
-                    }
-
-                    Rectangle {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        color: "#0c121d"
-                        border.color: "#2f4268"
-                        border.width: 1
-                        radius: 2
 
                         Text {
-                            anchors.centerIn: parent
-                            text: "Hier entsteht die Queue-Verwaltung für den Batch-Export"
-                            color: "#8fa3bf"
+                            text: "Media Job Queue"
+                            color: colNeonCyan
                             font.pixelSize: 11
+                            font.bold: true
+                            Layout.fillWidth: true
+                        }
+
+                        Button {
+                            text: "Start Queue"
+                            Layout.preferredHeight: 24
+                            background: Rectangle {
+                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
+                                border.color: colNeonCyan
+                                border.width: 1
+                                radius: 2
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: colNeonCyan
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: {
+                                if (backend && backend.mediaJobManager) {
+                                    backend.mediaJobManager.startQueue();
+                                }
+                            }
+                        }
+
+                        Button {
+                            text: "Pause"
+                            Layout.preferredHeight: 24
+                            background: Rectangle {
+                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
+                                border.color: "#2f4268"
+                                border.width: 1
+                                radius: 2
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: colTextLight
+                                font.pixelSize: 11
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: {
+                                if (backend && backend.mediaJobManager) {
+                                    backend.mediaJobManager.pauseQueue();
+                                }
+                            }
+                        }
+
+                        Button {
+                            text: "Clear Finished"
+                            Layout.preferredHeight: 24
+                            background: Rectangle {
+                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
+                                border.color: "#2f4268"
+                                border.width: 1
+                                radius: 2
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: colTextLight
+                                font.pixelSize: 11
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: {
+                                if (backend && backend.mediaJobManager) {
+                                    backend.mediaJobManager.clearFinishedJobs();
+                                }
+                            }
+                        }
+                    }
+
+                    ListView {
+                        id: lvBatchJobs
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 2
+                        model: (backend && backend.mediaJobManager) ? backend.mediaJobManager.jobModel : null
+
+                        delegate: Rectangle {
+                            width: lvBatchJobs.width
+                            height: 32
+                            color: "#0c121d"
+                            border.color: "#2f4268"
+                            border.width: 1
+                            radius: 2
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                spacing: 8
+
+                                Text {
+                                    text: "[" + (model.jobStatus || "IDLE") + "]"
+                                    color: model.jobStatus === "RUNNING" ? "#f2994a" : (model.jobStatus === "FINISHED" ? "#27ae60" : "#8fa3bf")
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                    Layout.preferredWidth: 65
+                                }
+
+                                Text {
+                                    text: model.jobTitle || "Job"
+                                    color: "#ffffff"
+                                    font.pixelSize: 11
+                                    Layout.preferredWidth: 120
+                                    elide: Text.ElideRight
+                                }
+
+                                ProgressBar {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 8
+                                    from: 0
+                                    to: 100
+                                    value: model.jobProgress || 0
+                                }
+
+                                Text {
+                                    text: (model.jobProgress || 0) + "%"
+                                    color: colTextLight
+                                    font.pixelSize: 10
+                                    Layout.preferredWidth: 35
+                                    horizontalAlignment: Text.AlignRight
+                                }
+                            }
                         }
                     }
                 }

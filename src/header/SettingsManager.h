@@ -5,12 +5,22 @@
 #include <QVariant>
 #include <QString>
 #include <QSqlDatabase>
+#include <qqml.h> // Wichtig für QML_SINGLETON
 
 class SettingsManager : public QObject {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON // Macht die Klasse als Singleton in QML verfügbar
+
 public:
-    // Singleton Factory Zugriff
-    static SettingsManager* getInstance() {
+    // Singleton Factory Zugriff für QML (wichtig für QML_SINGLETON)
+    static SettingsManager* create(QQmlEngine *engine, QJSEngine *scriptEngine) {
+        Q_UNUSED(engine)
+        Q_UNUSED(scriptEngine)
+        return instance();
+    }
+
+    static SettingsManager* instance() {
         static SettingsManager instance;
         return &instance;
     }
@@ -50,13 +60,13 @@ public:
     }
 
     // Liefert einen Einstellungswert (als Instanzmethode)
-    Q_INVOKABLE QVariant getSetting(const QString &keyOrCategory, const QString &settingKey = QString());
+    Q_INVOKABLE QVariant getSetting(const QString &categoryKey, const QString &settingKey = QString());
 
     // Liefert alle Kategorien sortiert nach der prev_item_id Kette
     Q_INVOKABLE QVariantList getCategories() const;
 
-    // Liefert alle Einstellungen/Hooks für eine Kategorie (oder alle, wenn categoryKey == "all")
-    Q_INVOKABLE QVariantList getHooksByCategory(const QString &categoryKey) const;
+    // Liefert alle Einstellungen für eine Kategorie (oder alle, wenn categoryKey == "all")
+    Q_INVOKABLE QVariantList getSettingsByCategory(const QString &categoryKey) const;
 
     // Setzt/Ändert den Wert einer bestehenden Einstellung (Schnelländerung)
     Q_INVOKABLE void setSetting(const QString &settingKey, const QString &value);
@@ -65,12 +75,17 @@ public:
     Q_INVOKABLE void saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType);
 
     // Verschieben in der Kette (settings / hooks)
-    Q_INVOKABLE void moveHookUp(int id);
-    Q_INVOKABLE void moveHookDown(int id);
+    Q_INVOKABLE void moveSettingUp(int id);
+    Q_INVOKABLE void moveSettingDown(int id);
 
     // Optional: Verschieben in der Kategorien-Kette
     Q_INVOKABLE void moveCategoryUp(int id);
     Q_INVOKABLE void moveCategoryDown(int id);
+
+signals:
+    // Diese Signale werden von QML (über die Connections) abgefangen
+    void settingsChanged();
+    void categoriesChanged();
 
 private:
     // Privater Konstruktor für Singleton

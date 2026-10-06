@@ -1,106 +1,92 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../controls"
 
-Popup {
-    id: filterChooseDialog
-    width: 300
-    height: 350
-    modal: true
-    focus: true
-    padding: 0
-    anchors.centerIn: parent
+TronDialog {
+    id: filterChooseDialog
+    width: 400
+    height: 450
 
-    // Cyberpunk-Hintergrund und Rahmen
-    background: Rectangle {
-        anchors.fill: parent
-        color: "#090c12"
-        border.color: colNeonCyan
-        border.width: 1
-        radius: uiRadius
+    titleText: "Filter Auswählen"
 
-        // Dezenter oberer Glanzstrich
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: 1
-            color: "#2f4268"
-        }
-    }
+    showStandardButtons: true
+    showCancelButton: true
+    okButtonText: "OK"
+    cancelButtonText: "ABBRECHEN"
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 12
-        spacing: 8
+    onOpened: {
+        if (backend) {
+            backend.prepareFilterOptionsForActiveStream();
+        }
+    }
 
-        // Titelzeile
-        Text {
-            text: "Filter hinzufügen"
-            color: colNeonCyan
-            font.bold: true
-            font.pixelSize: 12
-        }
+    contentComponent: ColumnLayout {
+        // WICHTIG: Kein anchors.fill: parent im contentComponent-Layout,
+        // da der Loader den Platz bereits vorgibt!
+        width: parent.width
+        spacing: 12
+        Layout.margins: 16
 
-        // Trenner
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: "#2f4268"
-        }
+        Label {
+            text: "Verfügbare Filter für den Stream:"
+            color: colTextLight
+            font.pixelSize: 12
+            Layout.fillWidth: true
+        }
 
-        // Liste der verfügbaren Filter (vom Backend bereitgestellt)
-        ListView {
-            id: lvAvailableFilters
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            spacing: 2
-            model: backend && backend.filterManager ? backend.filterManager.availableFilterOptions : null
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 330
+            color: "#10141e"
+            border.color: "#2f4268"
+            border.width: 1
+            radius: 4
+            clip: true
 
-            delegate: Rectangle {
-                required property int index
-                required property string filterId
-                required property string filterDisplayName
+            ListView {
+                id: lvAvailableFilters
+                anchors.fill: parent
+                anchors.margins: 4
+                spacing: 1
+                model: backend && backend.filterManager ? backend.filterManager.availableFilterOptions : null
 
-                width: lvAvailableFilters.width
-                height: 30
-                color: mouseAreaFilter.containsMouse ? "#1e3a5f" : "#0c121d"
-                radius: 2
+                delegate: Rectangle {
+                    width: lvAvailableFilters.width
+                    height: 28
+                    color: mouseAreaFilter.containsMouse ? "#1b2436" : "transparent"
+                    radius: 2
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    text: filterDisplayName
-                    color: colTextLight
-                    font.pixelSize: 11
-                }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        text: (modelData !== undefined && modelData.filterDisplayName) ? modelData.filterDisplayName : "Unbekannt"
+                        color: "white"
+                        font.pixelSize: 12
+                    }
 
-                MouseArea {
-                    id: mouseAreaFilter
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: {
-                        if (backend) {
-                            backend.addFilterToActiveStream(filterId);
-                        }
-                        filterChooseDialog.close();
-                    }
-                }
-            }
-        }
+                    MouseArea {
+                        id: mouseAreaFilter
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            if (backend && modelData) {
+                                backend.addFilterToActiveStream(modelData.filterId);
+                            }
+                            filterChooseDialog.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-        // Untere Leiste mit Abbrechen-Button
-        RowLayout {
-            Layout.alignment: Qt.AlignRight
-            spacing: 8
+    onOkClicked: {
+        filterChooseDialog.close();
+    }
 
-            Button {
-                text: "Abbrechen"
-                Layout.preferredHeight: 26
-                onClicked: filterChooseDialog.close()
-            }
-        }
-    }
+    onCancelClicked: {
+        filterChooseDialog.close();
+    }
 }

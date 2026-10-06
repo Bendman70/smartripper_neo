@@ -1,323 +1,77 @@
 #include <QDebug>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
+#include <QNetworkInformation>
+#include <QRegularExpression>
 
 #include "Backend.h"
-#include "TitleTreeModel.h"
-#include "ChapterModel.h"
-#include "CombinedStreamModel.h"
-#include "FilterManager.h"
-#include "LanguageUtils.h"
-#include "DvdAnalyzer.h"
+#include "system/SystemIntegration.h"
+#include "metadata/MetadataAggregator.h"
+#include "DriveManager.h"
+#include "RipManager.h"
 
-Backend::Backend(QObject *parent)
-    : QObject(parent), strDvdTitle("Keine DVD geladen") {
+Backend::Backend(QObject *parent) : QObject(parent) {
+    //System initialisieren
+    m_systemIntegration.reset(SystemIntegration::createInstance(this));
+    m_systemIntegration->suppressAutoPlay();
 
-    m_titleModel = new TitleTreeModel(this);
-    m_chapterModel = new ChapterModel(this);
-    m_streamModel = new CombinedStreamModel(this);
+    // Netzwerk-Informationen initialisieren
+    if (QNetworkInformation::loadDefaultBackend()) {
+        connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
+                this, &Backend::onlineChanged);
+    }
+
+    // Instantiierung der zentralen Manager-Suite
+    m_treeManager = new TreeManager(this);
+    m_chapterManager = new ChapterManager(this);
+    m_streamManager = new StreamManager(this);
     m_filterManager = new FilterManager(this);
-}
+    m_codecManager = new CodecManager(this);
+    m_metadataAggregator = new MetadataAggregator(this);
 
-void Backend::parseDvdMetadata(const QString &mountPath) {
-    emit appendToConsole("[INFO] Starte IFO-Analyse für Pfad: " + mountPath);
-}
+    // Signal für das finale, aggregierte & gemergte Ergebnis abfangen
+    connect(m_metadataAggregator, &MetadataAggregator::bestMetadataSelected,
+            this, [this](const MediaMetadata &bestMeta) {
 
-QAbstractListModel* Backend::titleModel() const {
-    return m_titleModel;
-}
+                qDebug() << "==================================================";
+                qDebug() << "[Backend] === FINALES GESAMT-RESULTAT (ANGEREICHERT) ===";
+                qDebug() << "[Backend] Gewählter Master-Provider :" << bestMeta.providerName;
+                qDebug() << "[Backend] Titel                     :" << bestMeta.title;
+                qDebug() << "[Backend] Originaltitel             :" << bestMeta.originalTitle;
+                qDebug() << "[Backend] Jahr / Release            :" << bestMeta.releaseDate;
+                qDebug() << "[Backend] Cover-URL                 :" << bestMeta.coverArtUrl;
+                qDebug() << "[Backend] Inhaltsangabe (Plot)      :" << (bestMeta.synopsis.isEmpty() ? "Keine" : "Vorhanden (" + QString::number(bestMeta.synopsis.length()) + " Zeichen)");
+                qDebug() << "[Backend] Ist Serie                 :" << (bestMeta.isSeries ? "Ja" : "Nein");
+                qDebug() << "[Backend] Anzahl Episoden           :" << bestMeta.episodes.size();
+                qDebug() << "==================================================";
 
-ChapterModel* Backend::chapterModel() const {
-    return m_chapterModel;
-}
-
-CombinedStreamModel* Backend::combinedStreamModel() const {
-    return m_streamModel;
-}
-
-QString Backend::getDvdTitle() const {
-    return strDvdTitle;
-}
-
-QString Backend::getSystemMountPoint() {
-    return m_dvdReader.getSystemMountPoint();
-}
-
-bool Backend::openAndParseDvd(const QString &strDevicePath) {
-    m_dvdTitles.clear();
-
-    QString mountPath = m_dvdReader.resolveDvdPath(strDevicePath);
-    parseDvdMetadata(mountPath);
-
-    // Komplettes Parsing an die neue DvdReader-Klasse delegieren
-    bool success = m_dvdReader.openAndParseDvd(strDevicePath, m_dvdTitles, strDvdTitle);
-
-    if (!success) {
-        emit dvdTitleChanged();
-        return false;
-    }
-
-    updateTreeModelNodes();
-    emit dvdTitleChanged();
-
-    // Analyse und initiale Feature-Auswahl
-    DvdAnalyzer::OperationMode detectedMode = DvdAnalyzer::determineOperationMode(m_dvdTitles);
-    setOperationMode(static_cast<int>(detectedMode));
-
-    if (detectedMode == DvdAnalyzer::ModeMovie) {
-        DvdAnalyzer::MainFeature mainFeature = DvdAnalyzer::findBestMainFeature(m_dvdTitles);
-        selectTitleOrAngle(mainFeature.titleNumber, mainFeature.pgcNumber, mainFeature.angleNumber);
-    }
-    else if (detectedMode == DvdAnalyzer::ModeSeries) {
-        DvdAnalyzer::MainFeature firstEpisode = DvdAnalyzer::findFirstSeriesEpisode(m_dvdTitles);
-        selectTitleOrAngle(firstEpisode.titleNumber, firstEpisode.pgcNumber, firstEpisode.angleNumber);
-    }
-
-    // Gespeichertes Standard-Profil aus der Settings-DB anwenden
-    applyDefaultProfile();
-
-    return true;
-}
-
-void Backend::selectTitleOrAngle(int titleIndex, int pgcIndex, int angleIndex) {
-    qDebug() << "Ausgewählt - Title:" << titleIndex << "PGC:" << pgcIndex << "Angle:" << angleIndex;
-
-    QVector<ChapterItem> targetChapters;
-
-    auto titleIt = std::find_if(m_dvdTitles.begin(), m_dvdTitles.end(), [titleIndex](const TitleItem &t) {
-        return t.titleNumber == titleIndex;
-    });
-
-    if (titleIt != m_dvdTitles.end()) {
-        auto pgcIt = std::find_if(titleIt->pgcs.begin(), titleIt->pgcs.end(), [pgcIndex](const ProgramChainItem &p) {
-            return p.pgcNumber == pgcIndex;
-        });
-
-        if (pgcIt != titleIt->pgcs.end()) {
-            int targetAngle = (angleIndex > 0) ? angleIndex : 1;
-            auto angleIt = std::find_if(pgcIt->angles.begin(), pgcIt->angles.end(), [targetAngle](const AngleItem &a) {
-                return a.angleNumber == targetAngle;
+                // TODO: Hier werden die Daten später auf den MediaJobManager / MediaJobs übertragen!
             });
 
-            if (angleIt == pgcIt->angles.end() && !pgcIt->angles.isEmpty()) {
-                angleIt = pgcIt->angles.begin();
-            }
-
-            if (angleIt != pgcIt->angles.end()) {
-                for (const auto &chap : angleIt->chapters) {
-                    ChapterItem item;
-                    item.chapterNumber = chap.chapterNumber;
-                    item.duration = chap.duration;
-                    item.isChecked = true;
-                    targetChapters.append(item);
-                }
-                loadStreamsForAngle(*angleIt);
-            }
-        }
-    }
-
-    if (m_chapterModel) {
-        m_chapterModel->setChapters(targetChapters);
-    }
-
-    emit requestTreeSelection(titleIndex, pgcIndex, angleIndex);
-}
-
-void Backend::loadStreamsForAngle(const AngleItem &angleItem) {
-    m_combinedStreams.clear();
-
-    // A) Video-Stream
-    m_combinedStreams.append(CombinedStreamItem{
-        true, "VIDEO", "Main", "Video", "MPEG-2 (720x576)", "16:9", "", false, 0, "", ""
-    });
-
-    // B) Audio-Spuren
-    for (int i = 0; i < angleItem.audioStreams.size(); ++i) {
-        const auto &audio = angleItem.audioStreams[i];
-        QString streamIdHex = QString("0x8%1").arg(audio.streamId, 1, 16, QChar('0')).toUpper();
-
-        QByteArray codeBytes(audio.languageCode, 2);
-        QString langCode = QString::fromLatin1(codeBytes).trimmed().toLower();
-        if (langCode.isEmpty()) langCode = "de";
-        QString langName = LanguageUtils::getLanguageName(langCode);
-
-        QString audioTypeStr = "AC3(" + QString::number(audio.channels) + "Ch)";
-
-        m_combinedStreams.append(CombinedStreamItem{
-            (i == 0), "AUDIO", streamIdHex, langName, audioTypeStr, QString("%1 Hz").arg(audio.sampleRate), "", false, i, "", ""
-        });
-    }
-
-    // C) Untertitel-Spuren
-    for (int i = 0; i < angleItem.subtitleStreams.size(); ++i) {
-        const auto &sub = angleItem.subtitleStreams[i];
-        QString streamIdHex = QString("0x2%1").arg(sub.streamId, 1, 16, QChar('0')).toUpper();
-
-        QByteArray codeBytes(sub.languageCode, 2);
-        QString langCode = QString::fromLatin1(codeBytes).trimmed().toLower();
-        if (langCode.isEmpty()) langCode = "de";
-        QString langName = LanguageUtils::getLanguageName(langCode);
-
-        m_combinedStreams.append(CombinedStreamItem{
-            false, "SUB", streamIdHex, langName, "Untertitel", "", "", false, i, "", ""
-        });
-    }
-
-    if (m_streamModel) {
-        m_streamModel->setStreams(m_combinedStreams);
-    }
-    emit combinedStreamModelChanged();
-}
-
-void Backend::applyDefaultProfile() {
-    QJsonObject profile = CodecManager::loadProfileFromSettings();
-    if (profile.isEmpty()) return;
-
-    QJsonArray langPriority = profile["language_priority"].toArray();
-
-    for (auto &stream : m_combinedStreams) {
-        if (stream.streamType == "VIDEO") {
-            stream.isChecked = true;
-            stream.codecSummary = "libx264 [Profil]";
-        }
-        else if (stream.streamType == "AUDIO") {
-            bool match = false;
-            for (const auto &lang : langPriority) {
-                if (stream.langName.toLower().contains(lang.toString().toLower())) {
-                    match = true;
-                    break;
-                }
-            }
-            stream.isChecked = match;
-            if (match) {
-                stream.codecSummary = "aac [192k]";
-            }
-        }
-    }
-
-    if (m_streamModel) {
-        m_streamModel->setStreams(m_combinedStreams);
-    }
-    emit combinedStreamModelChanged();
-}
-
-void Backend::updateTreeModelNodes() {
-    QVector<TitleTreeNode> nodes;
-
-    int totalTitles = m_dvdTitles.size();
-    for (int t = 0; t < totalTitles; ++t) {
-        const auto &title = m_dvdTitles[t];
-        int tIdx = t + 1;
-
-        bool hasPgs = !title.pgcs.isEmpty();
-        bool isLastTitle = (t == totalTitles - 1);
-
-        nodes.append({
-            QString("Title %1").arg(tIdx),
-            title.sizeInfo,
-            0, true, hasPgs, true, false, isLastTitle,
-            tIdx, -1, -1
-        });
-
-        int totalPgcs = title.pgcs.size();
-        for (int p = 0; p < totalPgcs; ++p) {
-            const auto &pgc = title.pgcs[p];
-            int pIdx = p + 1;
-
-            bool hasAngles = !pgc.angles.isEmpty();
-            bool isLastPgc = (p == totalPgcs - 1);
-
-            nodes.append({
-                QString("Program Chain %1").arg(pIdx),
-                "",
-                1, false, hasAngles, true, false, isLastPgc,
-                tIdx, pIdx, -1
+    connect(m_metadataAggregator, &MetadataAggregator::searchFailed,
+            this, [](const QString &reason) {
+                qWarning() << "[Backend] Metadata-Suche fehlgeschlagen:" << reason;
             });
 
-            int totalAngles = pgc.angles.size();
-            for (int a = 0; a < totalAngles; ++a) {
-                const auto &angle = pgc.angles[a];
-                int aIdx = a + 1;
-                bool isLastAngle = (a == totalAngles - 1);
+    // Signal-Verbindung für das Einlesen der DVD
+    connect(&DvdReader::instance(), &DvdReader::dvdParsed, this, &Backend::handleDvdParsed);
 
-                nodes.append({
-                    QString("Angle %1").arg(aIdx),
-                    angle.duration,
-                    2, false, false, true, false, isLastAngle,
-                    tIdx, pIdx, aIdx
-                });
-            }
-        }
-    }
-
-    auto *treeModel = qobject_cast<TitleTreeModel*>(m_titleModel);
-    if (treeModel) {
-        treeModel->setSourceNodes(nodes);
-    }
+    // Automatisch DVD neu einlesen, wenn DriveManager einen Medienwechsel meldet
+    connect(&DriveManager::instance(), &DriveManager::mediaChanged, this, &Backend::reloadDvd);
 }
 
-void Backend::setOperationMode(int mode) {
-    m_operationMode = mode;
+Backend::~Backend(){
+    m_systemIntegration->restoreAutoPlay();
 }
 
-// --- Filter-Delegationen ---
-void Backend::selectStreamForFilters(int index) {
-    if (m_streamModel) {
-        m_streamModel->selectStream(index);
-        m_combinedStreams = m_streamModel->streams();
-    }
-    if (index >= 0 && index < m_combinedStreams.size() && m_filterManager) {
-        m_filterManager->setActiveStream(index, m_combinedStreams[index].streamType);
-    }
+TreeManager* Backend::treeManager() const {
+    return m_treeManager;
 }
 
-void Backend::prepareFilterOptionsForActiveStream() {
-    if (m_filterManager) m_filterManager->prepareOptions();
+ChapterManager* Backend::chapterManager() const {
+    return m_chapterManager;
 }
 
-void Backend::addFilterToActiveStream(const QString &filterId) {
-    if (m_filterManager) m_filterManager->addFilter(filterId);
-}
-
-void Backend::removeSelectedFilter(int filterIndex) {
-    if (m_filterManager) m_filterManager->removeFilter(filterIndex);
-}
-
-QString Backend::buildCompleteFilterGraph() {
-    QStringList graphSegments;
-    for (int i = 0; i < m_combinedStreams.size(); ++i) {
-        const auto &stream = m_combinedStreams[i];
-        if (!stream.isChecked) continue;
-
-        QString segment;
-        if (stream.streamType == "VIDEO") {
-            segment = m_filterManager->generateFilterGraphSegment(i, "[0:v:0]", "[v_out]");
-        } else if (stream.streamType == "AUDIO") {
-            segment = m_filterManager->generateFilterGraphSegment(i, QString("[0:a:%1]").arg(stream.originalIndex), QString("[a_out%1]").arg(i));
-        }
-        if (!segment.isEmpty()) graphSegments.append(segment);
-    }
-    return graphSegments.join(";");
-}
-
-// --- Codec-Delegationen ---
-void Backend::selectStreamForCodec(int index) {
-    m_activeCodecStreamIndex = index;
-}
-
-void Backend::prepareCodecOptionsForActiveStream() {
-    // Hier Codec-Optionen vorbereiten
-}
-
-void Backend::removeCodecForActiveStream() {
-    if (m_activeCodecStreamIndex >= 0 && m_activeCodecStreamIndex < m_combinedStreams.size()) {
-        m_combinedStreams[m_activeCodecStreamIndex].codecSummary = "";
-        if (m_streamModel) {
-            m_streamModel->setStreams(m_combinedStreams);
-        }
-        emit combinedStreamModelChanged();
-    }
+StreamManager* Backend::streamManager() const {
+    return m_streamManager;
 }
 
 FilterManager* Backend::filterManager() const {
@@ -326,4 +80,313 @@ FilterManager* Backend::filterManager() const {
 
 CodecManager* Backend::codecManager() const {
     return m_codecManager;
+}
+
+MediaJobManager* Backend::mediaJobManager() const {
+    return &MediaJobManager::instance();
+}
+
+DriveManager* Backend::driveManager() const {
+    return &DriveManager::instance();
+}
+
+RipManager* Backend::ripManager() const {
+    return &RipManager::instance();
+}
+
+void Backend::prepareCodecOptionsForActiveStream(const QString &streamType) {
+    // Logik zur Aufbereitung der Codec-Optionen für den Stream-Typ
+}
+
+int Backend::operationMode() const {
+    return m_operationMode;
+}
+
+void Backend::setOperationMode(int mode) {
+    if (m_operationMode != mode) {
+        m_operationMode = mode;
+        emit operationModeChanged();
+    }
+}
+
+void Backend::confirmModeChange(bool accepted) {
+    if (accepted) {
+        setOperationMode(m_pendingDetectedMode);
+        emit appendToConsole(QString("[Backend] Modus auf %1 geändert.").arg(m_pendingDetectedMode));
+    } else {
+        emit appendToConsole("[Backend] Modus-Änderung vom Benutzer abgelehnt.");
+    }
+}
+
+void Backend::handleDiskChangeConfirmed() {
+    emit appendToConsole("[Backend] Diskwechsel angefordert. Öffne Laufwerk...");
+    if (driveManager()) {
+        driveManager()->ejectDrive();
+    }
+}
+
+QString Backend::getSystemMountPoint() {
+    return DvdReader::instance().getSystemMountPoint();
+}
+
+void Backend::reloadDvd() {
+    QString mountPoint = DriveManager::instance().getSystemMountPoint();
+    emit appendToConsole(QString("[Backend] Lese DVD neu ein von: %1").arg(mountPoint));
+
+    if (!mountPoint.isEmpty()) {
+        DvdReader::instance().openAndParseDvd(mountPoint);
+    } else {
+        qWarning() << "[Backend] Kein Mountpunkt gefunden, DVD kann nicht eingelesen werden.";
+    }
+}
+
+void Backend::handleDvdParsed(const QString &title, const QVector<TitleItem> &titles) {
+    emit appendToConsole(QString("[Backend] DVD erfolgreich eingelesen: %1 (%2 Titel)").arg(title).arg(titles.size()));
+
+    // 1. Titel und Rohdaten im Backend sichern
+    m_dvdTitle = title;
+    m_dvdPath = DvdReader::instance().getSystemMountPoint();
+
+    // Sicherheitsprüfung: Passt die eingelegte Disk zum aktuellen Index?
+    if (!validateDiscIndexVsTitle(m_discIndex, title)) {
+        return; // Bei Inkonsistenz abbrechen, Dialog wurde durch validateDiscIndexVsTitle ausgelöst
+    }
+
+    qDebug() << "[Backend] m_dvdPath:" << m_dvdPath;
+    emit dvdTitleChanged();
+    emit dvdPathChanged();
+    emit suggestTitle(title);
+
+    m_parsedTitles = titles;
+
+    DvdAnalyzer::OperationMode detectedMode = DvdAnalyzer::determineOperationMode(titles.toList());
+    bool isSeries = (detectedMode == DvdAnalyzer::ModeSeries);
+
+    // 2. Metadaten-Abfrage über den Aggregator im Hintergrund starten (nur bei der 1. Disk)
+    if (m_discIndex == 0 && m_metadataAggregator && !title.isEmpty()) {
+        qDebug() << "[Backend] Starte automatische Metadaten-Abfrage für:" << title << "(Serien-Modus:" << isSeries << ")";
+        m_metadataAggregator->searchMedia(title, isSeries);
+    } else {
+        qDebug() << "[Backend] Folgedisk erkannt (Index > 0). Überspringe Online-Metadatensuche, Header stehen fest.";
+    }
+
+    // 3. UI-Modus abgleichen
+    if (m_operationMode != static_cast<int>(detectedMode)) {
+        m_pendingDetectedMode = static_cast<int>(detectedMode);
+        QString modeNameDetected = isSeries ? "Serie" : "Spielfilm";
+
+        QString message = QString("Es wurde auf der DVD eine %1 detektiert, soll der Verarbeitungsmodus auf %1 geändert werden?")
+                              .arg(modeNameDetected);
+
+        emit showAppDialog("Modus-Konflikt", message, 1, true); // Level 1 = Warning mit Abbrechen-Button
+    }
+}
+
+// Prüfung ob INet vorhanden ist
+bool Backend::isOnline() const {
+    if (QNetworkInformation::instance()) {
+        auto reachability = QNetworkInformation::instance()->reachability();
+        return reachability == QNetworkInformation::Reachability::Online;
+    }
+    return true;
+}
+
+void Backend::addDisc(const QString &customTitle, const QString &sourcePath) {
+    m_discIndex++;
+
+    QString path = sourcePath;
+    if (path.isEmpty()) {
+        path = getSystemMountPoint();
+    }
+    if (path.isEmpty()) {
+        path = "/dev/sr0";
+    }
+
+    // 1. Finale Metadaten oder bestehenden Projekttitel nutzen
+    MediaMetadata finalMeta = m_metadataAggregator ? m_metadataAggregator->getFinalMetadata() : MediaMetadata();
+
+    QString activeTitle;
+    if (m_discIndex > 1 && !mediaJobManager()->dvdName().isEmpty()) {
+        activeTitle = mediaJobManager()->dvdName();
+    } else {
+        activeTitle = customTitle.isEmpty() ? (finalMeta.title.isEmpty() ? m_dvdTitle : finalMeta.title) : customTitle;
+    }
+
+    auto *jobMgr = mediaJobManager();
+    jobMgr->setDvdName(activeTitle);
+
+    // --- PRÜFUNG: Existiert diese DVD / dieser Name bereits im JobManager? ---
+    MediaDisc *activeDisc = nullptr;
+    QString targetBasePath = "";
+
+    int existingDiscIndex = -1;
+    const auto &existingDiscs = jobMgr->discs();
+    for (int i = 0; i < existingDiscs.size(); ++i) {
+        if (auto *d = qobject_cast<MediaDisc*>(existingDiscs.at(i))) {
+            if (d->discName() == activeTitle) {
+                existingDiscIndex = i;
+                activeDisc = d;
+                break;
+            }
+        }
+    }
+
+    if (activeDisc) {
+        emit appendToConsole(QString("[Backend] DVD '%1' bereits im Projekt vorhanden (Disc-Slot %2). Verwende bestehende Struktur.").arg(activeTitle).arg(existingDiscIndex + 1));
+        jobMgr->setActiveDiscIndex(existingDiscIndex);
+        targetBasePath = activeDisc->targetPath();
+    } else {
+        QString uniqueFolderName = activeTitle;
+
+        if(!DriveManager::instance().isWorkingDirectoryPrepared())
+            targetBasePath = DriveManager::instance().prepareWorkingDirectory(uniqueFolderName);
+        else
+            targetBasePath = DriveManager::instance().getMovieDirPath();
+
+        emit appendToConsole(QString("[Backend] Füge neue Disk hinzu von: %1 mit Titel: %2").arg(path, activeTitle));
+
+        activeDisc = jobMgr->addDisc(activeTitle, targetBasePath);
+        jobMgr->setActiveDiscIndex(jobMgr->discs().size() - 1);
+    }
+
+    // =========================================================================
+    // 2. Rohdaten vom DvdReader in den JobManager schreiben (inkl. Kapitel & Streams)
+    // =========================================================================
+    if (activeDisc && activeDisc->jobs().isEmpty()) {
+        auto titles = DvdReader::instance().getParsedTitles();
+
+        for (int tIdx = 0; tIdx < titles.size(); ++tIdx) {
+            const auto &titleItem = titles.at(tIdx);
+
+            for (int pIdx = 0; pIdx < titleItem.pgcs.size(); ++pIdx) {
+                const auto &pgcItem = titleItem.pgcs.at(pIdx);
+
+                for (int aIdx = 0; aIdx < pgcItem.angles.size(); ++aIdx) {
+                    const auto &angleItem = pgcItem.angles.at(aIdx);
+
+                    QString jobTitleText = QString("Titel %1 (PGC %2, Winkel %3)")
+                                               .arg(titleItem.titleNumber)
+                                               .arg(pIdx + 1)
+                                               .arg(angleItem.angleNumber);
+
+                    MediaJob *job = jobMgr->addJob(
+                        titleItem.titleNumber,
+                        pIdx + 1,
+                        angleItem.angleNumber,
+                        jobTitleText,
+                        angleItem.duration
+                        );
+
+                    for (const auto &chap : angleItem.chapters) {
+                        QString capName = chap->name().trimmed();
+                        if (capName.isEmpty()) {
+                            capName = QString("Kapitel %1").arg(chap->index());
+                        }
+
+                        job->addChapter(new ChapterItem(
+                            chap->index(),
+                            chap->startTime().isEmpty() ? "00:00:00" : chap->startTime(),
+                            chap->startFrame(),
+                            capName,
+                            job
+                            ));
+                    }
+
+                    int streamIndexCounter = 0;
+                    job->addStream(streamIndexCounter++, "Video", "MPEG-2", 0, "", 0, false);
+
+                    for (const auto &audio : angleItem.audioStreams) {
+                        QString formatName;
+                        switch (audio.audioFormat) {
+                        case 0: formatName = "AC3"; break;
+                        case 2: formatName = "MPEG"; break;
+                        case 3: formatName = "LPCM"; break;
+                        case 4:
+                        case 6: formatName = "DTS"; break;
+                        default: formatName = QString("Format-%1").arg(audio.audioFormat); break;
+                        }
+
+                        QString langCode = QString::fromLatin1(audio.languageCode, 2).trimmed();
+                        if (langCode.isEmpty()) langCode = "de";
+
+                        job->addStream(streamIndexCounter++, "Audio", formatName, audio.channels, langCode, 0, false);
+                    }
+
+                    for (const auto &sub : angleItem.subtitleStreams) {
+                        QString subLang = QString::fromLatin1(sub.languageCode, 2).trimmed();
+                        if (subLang.isEmpty()) {
+                            subLang = "de";
+                        }
+                        job->addStream(streamIndexCounter++, "Untertitel", "", 0, subLang, 0, false);
+                    }
+                }
+            }
+        }
+    }
+
+    if (jobMgr->rowCount() > 0) {
+        jobMgr->setActiveJobIndex(0);
+    }
+
+    // --- TREEMANAGER AKTUALISIEREN ---
+    if (m_treeManager) {
+        m_treeManager->rebuildFromJobManager();
+    }
+
+    qDebug() << "[MediaJobManager] DVD-Struktur verarbeitet. Total Discs im Projekt:" << jobMgr->discs().size();
+
+    // =========================================================================
+    // 3. RIP-ROUTINE STARTEN
+    // =========================================================================
+    emit appendToConsole(QString("[Backend] Starte Rip-Routine für Disc: %1").arg(activeTitle));
+    QString targetPath = DriveManager::instance().addDiscPath(m_discIndex);
+    RipManager::instance().startRip(path, targetPath, activeTitle);
+}
+
+void Backend::clearProject(bool resetSettings) {
+    qDebug() << "[Backend] Projekt wird zurückgesetzt (Reset-Settings:" << resetSettings << ")";
+
+    m_discIndex = 0;
+
+    DriveManager::instance().cleanupWorkingDirectory();
+
+    if (mediaJobManager()) {
+        mediaJobManager()->clearAll();
+    }
+
+    if (m_metadataAggregator) {
+        m_metadataAggregator->reset();
+    }
+
+    emit appendToConsole("[Backend] Projekt erfolgreich zurückgesetzt.");
+}
+
+bool Backend::validateDiscIndexVsTitle(int discIndex, const QString &title) {
+    int expectedVol = discIndex + 1;
+
+    QRegularExpression volRegex("(?:VOL|DISC|PART|CD|TEIL)[\\s_.-]*(\\d+)", QRegularExpression::CaseInsensitiveOption);
+    QRegularExpressionMatch match = volRegex.match(title);
+
+    if (match.hasMatch()) {
+        int detectedVol = match.captured(1).toInt();
+        if (detectedVol > 0 && detectedVol != expectedVol) {
+            QString warningMsg = QString("WARNUNG: Mismatch erkannt! Erwartet wird Disk %1, aber der Titel '%2' deutet auf Vol %3 hin.")
+            .arg(expectedVol).arg(title).arg(detectedVol);
+
+            qWarning() << "[Backend]" << warningMsg;
+            emit appendToConsole(warningMsg);
+
+            // Dialog auslösen
+            emit showAppDialog(
+                "Konsistenzprüfung",
+                QString("Die eingelegte Disk stimmt nicht mit der erwarteten Volumen-Struktur überein.\n\nErwartet: Disk %1\nErkannt: Disk %3\n\nBitte legen Sie die korrekte Disk ein und klicken Sie auf 'Diskwechsel'.")
+                    .arg(expectedVol).arg(detectedVol),
+                1,    // Warning-Level
+                true  // Abbrechen-Button anzeigen
+                );
+
+            return false;
+        }
+    }
+    return true;
 }

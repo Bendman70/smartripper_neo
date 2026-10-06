@@ -1,33 +1,37 @@
-#ifndef DVDREADER_H
-#define DVDREADER_H
+#pragma once
 
+#include <QObject>
 #include <QString>
 #include <QVector>
-#include "ChapterModel.h"
-
-// Offizieller libdvdread-Header für DVD-Strukturen (definiert u.a. dvd_time_t)
+#include <dvdread/dvd_reader.h>
 #include <dvdread/ifo_types.h>
 
-// ==========================================
-// DVD Datenstrukturen
-// ==========================================
+#include "ChapterItem.h"
+
+// --- Rohdaten-Structs für die IFO-Struktur ---
 struct AudioStreamInfo {
-    int streamId;
-    int audioFormat;
-    int channels;
-    int sampleRate;
-    char languageCode[2];
+    int streamId = 0;
+    int audioFormat = 0;
+    int channels = 0;
+    int sampleRate = 0;
+    char languageCode[2] = {0, 0};
 };
 
 struct SubtitleStreamInfo {
-    int streamId;
-    char languageCode[2];
+    int streamId = 0;
+    char languageCode[2] = {0, 0};
+};
+
+struct CellSectorRange {
+    quint32 firstSector;
+    quint32 lastSector;
 };
 
 struct AngleItem {
     int angleNumber;
     QString duration;
-    QVector<ChapterItem> chapters;
+    QVector<CellSectorRange> cellSectors; // Sektor-Grenzen für exaktes Auslesen
+    QVector<ChapterItem*> chapters;
     QVector<AudioStreamInfo> audioStreams;
     QVector<SubtitleStreamInfo> subtitleStreams;
 };
@@ -43,21 +47,30 @@ struct TitleItem {
     QVector<ProgramChainItem> pgcs;
 };
 
-// ==========================================
-// DvdReader Klasse
-// ==========================================
-class DvdReader {
-public:
-    DvdReader();
-    ~DvdReader();
+class DvdReader : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QString dvdTitle READ getDvdTitle NOTIFY dvdTitleChanged)
 
-    QString getSystemMountPoint();
-    QString resolveDvdPath(const QString &inputPath);
-    bool openAndParseDvd(const QString &strDevicePath, QVector<TitleItem> &outTitles, QString &outDvdTitle);
+public:
+    explicit DvdReader(QObject *parent = nullptr);
+    ~DvdReader() override;
+    static DvdReader& instance();
+
+    QString getDvdTitle() const;
+    QVector<TitleItem> getParsedTitles() const { return m_parsedTitles; }
+
+    Q_INVOKABLE bool openAndParseDvd(const QString &strDevicePath);
+    Q_INVOKABLE QString getSystemMountPoint();
+
+signals:
+    void dvdTitleChanged();
+    void dvdParsed(const QString &title, const QVector<TitleItem> &titles);
+    void appendToConsole(const QString &message);
 
 private:
-    QString convertDvdTimeToQString(const dvd_time_t &dvdTime) const;
-    QString decodeAudioType(int format, int channels) const;
-};
+    QString m_dvdTitle;
+    QVector<TitleItem> m_parsedTitles;
 
-#endif // DVDREADER_H
+    QString resolveDvdPath(const QString &inputPath) const;
+    QString convertDvdTimeToQString(const dvd_time_t &dvdTime) const;
+};

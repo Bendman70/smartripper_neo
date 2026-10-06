@@ -7,6 +7,7 @@
 #include "DriveManager.h"
 #include "RipManager.h"
 #include "SettingsManager.h"
+#include "MediaJobManager.h"
 #include "WindowController.h"
 
 bool getMediaHandlingSetting(const QString &key) {
@@ -39,9 +40,11 @@ int main(int argc, char *argv[]) {
     });
 
     // 1. Backend-Objekte ZUERST instanziieren, damit sie länger leben als die Engine
-    DriveManager driveManager;
+    qmlRegisterSingletonInstance("SmartripperNeo", 1, 0, "MediaJobManager", &MediaJobManager::instance());
+    qmlRegisterSingletonInstance("SmartripperNeo", 1, 0, "RipManager", &RipManager::instance());
     Backend backend;
-    RipManager ripManager;
+    //RipManager ripManager;
+    CodecManager codecManager;
 
     // 2. ERST DANACH die QML-Engine erstellen
     QQmlApplicationEngine engine;
@@ -51,10 +54,10 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("windowController", &windowController);
 
     // 4. Alle Kontext-Properties setzen
-    engine.rootContext()->setContextProperty("driveManager", &driveManager);
     engine.rootContext()->setContextProperty("backend", &backend);
-    engine.rootContext()->setContextProperty("ripManager", &ripManager);
-    engine.rootContext()->setContextProperty("settingsManager", SettingsManager::getInstance());
+    //engine.rootContext()->setContextProperty("ripManager", RipManager::instance());
+    engine.rootContext()->setContextProperty("settingsManager", SettingsManager::instance());
+    engine.rootContext()->setContextProperty("CodecManager", &codecManager);
 
     QObject::connect(
         &engine,

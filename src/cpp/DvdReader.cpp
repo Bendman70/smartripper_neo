@@ -1,6 +1,5 @@
 #include "DvdReader.h"
-#include "LanguageUtils.h"
-#include "DvdAnalyzer.h"
+
 #include <QDebug>
 #include <QDir>
 #include <QProcess>
@@ -12,8 +11,21 @@ extern "C" {
 #include <dvdread/ifo_read.h>
 }
 
-DvdReader::DvdReader() = default;
+#include "LanguageUtils.h"
+#include "DvdAnalyzer.h"
+#include "ChapterItem.h"
+
+DvdReader::DvdReader(QObject *parent) : QObject(parent) {}
 DvdReader::~DvdReader() = default;
+
+DvdReader& DvdReader::instance() {
+    static DvdReader _instance;
+    return _instance;
+}
+
+QString DvdReader::getDvdTitle() const {
+    return m_dvdTitle;
+}
 
 QString DvdReader::getSystemMountPoint() {
     QProcess process;
@@ -47,7 +59,7 @@ QString DvdReader::getSystemMountPoint() {
     return "";
 }
 
-QString DvdReader::resolveDvdPath(const QString &inputPath) {
+QString DvdReader::resolveDvdPath(const QString &inputPath) const {
     if (inputPath.startsWith("/media/") || inputPath.startsWith("/mnt/")) {
         QProcess process;
         process.start("findmnt", QStringList() << "-n" << "-o" << "SOURCE" << inputPath);
@@ -76,26 +88,15 @@ QString DvdReader::convertDvdTimeToQString(const dvd_time_t &dvdTime) const {
         .arg(seconds, 2, 10, QChar('0'));
 }
 
-QString DvdReader::decodeAudioType(int format, int channels) const {
-    QString typeStr;
-    switch (format) {
-    case 0: typeStr = "AC3"; break;
-    case 2: case 3: typeStr = "MPEG"; break;
-    case 6: typeStr = "DTS"; break;
-    case 7: typeStr = "LPCM"; break;
-    default: typeStr = "Audio"; break;
-    }
+bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
+    qWarning() << "[DvdReader] openAndParseDvd gestartet. strDevicePath:" << strDevicePath;
 
-    if (channels > 0) {
-        typeStr += QString("(%1Ch)").arg(channels);
-    }
-    return typeStr;
-}
-
-bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem> &outTitles, QString &outDvdTitle) {
     QString resolvedPath = resolveDvdPath(strDevicePath);
     QByteArray pathBytes = resolvedPath.toLocal8Bit();
     const char *path = pathBytes.constData();
+
+    QString outDvdTitle;
+    QVector<TitleItem> outTitles;
 
     dvd_reader_t *dvd = DVDOpen(path);
     if (!dvd) {
@@ -104,6 +105,7 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem>
 
     if (!dvd) {
         outDvdTitle = "Fehler beim Öffnen";
+        emit dvdParsed(outDvdTitle, outTitles);
         return false;
     }
 
@@ -129,6 +131,7 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem>
     if (!ifo) {
         DVDClose(dvd);
         outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : "Fehler: IFO nicht lesbar";
+        emit dvdParsed(outDvdTitle, outTitles);
         return false;
     }
 
@@ -145,23 +148,42 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem>
         titleItem.titleNumber = titleCounter;
         titleItem.sizeInfo = QString("[VTS %1]").arg(vtsNumber);
 
+        // --- 1. Audio-Streams aus vtsi_mat auslesen ---
         QVector<AudioStreamInfo> vtsAudioStreams;
-        AudioStreamInfo defaultAudio;
-        defaultAudio.streamId = 0;
-        defaultAudio.audioFormat = 0;
-        defaultAudio.channels = 6;
-        defaultAudio.sampleRate = 48000;
-        defaultAudio.languageCode[0] = 'd';
-        defaultAudio.languageCode[1] = 'e';
-        vtsAudioStreams.append(defaultAudio);
+        if (vts_ifo->vtsi_mat) {
+            int numAudio = vts_ifo->vtsi_mat->nr_of_vts_audio_streams;
+            for (int a = 0; a < numAudio && a < 8; ++a) {
+                AudioStreamInfo audio;
+                audio.streamId = a;
+                audio.audioFormat = vts_ifo->vtsi_mat->vts_audio_attr[a].audio_format;
+                audio.channels = vts_ifo->vtsi_mat->vts_audio_attr[a].channels + 1;
+                audio.sampleRate = 48000;
 
+                unsigned short lang = vts_ifo->vtsi_mat->vts_audio_attr[a].lang_code;
+                audio.languageCode[0] = (lang >> 8) & 0xFF;
+                audio.languageCode[1] = lang & 0xFF;
+
+                vtsAudioStreams.append(audio);
+            }
+        }
+
+        // --- 2. Untertitel-Streams aus vtsi_mat auslesen ---
         QVector<SubtitleStreamInfo> vtsSubStreams;
-        SubtitleStreamInfo defaultSub;
-        defaultSub.streamId = 0;
-        defaultSub.languageCode[0] = 'd';
-        defaultSub.languageCode[1] = 'e';
-        vtsSubStreams.append(defaultSub);
+        if (vts_ifo->vtsi_mat && vts_ifo->vtsi_mat->nr_of_vts_subp_streams > 0) {
+            int numSubs = vts_ifo->vtsi_mat->nr_of_vts_subp_streams;
+            for (int s = 0; s < numSubs && s < 32; ++s) {
+                SubtitleStreamInfo sub;
+                sub.streamId = s;
 
+                unsigned short lang = vts_ifo->vtsi_mat->vts_subp_attr[s].lang_code;
+                sub.languageCode[0] = (lang >> 8) & 0xFF;
+                sub.languageCode[1] = lang & 0xFF;
+
+                vtsSubStreams.append(sub);
+            }
+        }
+
+        // --- 3. Iteration über ALLE PGCs (Program Chains) dieses VTS ---
         if (vts_ifo->vts_pgcit) {
             int numPgcs = vts_ifo->vts_pgcit->nr_of_pgci_srp;
 
@@ -178,9 +200,56 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem>
                 if (pgc) {
                     angleItem.duration = convertDvdTimeToQString(pgc->playback_time);
 
+                    // Zellen-Sektoren für präzises Ripping einsammeln
+                    if (pgc->cell_playback) {
+                        for (int cellIdx = 0; cellIdx < pgc->nr_of_cells; ++cellIdx) {
+                            CellSectorRange range;
+                            range.firstSector = pgc->cell_playback[cellIdx].first_sector;
+                            range.lastSector = pgc->cell_playback[cellIdx].last_sector;
+                            angleItem.cellSectors.append(range);
+                        }
+                    }
+
                     int numChapters = pgc->nr_of_programs;
+
+                    auto bcdTimeToSeconds = [](const dvd_time_t &t) {
+                        auto bcd = [](unsigned char val) { return ((val >> 4) * 10) + (val & 0x0f); };
+                        return bcd(t.hour) * 3600 + bcd(t.minute) * 60 + bcd(t.second);
+                    };
+
+                    auto secondsToDvdTime = [](int totalSec) {
+                        dvd_time_t dt;
+                        int h = totalSec / 3600;
+                        int m = (totalSec % 3600) / 60;
+                        int s = totalSec % 60;
+                        auto decToBcd = [](int val) { return static_cast<unsigned char>(((val / 10) << 4) | (val % 10)); };
+                        dt.hour = decToBcd(h);
+                        dt.minute = decToBcd(m);
+                        dt.second = decToBcd(s);
+                        dt.frame_u = 0;
+                        return dt;
+                    };
+
                     for (int c = 1; c <= numChapters; ++c) {
-                        angleItem.chapters.append({c, true, "00:00:00"});
+                        int startCell = pgc->program_map[c - 1];
+                        int accumulatedSeconds = 0;
+
+                        for (int cellIdx = 0; cellIdx < (startCell - 1) && cellIdx < pgc->nr_of_cells; ++cellIdx) {
+                            if (pgc->cell_playback) {
+                                accumulatedSeconds += bcdTimeToSeconds(pgc->cell_playback[cellIdx].playback_time);
+                            }
+                        }
+
+                        QString startTimeStr = convertDvdTimeToQString(secondsToDvdTime(accumulatedSeconds));
+                        int startFrame = accumulatedSeconds * 25; // PAL Standard
+
+                        angleItem.chapters.append(new ChapterItem(
+                            c,
+                            startTimeStr.isEmpty() ? "00:00:00" : startTimeStr,
+                            startFrame,
+                            QString("Kapitel %1").arg(c),
+                            nullptr
+                            ));
                     }
                 }
 
@@ -197,40 +266,16 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath, QVector<TitleItem>
         }
     }
 
-    if (outTitles.isEmpty()) {
-        TitleItem titleItem;
-        titleItem.titleNumber = 1;
-        titleItem.sizeInfo = "[DVD]";
-        ProgramChainItem pgcItem;
-        pgcItem.pgcNumber = 1;
-        AngleItem angleItem;
-        angleItem.angleNumber = 1;
-
-        AudioStreamInfo defaultAudio;
-        defaultAudio.streamId = 0;
-        defaultAudio.audioFormat = 0;
-        defaultAudio.channels = 2;
-        defaultAudio.sampleRate = 48000;
-        defaultAudio.languageCode[0] = 'd';
-        defaultAudio.languageCode[1] = 'e';
-        angleItem.audioStreams.append(defaultAudio);
-
-        SubtitleStreamInfo defaultSub;
-        defaultSub.streamId = 0;
-        defaultSub.languageCode[0] = 'd';
-        defaultSub.languageCode[1] = 'e';
-        angleItem.subtitleStreams.append(defaultSub);
-
-        angleItem.chapters.append({1, true, "00:00:00"});
-        pgcItem.angles.append(angleItem);
-        titleItem.pgcs.append(pgcItem);
-        outTitles.append(titleItem);
-    }
-
     outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : QString("DVD_VIDEO_%1_TITEL").arg(outTitles.size());
+
+    m_parsedTitles = outTitles;
 
     ifoClose(ifo);
     DVDClose(dvd);
+
+    qWarning() << "[DvdReader] openAndParseDvd beendet. outDvdTitle:" << outDvdTitle;
+
+    emit dvdParsed(outDvdTitle, outTitles);
 
     return true;
 }
