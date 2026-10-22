@@ -6,17 +6,26 @@ import "themes"
 import "dialogs"
 import "controls"
 
+/**
+ * @file Main.qml
+ * @brief Hauptfenster und zentrales Layout der Applikation.
+ *
+ * Diese Datei definiert das Grundgerüst der Benutzeroberfläche. Sie instanziiert
+ * die verschiedenen Teil-Panels (Buttonbar, Source, Worker, Progress, Target, Console)
+ * und verbindet globale Backend-Signale (z. B. für Dialoge und Konsolenausgaben) mit der UI.
+ */
 ApplicationWindow {
     id: mainWindow
     width: 1024
     height: 768
     visible: true
-    title: "Smartripper Neo"
+    title: qsTr("Smartripper Neo")
 
     // Rahmenloses Fenster aktivieren, damit die eigene Titelleiste greift
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.CustomizeWindowHint
 
-    readonly property color colBackground: "#07090e"
+    // Globale Farb- und Design-Definitionen (Tron-Theme)
+    readonly property color colBackground: "#0f0718"
     readonly property color colNeonCyan: "#00f0ff"
     readonly property color colNeonBlue: "#0077ff"
     readonly property color colTextLight: "#e0e6ed"
@@ -38,21 +47,32 @@ ApplicationWindow {
         onCloseClicked: if (windowController) windowController.closeApp()
     }
 
-    // Verbindung für Konsolenausgaben vom C++ Backend zum ConsolePanel
+    // ============================================================
+    // GLOBALE C++ BACKEND VERBINDUNGEN (Facade)
+    // ============================================================
     Connections {
         target: backend
 
+        // Leitet Log-Nachrichten an das ConsolePanel weiter
         function onAppendToConsole(message) {
             pnlConsoleInstance.appendLog(message)
         }
 
+        // Steuert das Aufpoppen von globalen Warn- und Informationsdialogen
         function onShowAppDialog(title, message, level, showCancel) {
-                appMessageDialog.dialogTitle = title;
-                appMessageDialog.message = message;
-                appMessageDialog.warningLevel = level;
-                appMessageDialog.showCancelButton = showCancel;
-                appMessageDialog.open();
+            appMessageDialog.dialogTitle = title;
+            appMessageDialog.message = message;
+            appMessageDialog.warningLevel = level;
+            appMessageDialog.showCancelButton = showCancel;
+            appMessageDialog.open();
+        }
+
+        // --- HIER NEU: Setzt den Titel direkt im SourcePanel, sobald das Backend ihn vorschlägt ---
+        function onSuggestTitle(title) {
+            if (pnlSourceInstance) {
+                pnlSourceInstance.seriesTitle = title;
             }
+        }
     }
 
     RowLayout {
@@ -68,15 +88,25 @@ ApplicationWindow {
             Layout.preferredWidth: 160
             Layout.fillHeight: true
 
-            isRipping: ripManager.isRipping
+            isRipping: (backend && backend.derWaechterImWasser && backend.derWaechterImWasser.activeRipManagers.length > 0)
 
             onStartRequested: {
-                console.log("[Action] Starte Ripping-Vorgang...")
-                ripManager.startRip(pnlSourceInstance.selectedSourcePath, pnlTargetInstance.selectedTargetPath, "DVD_NAME")
+                console.log("[Action] Starte parallelen Ripping-Vorgang...")
+                // Holt den Projektnamen direkt aus dem SourcePanel
+                var projectName = (pnlSourceInstance && pnlSourceInstance.seriesTitle) ? pnlSourceInstance.seriesTitle : "Unbenanntes_Medium"
+                if (backend && backend.derWaechterImWasser) {
+                    backend.derWaechterImWasser.startRip(projectName)
+                    ripDialog.open()
+                }
             }
             onCancelRequested: {
                 console.log("[Action] Vorgang abgebrochen.")
-                ripManager.cancelRip()
+                if (backend && backend.derWaechterImWasser && backend.derWaechterImWasser.activeRipManagers) {
+                    var managers = backend.derWaechterImWasser.activeRipManagers;
+                    for (var i = 0; i < managers.length; ++i) {
+                        managers[i].cancelRip();
+                    }
+                }
             }
         }
 
@@ -92,17 +122,6 @@ ApplicationWindow {
             SourcePanel {
                 id: pnlSourceInstance
                 Layout.fillWidth: true
-
-                onReloadRequested: (strPath) => {
-                                       console.log("[Action] Lade DVD-Pfad: " + strPath)
-                                       backend.dvdReader.openAndParseDvd(strPath)
-                                       backend.parseDvdMetadata(strPath)
-                                   }
-
-                onEjectRequested: (path) => {
-                                      console.log("[Action] Eject angefordert für Pfad: " + path)
-                                      driveManager.ejectDisk(path)
-                                  }
             }
 
             // B) Worker Panel (Tabs / Stream-Ansicht) in der Mitte
@@ -114,9 +133,8 @@ ApplicationWindow {
             ProgressPanel {
                 id: pnlProgressInstance
                 Layout.fillWidth: true
-                isRipping: ripManager.isRipping
+                isRipping: (backend && backend.derWaechterImWasser && backend.derWaechterImWasser.activeRipManagers.length > 0)
             }
-
             // D) Target Panel unten
             TargetPanel {
                 id: pnlTargetInstance
@@ -130,20 +148,66 @@ ApplicationWindow {
     }
 
     // ==========================================
-    // 3. DIALOGE / OVERLAYS
+    // 3. DIALOGE / OVERLAYS & KLICK-SCHILD
     // ==========================================
     AppMessageDialog {
         id: appMessageDialog
 
         onConfirmed: {
-            backend.confirmModeChange(true);
+            if (backend && backend.handleDialogResponse) {
+                backend.handleDialogResponse(true);
+            }
         }
         onCancelled: {
-            backend.confirmModeChange(false);
+            if (backend && backend.handleDialogResponse) {
+                backend.handleDialogResponse(false);
+            }
         }
     }
 
     RipProgressDialog {
         id: ripDialog
+    }
+
+    // Modernes, zentrales Klick-Schild für alle offenen Dialoge
+    Rectangle {
+        anchors.fill: parent
+        color: "transparent"
+        // Schaltet sich ein, sobald entweder die Messagebox oder ein anderer Dialog sichtbar ist
+        visible: appMessageDialog.visible // Falls du weitere Dialog-IDs hast, hier mit "||" verknüpfen
+        z: 999
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+
+            onPressed: (mouse) => {
+                           // Erlaubt das Greifen der Haupt-Titelzeile ganz oben (Y <= 40) zum Verschieben,
+                           // blockiert aber jede Interaktion im Rest des Fensters, solange der Dialog offen ist.
+                           if (mouse.y <= 40) {
+                               mouse.accepted = false;
+                           } else {
+                               mouse.accepted = true;
+                           }
+                       }
+            onPositionChanged: (mouse) => {
+                                   if (mouse.y <= 40) mouse.accepted = false;
+                                   else mouse.accepted = true;
+                               }
+            onReleased: (mouse) => {
+                            if (mouse.y <= 40) mouse.accepted = false;
+                            else mouse.accepted = true;
+                        }
+            onClicked: (mouse) => {
+                           if (mouse.y <= 40) mouse.accepted = false;
+                           else mouse.accepted = true;
+                       }
+            onDoubleClicked: (mouse) => {
+                                 // Verhindert z.B. Maximieren via Doppelklick auf die Titelseite bei offenem Dialog
+                                 if (mouse.y <= 40) {
+                                     mouse.accepted = true;
+                                 }
+                             }
+        }
     }
 }

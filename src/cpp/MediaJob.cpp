@@ -1,6 +1,5 @@
 #include "MediaJob.h"
 
-// 1. Konstruktor mit 4 Parametern (falls chainIndex explizit übergeben wird)
 MediaJob::MediaJob(int titleIndex, int chainIndex, int angleIndex, const QString &title, QObject *parent)
     : QAbstractListModel(parent),
     m_titleIndex(titleIndex),
@@ -8,21 +7,27 @@ MediaJob::MediaJob(int titleIndex, int chainIndex, int angleIndex, const QString
     m_angleIndex(angleIndex),
     m_title(title) {}
 
-// 2. Überladener Konstruktor mit 3 Parametern (wird vom MediaJobManager aufgerufen)
 MediaJob::MediaJob(int titleIndex, int angleIndex, const QString &title, QObject *parent)
     : QAbstractListModel(parent),
     m_titleIndex(titleIndex),
-    m_chainIndex(0), // Standardwert für chainIndex
+    m_chainIndex(0),
     m_angleIndex(angleIndex),
     m_title(title) {}
 
-// 3. Konstruktor mit 5 Parametern (falls chainIndex explizit übergeben wird)
+MediaJob::MediaJob(int titleIndex, const QString &title, QObject *parent)
+    : QAbstractListModel(parent),
+    m_titleIndex(titleIndex),
+    m_chainIndex(0),
+    m_angleIndex(1),
+    m_title(title) {}
+
 MediaJob::MediaJob(int titleIndex, int chainIndex, int angleIndex, const QString &title, const QString &duration, QObject *parent)
     : QAbstractListModel(parent),
     m_titleIndex(titleIndex),
     m_chainIndex(chainIndex),
     m_angleIndex(angleIndex),
-    m_title(title) {}
+    m_title(title),
+    m_duration(duration) {}
 
 QString MediaJob::jobPath() const {
     return QString("%1:%2:%3").arg(m_titleIndex).arg(m_chainIndex).arg(m_angleIndex);
@@ -97,5 +102,12 @@ void MediaJob::setDuration(const QString &d) {
     if (m_duration != d) {
         m_duration = d;
         emit durationChanged();
+    }
+}
+
+void MediaJob::setExportedToTs(bool exported) {
+    if (m_exportedToTs != exported) {
+        m_exportedToTs = exported;
+        emit exportedToTsChanged();
     }
 }

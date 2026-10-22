@@ -1,0 +1,38 @@
+Hier ist die vollständige, erweiterte Zusammenfassung unserer Architektur- und Visionsdiskussion rund um die zukünftige „Fire & Forget“ (F&F)-Pipeline von Smartripper_Neo – inklusive all der genialen Feinheiten, die wir erarbeitet haben.
+
+🚀 Die Vision: Das moderne VirtualDub-Prinzip
+Das Ziel ist die perfekte Entkopplung von physischer Arbeit (I/O) und rechenintensiver Hintergrundverarbeitung:
+
+Der I/O-Marathon (Tagbetrieb): Du sitzt vor dem PC, wechselst im Minutentakt Discs über mehrere parallele Laufwerke (/dev/sr0 bis /dev/sr3) und schiebst die Rohdaten auf die Festplatte. Das Laufwerk wirft die Disc aus: „Nächste bitte!“
+
+Die Compute-Pipeline (Hintergrund / Nacht): Ein autonomer Batch-Worker rödelt im Hintergrund die Umrechnung (Encoding, Auto-Crop, Deinterlacing) ab, während du längst fertig bist.
+
+🛠️ Die 5 Bausteine der F&F-Pipeline
+1. Intelligente Metadaten via Smartphone-OCR
+Das Problem: Online-Aggregatoren (TMDb/IMDb) versagen bei älteren, obskuren oder deutschen DVD-Boxsets oft kläglich.
+
+Die Lösung: Ein schneller Foto-Schnappschuss von Cover und Rückseite (oder dem Booklet) mit dem Smartphone. Eine lokal in der App eingebundene OCR-Bibliothek liest den Text aus, strukturiert die Daten und legt einen lokalen Metadaten-Steckbrief an, bevor die Disc überhaupt im Laufwerk landet.
+
+2. Job-Manifeste & Medien-Container
+Jede eingelesene Disc erzeugt ein strukturiertes Manifest (JSON/DB), das den Rip-Pfad mit den Metadaten verknüpft.
+
+Das System gruppiert zusammengehörige Medien (egal ob Einzelfilm, epischer Multi-Disc-Film oder komplexe Serien-Staffeln) vollautomatisch in logische Container.
+
+3. Das „Junk vs. Treasure“-Dilemma (Inhaltsanalyse statt Lauflänge)
+Die Falle: Man kann Trailer oder Werbung nicht pauschal nach Laufzeit filtern (z. B. „Alles unter 5 Minuten löschen“), da Meisterwerke wie die Pixar-Kurzfilme oft extrem kurz sind.
+
+Der smarte Ansatz: Statt starrer Timings analysiert die Pipeline das Filmmaterial selbst (Inhaltserkennung):
+
+Audio-Fingerabdrücke (z. B. THX/Dolby-Intros)
+
+Visuelle Hashes / pHash (z. B. FBI-Antipiraterie-Tafeln)
+
+Frame-OCR (Texterkennung im Videostream)
+
+4. Die selbstlernende Signatur-Datenbank & Whitelist-Ausnahmen
+Das System lernt mit jeder verarbeiteten DVD: Erkannter Müll (FBI-Warnhinweise, Standard-Logos) wandert in eine lokale SQLite-Datenbank und wird künftig automatisch verworfen.
+
+Die Heilige Ausnahmeregel: Um den ultimativen Minions-THX-Trailer oder andere Kult-Clips nicht versehentlich zu löschen, besitzt die Signatur-Datenbank ein flexibles Whitelist-/Kult-Override-System (keep statt trash).
+
+5. Null Handarbeit bei der Pipeline (Set-and-Forget)
+Dank globaler Presets und automatisierter FFmpeg-Filter (yadif für Interlacing, cropdetect für Ränder und intelligente Audio-Spur-Priorisierung) entfällt jegliche manuelle Nacharbeit pro Job.

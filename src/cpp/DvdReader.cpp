@@ -1,4 +1,5 @@
 #include "DvdReader.h"
+#include "WorkspaceManager.h"
 
 #include <QDebug>
 #include <QDir>
@@ -11,7 +12,6 @@ extern "C" {
 #include <dvdread/ifo_read.h>
 }
 
-#include "LanguageUtils.h"
 #include "DvdAnalyzer.h"
 #include "ChapterItem.h"
 
@@ -23,10 +23,24 @@ DvdReader& DvdReader::instance() {
     return _instance;
 }
 
-QString DvdReader::getDvdTitle() const {
-    return m_dvdTitle;
+/*!
+ * \brief Konvertiert einen 2-Byte DVD-Sprachcode in einen sauberen QString.
+ */
+QString DvdReader::convertLanguageCode(const char langCode[2]) const {
+    if (!langCode || (langCode[0] == '\0' && langCode[0] == 32 && langCode[1] == '\0')) {
+        return "und";
+    }
+    char buf[3] = { langCode[0], langCode[1], '\0' };
+    QString lang = QString::fromLocal8Bit(buf).trimmed();
+    if (lang.isEmpty() || lang == "\0\0" || lang.length() < 2) {
+        return "und";
+    }
+    return lang.toLower();
 }
 
+/*!
+ * \brief Ermittelt den aktuellen System-Mountpunkt für optische Laufwerke.
+ */
 QString DvdReader::getSystemMountPoint() {
     QProcess process;
     process.start("findmnt", QStringList() << "-n" << "-r" << "-o" << "TARGET,SOURCE");
@@ -82,13 +96,21 @@ QString DvdReader::convertDvdTimeToQString(const dvd_time_t &dvdTime) const {
     int minutes = bcdToDec(dvdTime.minute);
     int seconds = bcdToDec(dvdTime.second);
 
-    return QString("%1:%2:%3")
+    return tr("%1:%2:%3")
         .arg(hours, 2, 10, QChar('0'))
         .arg(minutes, 2, 10, QChar('0'))
         .arg(seconds, 2, 10, QChar('0'));
 }
 
 bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
+    QTextStream *stream = WorkspaceManager::instance().beginRunLog("DvdReader");
+    int logLevel = WorkspaceManager::instance().getSettingsLogLevel();
+
+    if (stream && logLevel >= 1) {
+        *stream << "[INFO] === openAndParseDvd GESETZT === Pfad: " << strDevicePath << "\n";
+        stream->flush();
+    }
+
     qWarning() << "[DvdReader] openAndParseDvd gestartet. strDevicePath:" << strDevicePath;
 
     QString resolvedPath = resolveDvdPath(strDevicePath);
@@ -104,7 +126,8 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
     }
 
     if (!dvd) {
-        outDvdTitle = "Fehler beim Öffnen";
+        WorkspaceManager::instance().endRunLog();
+        outDvdTitle = tr("Fehler beim Öffnen");
         emit dvdParsed(outDvdTitle, outTitles);
         return false;
     }
@@ -130,13 +153,13 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
     ifo_handle_t *ifo = ifoOpen(dvd, 0);
     if (!ifo) {
         DVDClose(dvd);
-        outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : "Fehler: IFO nicht lesbar";
+        WorkspaceManager::instance().endRunLog();
+        outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : tr("Fehler: IFO nicht lesbar");
         emit dvdParsed(outDvdTitle, outTitles);
         return false;
     }
 
     outTitles.clear();
-
     int numVts = ifo->vmgi_mat ? ifo->vmgi_mat->vmg_nr_of_title_sets : 0;
     int titleCounter = 1;
 
@@ -146,7 +169,7 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
 
         TitleItem titleItem;
         titleItem.titleNumber = titleCounter;
-        titleItem.sizeInfo = QString("[VTS %1]").arg(vtsNumber);
+        titleItem.sizeInfo = tr("[VTS %1]").arg(vtsNumber);
 
         // --- 1. Audio-Streams aus vtsi_mat auslesen ---
         QVector<AudioStreamInfo> vtsAudioStreams;
@@ -162,6 +185,7 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                 unsigned short lang = vts_ifo->vtsi_mat->vts_audio_attr[a].lang_code;
                 audio.languageCode[0] = (lang >> 8) & 0xFF;
                 audio.languageCode[1] = lang & 0xFF;
+                audio.language = convertLanguageCode(audio.languageCode);
 
                 vtsAudioStreams.append(audio);
             }
@@ -178,6 +202,7 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                 unsigned short lang = vts_ifo->vtsi_mat->vts_subp_attr[s].lang_code;
                 sub.languageCode[0] = (lang >> 8) & 0xFF;
                 sub.languageCode[1] = lang & 0xFF;
+                sub.language = convertLanguageCode(sub.languageCode); // <-- Hier wird die Sprache nun für Untertitel ermittelt!
 
                 vtsSubStreams.append(sub);
             }
@@ -200,7 +225,6 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                 if (pgc) {
                     angleItem.duration = convertDvdTimeToQString(pgc->playback_time);
 
-                    // Zellen-Sektoren für präzises Ripping einsammeln
                     if (pgc->cell_playback) {
                         for (int cellIdx = 0; cellIdx < pgc->nr_of_cells; ++cellIdx) {
                             CellSectorRange range;
@@ -211,13 +235,12 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                     }
 
                     int numChapters = pgc->nr_of_programs;
-
                     auto bcdTimeToSeconds = [](const dvd_time_t &t) {
                         auto bcd = [](unsigned char val) { return ((val >> 4) * 10) + (val & 0x0f); };
                         return bcd(t.hour) * 3600 + bcd(t.minute) * 60 + bcd(t.second);
                     };
 
-                    auto secondsToDvdTime = [](int totalSec) {
+                    auto secondsToDvdTest = [](int totalSec) {
                         dvd_time_t dt;
                         int h = totalSec / 3600;
                         int m = (totalSec % 3600) / 60;
@@ -240,14 +263,14 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                             }
                         }
 
-                        QString startTimeStr = convertDvdTimeToQString(secondsToDvdTime(accumulatedSeconds));
-                        int startFrame = accumulatedSeconds * 25; // PAL Standard
+                        QString startTimeStr = convertDvdTimeToQString(secondsToDvdTest(accumulatedSeconds));
+                        int startFrame = accumulatedSeconds * 25;
 
                         angleItem.chapters.append(new ChapterItem(
                             c,
                             startTimeStr.isEmpty() ? "00:00:00" : startTimeStr,
                             startFrame,
-                            QString("Kapitel %1").arg(c),
+                            tr("Kapitel %1").arg(c),
                             nullptr
                             ));
                     }
@@ -266,15 +289,16 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
         }
     }
 
-    outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : QString("DVD_VIDEO_%1_TITEL").arg(outTitles.size());
+    outDvdTitle = !dvdLabel.isEmpty() ? dvdLabel : tr("DVD_VIDEO_%1_TITEL").arg(outTitles.size());
 
+    m_dvdTitle = outDvdTitle;
+    m_dvdPath = strDevicePath;
     m_parsedTitles = outTitles;
 
     ifoClose(ifo);
     DVDClose(dvd);
 
-    qWarning() << "[DvdReader] openAndParseDvd beendet. outDvdTitle:" << outDvdTitle;
-
+    WorkspaceManager::instance().endRunLog();
     emit dvdParsed(outDvdTitle, outTitles);
 
     return true;

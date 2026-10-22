@@ -1,0 +1,3 @@
+Tab für Aggregator/Provider Daten
+linke seite auswahl der provider, die ergebnisse geliefert haben und aggregator mit gemergten Daten
+rechte seite die daten

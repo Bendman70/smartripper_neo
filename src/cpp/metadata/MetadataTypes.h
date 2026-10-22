@@ -3,6 +3,7 @@
 #include <QString>
 #include <QList>
 #include <QByteArray>
+#include <QObject>
 
 // Informationen zu einzelnen Audio- oder Untertitelspuren
 struct TrackMetadata {
@@ -33,6 +34,20 @@ struct EpisodeMetadata {
 
 // Das absolute Maximum, das ein MKV-Container aufnehmen kann
 struct MediaMetadata {
+    Q_GADGET
+    Q_PROPERTY(QString providerName MEMBER providerName)
+    Q_PROPERTY(QString title MEMBER title)
+    Q_PROPERTY(QString subTitle MEMBER subTitle)
+    Q_PROPERTY(QString originalTitle MEMBER originalTitle)
+    Q_PROPERTY(QString synopsis MEMBER synopsis)
+    Q_PROPERTY(QString releaseDate MEMBER releaseDate)
+    Q_PROPERTY(QString studio MEMBER studio)
+    Q_PROPERTY(QString genre MEMBER genre)
+    Q_PROPERTY(QString country MEMBER country)
+    Q_PROPERTY(QString coverArtUrl MEMBER coverArtUrl)
+    Q_PROPERTY(bool isSeries MEMBER isSeries)
+
+public:
     QString providerName;     // z.B. "TMDb"
 
     // 1. Globale MKV Segment-Tags
@@ -43,6 +58,8 @@ struct MediaMetadata {
     QString releaseDate;      // Veröffentlichungsdatum / Jahr (z.B. "2026")
     QString studio;           // Produktionsstudio / Publisher
     QString genre;            // Genres (kommagetrennt)
+    QString country;          // Herstellungsland
+    QByteArray coverData;     // Binärdaten des Filmcovers
 
     // 2. Attachments (Anhänge im MKV, z.B. Cover-Art / Poster)
     QString coverArtUrl;      // URL zum Download des Posters
@@ -56,3 +73,4 @@ struct MediaMetadata {
     QList<ChapterMetadata> movieChapters;
     QList<TrackMetadata> movieTracks;
 };
+Q_DECLARE_METATYPE(MediaMetadata)

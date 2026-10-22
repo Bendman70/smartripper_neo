@@ -4,13 +4,22 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import "../dialogs"
 import "../controls"
+import "../themes"
 
+/**
+ * @brief SourcePanel QML-Komponente zur Anzeige und Steuerung der aktiven Laufwerke.
+ * Eject-All Button perfekt auf Höhe des inneren Eject-Buttons ausgerichtet.
+ */
 Rectangle {
     id: pnlSource
+
     signal reloadRequested(string strPath)
     signal ejectRequested(string path)
+
+    property bool isModeLocked: (backend && backend.derWaechterImWasser) ? backend.derWaechterImWasser.modeLocked : false
+
     Layout.fillWidth: true
-    Layout.preferredHeight: 95
+    Layout.preferredHeight: 96
     radius: uiRadius
 
     gradient: Gradient {
@@ -19,225 +28,176 @@ Rectangle {
         GradientStop { position: 1.0; color: "#090c12" }
     }
 
-    Component.onCompleted: {
-        var currentMount = backend.driveManager.getSystemMountPoint("/dev/sr0");
-        if (currentMount !== "") {
-            backend.reloadDvd();
-        }
-    }
-
-    // Umlaufender Rahmen
     Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#2f4268" }
-    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 1; width: 1; color: "#2f4268" }
     Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#04060a" }
+    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 1; width: 1; color: "#2f4268" }
     Rectangle { anchors.top: parent.top; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; width: 1; color: "#04060a" }
 
     DriveSelectDialog {
         id: driveSelectDialog
         anchors.centerIn: parent
         onDriveSelected: (device, dvdName) => {
-                             backend.driveManager.ejectDisk(device);
-                             console.log("[Action] Laufwerk gewählt & Lade geöffnet: " + device);
+                             var drive = activeDiscs[discTabs.currentIndex];
+                             if (drive) {
+                                 drive.ejectDisk();
+                             }
                          }
     }
 
-    FolderDialog {
-        id: srcFileDialog
-        title: "Source-Verzeichnis auswählen"
-        onAccepted: {}
+    property var activeDiscs: (backend && backend.derWaechterImWasser) ? backend.derWaechterImWasser.activeDrives : []
+    property bool hasDiscs: activeDiscs.length > 0
+
+    onActiveDiscsChanged: {
+        if (hasDiscs && (discTabs.currentIndex < 0 || discTabs.currentIndex >= activeDiscs.length)) {
+            discTabs.currentIndex = 0;
+        }
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 5
+        anchors.margins: 6
+        spacing: 4
 
-        // Oben links: Label "Quelle"
-        Text {
-            text: "Quelle"
-            color: colNeonCyan
-            font.pixelSize: 11
-            font.bold: true
-            Layout.leftMargin: 2
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 38
+            visible: !hasDiscs
+
+            Text {
+                anchors.centerIn: parent
+                text: qsTr("Bitte legen Sie eine DVD ein")
+                color: colNeonCyan
+                font.pixelSize: 12
+                font.bold: true
+            }
         }
 
-        // 1. Zeile: DVD-Name, Source-Pfad + Browse, Eject
         RowLayout {
             Layout.fillWidth: true
+            visible: hasDiscs
             spacing: 8
 
-            // DVD-Name (links)
-            RowLayout {
+            TronTabControl {
+                id: discTabs
                 Layout.fillWidth: true
-                spacing: 6
+                Layout.preferredHeight: 76
 
-                Text {
-                    text: "Name:"
-                    color: colNeonCyan
-                    font.pixelSize: 12
-                    font.bold: true
-                    Layout.preferredWidth: 60
+                tabTitles: {
+                    var titles = [];
+                    for (var i = 0; i < activeDiscs.length; ++i) {
+                        var d = activeDiscs[i];
+                        var title = (d && d.dvdTitle) ? d.dvdTitle.trim() : "";
+                        if (title === "") {
+                            var fallbackIdx = (d && d.discIndex > 0) ? d.discIndex : (i + 1);
+                            title = qsTr("Disc %1").arg(fallbackIdx);
+                        }
+                        titles.push(title);
+                    }
+                    return titles;
                 }
 
-                TextField {
-                    id: txtDVDName
-                    Layout.fillWidth: true
-                    text: backend ? backend.dvdTitle : ""
-                    readOnly: true
-                    color: colNeonCyan
-                    font.family: "Monospace"
-                    font.bold: true
-                    background: Rectangle {
-                        color: "#05070a"
-                        border.color: colNeonBlue
-                        border.width: 1
-                        radius: uiRadius
+                currentIndex: 0
+
+                Repeater {
+                    model: activeDiscs.length
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 6
+
+                            Text {
+                                text: qsTr("Source:")
+                                color: colNeonCyan
+                                font.pixelSize: 12
+                                font.bold: true
+                                Layout.preferredWidth: 50
+                            }
+
+                            TronTextBox {
+                                id: txtSource
+                                text: {
+                                    var drive = activeDiscs[index];
+                                    if (!drive) return "";
+                                    return drive.mountPoint ? drive.mountPoint : drive.physicalDevicePath;
+                                }
+                                Layout.fillWidth: true
+                                readOnly: true
+                            }
+
+                            Button {
+                                id: btnEject
+                                Layout.preferredWidth: 80
+                                Layout.preferredHeight: 26
+                                contentItem: Text {
+                                    text: qsTr("eject")
+                                    color: colNeonCyan
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    font.bold: true
+                                }
+                                background: Rectangle {
+                                    border.color: colNeonCyan
+                                    border.width: 1
+                                    radius: uiRadius
+                                    color: btnEject.pressed ? "#090d14" : "#1b2436"
+                                }
+                                onClicked: {
+                                    var drive = activeDiscs[index];
+                                    if (drive) {
+                                        drive.ejectDisk();
+                                    }
+                                    pnlSource.ejectRequested(txtSource.text)
+                                }
+                            }
+                        }
                     }
                 }
             }
 
-            // Source-Pfad (rechts daneben) mit btnBrowseSrc
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
+            // Rechter Bereich: Korrigierter Platzhalter oben, damit der Eject-All Button perfekt auf Höhe des inneren Eject-Buttons sitzt
+            ColumnLayout {
+                Layout.preferredWidth: 100
+                Layout.fillHeight: true
+                spacing: 0
 
-                Text {
-                    text: "Source:"
-                    color: colNeonCyan
-                    font.pixelSize: 12
-                    font.bold: true
-                    Layout.preferredWidth: 50
-                }
-
-                TextField {
-                    id: txtSource
-                    text: backend ? backend.dvdPath : ""
+                Item {
                     Layout.fillWidth: true
-                    readOnly: true
-                    color: colTextLight
-                    font.family: "Monospace"
-                    background: Rectangle {
-                        color: "#05070a"
-                        border.color: colNeonBlue
-                        border.width: 1
-                        radius: uiRadius
-                    }
+                    Layout.preferredHeight: 42 // Feinjustiert auf die exakte Reiter-Höhe
                 }
 
                 Button {
-                    id: btnBrowseSrc
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 28
-                    contentItem: Text { text: "📁"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    background: Rectangle {
-                        border.color: colNeonCyan
-                        border.width: 1
-                        radius: uiRadius
-                        color: btnBrowseSrc.pressed ? "#090d14" : "#1b2436"
-                        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnBrowseSrc.pressed ? "#080b12" : "#3a4f78" }
-                        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnBrowseSrc.pressed ? "#3a4f78" : "#080b12" }
-                    }
-                    onClicked: srcFileDialog.open()
-                }
-            }
-
-            // Eject-Button (ganz rechts in Zeile 1)
-            Button {
-                id: btnEject
-                Layout.preferredWidth: 80
-                Layout.preferredHeight: 28
-                contentItem: Text { text: "eject"; color: colNeonCyan; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.bold: true }
-                background: Rectangle {
-                    border.color: colNeonCyan; border.width: 1; radius: uiRadius
-                    color: btnEject.pressed ? "#090d14" : "#1b2436"
-                    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnEject.pressed ? "#080b12" : "#3a4f78" }
-                    Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnEject.pressed ? "#3a4f78" : "#080b12" }
-                }
-                onClicked: {
-                    if (txtSource.text.trim() === "") {
-                        driveSelectDialog.open();
-                    } else {
-                        pnlSource.ejectRequested(txtSource.text)
-                    }
-                }
-            }
-        }
-
-        // 2. Zeile: Titel, btnAdd, btnReload
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-
-            // Titel (füllt den Platz bis btnAdd aus)
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-
-                Text {
-                    text: "Titel:"
-                    color: colNeonCyan
-                    font.pixelSize: 12
-                    font.bold: true
-                    Layout.preferredWidth: 60
-                }
-
-                TextField {
-                    id: txtTitle
+                    id: btnEjectAll
                     Layout.fillWidth: true
-                    color: colTextLight
-                    font.family: "Monospace"
+                    Layout.preferredHeight: 26
+                    enabled: hasDiscs
+                    contentItem: Text {
+                        text: qsTr("Eject All")
+                        color: btnEjectAll.enabled ? colNeonCyan : "#555753"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        font.bold: true
+                    }
                     background: Rectangle {
-                        color: "#05070a"
-                        border.color: colNeonBlue
+                        border.color: btnEjectAll.enabled ? colNeonCyan : "#2e3436"
                         border.width: 1
                         radius: uiRadius
+                        color: !btnEjectAll.enabled ? "#0a0e14" : (btnEjectAll.pressed ? "#090d14" : "#1b2436")
+                    }
+                    onClicked: {
+                        if (backend && backend.derWaechterImWasser) {
+                            backend.derWaechterImWasser.ejectAllDrives();
+                        }
                     }
                 }
-            }
 
-            // btnAdd
-            Button {
-                id: btnAdd
-                Layout.preferredWidth: 80
-                Layout.preferredHeight: 28
-                enabled: txtTitle.text.trim().length > 0
-                contentItem: Text {
-                    text: "add"
-                    color: btnAdd.enabled ? colNeonCyan : "#555753"
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font.bold: true
-                }
-                background: Rectangle {
-                    border.color: btnAdd.enabled ? colNeonCyan : "#2e3436"
-                    border.width: 1
-                    radius: uiRadius
-                    color: !btnAdd.enabled ? "#0a0e14" : (btnAdd.pressed ? "#090d14" : "#1b2436")
-                    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnAdd.enabled ? (btnAdd.pressed ? "#080b12" : "#3a4f78") : "#1a1f24" }
-                    Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnAdd.enabled ? (btnAdd.pressed ? "#3a4f78" : "#080b12") : "#1a1f24" }
-                }
-                onClicked: {
-                    backend.addDisc(txtTitle.text.trim(), txtSource.text.trim());
-                    ripDialog.open(); // Öffnet den modalen Dialog zentriert
-                    console.log("[DEBUG] Ripping gestartet & Dialog geöffnet.");
-                }            }
-
-            // btnReload (ganz rechts in Zeile 2)
-            Button {
-                id: btnReload
-                Layout.preferredWidth: 80
-                Layout.preferredHeight: 28
-                contentItem: Text { text: "reload"; color: colNeonCyan; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.bold: true }
-                background: Rectangle {
-                    border.color: colNeonCyan; border.width: 1; radius: uiRadius
-                    color: btnReload.pressed ? "#090d14" : "#1b2436"
-                    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnReload.pressed ? "#080b12" : "#3a4f78" }
-                    Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: btnReload.pressed ? "#3a4f78" : "#080b12" }
-                }
-                onClicked: {
-                    var path = txtSource.text.trim();
-                    backend.reloadDvd();
-                    pnlSource.reloadRequested(path)
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                 }
             }
         }

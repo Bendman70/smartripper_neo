@@ -4,6 +4,9 @@
 #include <QString>
 #include <QElapsedTimer>
 #include <QFuture>
+#include <atomic> // Wichtig für threadsichere Abbruch-Flags
+
+class DriveManager;
 
 class RipManager : public QObject {
     Q_OBJECT
@@ -20,15 +23,11 @@ class RipManager : public QObject {
     Q_PROPERTY(QString remainingTimeStr READ remainingTimeStr NOTIFY statsChanged)
     Q_PROPERTY(double speedKbS READ speedKbS NOTIFY statsChanged)
     Q_PROPERTY(double dvdSpeedMultiplier READ dvdSpeedMultiplier NOTIFY statsChanged)
-    Q_PROPERTY(double progressPercent READ progressPercent NOTIFY progressChanged)
 
 public:
-    static RipManager& instance() {
-        static RipManager _instance;
-        return _instance;
-    }
+    explicit RipManager(DriveManager *driveManager, QObject *parent = nullptr);
+    ~RipManager(); // Expliziter Destruktor zur Verhinderung von Futex-Deadlocks
 
-    RipManager(const RipManager&) = delete;
     RipManager& operator=(const RipManager&) = delete;
 
     bool isRipping() const;
@@ -55,15 +54,17 @@ signals:
     void writtenFilesModelChanged();
     void statsChanged();
 
-private:
-    explicit RipManager(QObject *parent = nullptr);
-    ~RipManager() = default;
+    void threadFatalErrorOccurred(const QString &errorMessage);
+    void threadDiscErrorOccurred(const QString &errorMessage);
 
+private:
     qint64 calculateDirectorySize(const QString &path);
     bool copyDirectoryRecursive(const QString &sourceDir, const QString &targetDir);
 
+    DriveManager *m_driveManager = nullptr;
+
     bool m_isRipping = false;
-    bool m_cancelRequested = false;
+    std::atomic<bool> m_cancelRequested{false}; // Threadsicheres Abbruch-Flag
     qint64 m_bytesRead = 0;
     qint64 m_bytesTotal = 0;
     double m_bytesPerSecond = 0.0;

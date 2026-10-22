@@ -10,6 +10,7 @@ public:
 
     void suppressAutoPlay() override;
     void restoreAutoPlay() override;
+    bool ejectMedium(const QString &mountPointOrDevice) override; // NEU
 
 private:
     QString m_oldAutorunSetting;

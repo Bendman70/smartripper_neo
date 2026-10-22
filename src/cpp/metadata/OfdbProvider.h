@@ -11,19 +11,12 @@ public:
     ~OfdbProvider() override = default;
 
     void search(const QString &query, bool isSeries) override;
-    void searchWithMaster(const MediaMetadata &masterMeta) override;
+    // searchWithMaster wird komplett von BaseMetadataProvider geerbt!
     QString providerName() const override { return "OFDb"; }
 
 private slots:
     void onReplyFinished(QNetworkReply *reply);
 
 private:
-    void executeCurrentStep();
-
     QNetworkAccessManager *m_manager;
-    bool m_isCurrentSearchSeries = false;
-
-    // Zustand für die interne, autonome Kaskade des Providers
-    MediaMetadata m_masterMeta;
-    int m_cascadeStep = 0;
 };

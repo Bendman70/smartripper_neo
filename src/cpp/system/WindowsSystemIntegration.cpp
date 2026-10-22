@@ -30,3 +30,19 @@ void WindowsSystemIntegration::restoreAutoPlay() {
     qDebug() << "[SystemIntegration] Windows: Standard-Energieeinstellungen wiederhergestellt.";
 #endif
 }
+
+bool WindowsSystemIntegration::ejectMedium(const QString &mountPointOrDevice) {
+#if defined(Q_OS_WIN)
+    QString driveLetter = mountPointOrDevice.left(2); // z.B. "D:"
+    QString command = QString("open %1 type cdaudio alias dvd wait").arg(driveLetter);
+
+    // Einfacher MCI-Befehl zum Öffnen der Laufwerkslade unter Windows
+    mciSendStringW(reinterpret_cast<LPCWSTR>(command.utf16()), nullptr, 0, nullptr);
+    mciSendStringW(L"set dvd door open wait", nullptr, 0, nullptr);
+    mciSendStringW(L"close dvd wait", nullptr, 0, nullptr);
+    return true;
+#else
+    Q_UNUSED(mountPointOrDevice);
+    return false;
+#endif
+}

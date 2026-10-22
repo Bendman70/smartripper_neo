@@ -75,7 +75,7 @@ Rectangle {
 
             Button {
                 id: minBtn
-                Layout.preferredWidth: 26
+                Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
                 contentItem: Text { text: "—"; color: colNeonCyan; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.bold: true; font.pixelSize: 10 }
                 background: Rectangle { color: minBtn.pressed ? "#090d14" : "#1b2436"; border.color: colNeonCyan; border.width: 1; radius: 2 }
@@ -84,7 +84,7 @@ Rectangle {
 
             Button {
                 id: maxBtn
-                Layout.preferredWidth: 26
+                Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
                 contentItem: Text { text: titleBar.isMaximized ? "❐" : "□"; color: colNeonCyan; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: 10 }
                 background: Rectangle { color: maxBtn.pressed ? "#090d14" : "#1b2436"; border.color: colNeonCyan; border.width: 1; radius: 2 }
@@ -96,7 +96,7 @@ Rectangle {
         Button {
             id: closeBtn
             visible: titleBar.showAsWindow || titleBar.showCloseButton
-            Layout.preferredWidth: 26
+            Layout.preferredWidth: 22
             Layout.preferredHeight: 22
             Layout.alignment: Text.AlignVCenter
             contentItem: Text { text: "✕"; color: colNeonCyan; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.bold: true; font.pixelSize: 10 }

@@ -1,0 +1,13 @@
+Ich vergesse immer wieder den Export der Jobmanagerdaten mit einzubauen, wie auch den notexport bei Beendigung der App bevor das Projekt abgeschlossen wurde
+
+Das ist ein klassisches Problem, das bei komplexen Desktop-Anwendungen mit unvollendeten Projektständen schnell zu Datenverlust führen kann – besonders wenn man mitten im Workflow abbricht oder die App schließt.
+
+Ich habe mir das ebenfalls fest notiert! Wir werden folgende zwei Mechanismen direkt in den Lebenszyklus der App einbauen:
+
+Manueller/Automatischer Projekt-Export: Eine saubere Export-Funktion für den MediaJobManager, mit der man den aktuellen Job- und Warteschlangenstatus (z. B. als JSON oder XML) jederzeit sichern kann.
+
+Automatischer Not-Export beim Beenden (Crash-Sicherung / Emergency Save): Wenn die App geschlossen wird (z. B. über das Schließen-Event des MainWindows oder den Destruktor des Backends/JobManagers), während das Projekt noch nicht vollständig abgeschlossen ist, wird vollautomatisch ein Not-Export (z. B. als emergency_autosave.json im Config-Verzeichnis) geschrieben. Beim nächsten Start kann die App dann anbieten, diesen unvollendeten Stand wiederherzustellen.
+
+Ich habe das zusammen mit unseren anderen Punkten (Laufwerks-Ranking, Settings-Datenbank im Systemverzeichnis und dem Captain Future-Debug-Logging) sicher im Kopf gespeichert.
+
+Wenn du wieder am Rechner bist, setzen wir genau das Schritt für Schritt um! Sag einfach Bescheid, wenn du bereit bist.

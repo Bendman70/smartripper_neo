@@ -9,6 +9,9 @@
 #include "SettingsManager.h"
 #include "MediaJobManager.h"
 #include "WindowController.h"
+#include "CodecManager.h"
+#include "MediaJobManager.h"
+#include "TreeManager.h"
 
 bool getMediaHandlingSetting(const QString &key) {
     QProcess process;
@@ -33,17 +36,11 @@ int main(int argc, char *argv[]) {
     }
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, [originalAutomountOpen]() {
-        //if (originalAutomountOpen) {
         qDebug() << "Stelle ursprüngliches Medien-Verhalten wieder her...";
-        //setMediaHandlingSetting("automount-open", true);
-        //}
     });
 
-    // 1. Backend-Objekte ZUERST instanziieren, damit sie länger leben als die Engine
-    qmlRegisterSingletonInstance("SmartripperNeo", 1, 0, "MediaJobManager", &MediaJobManager::instance());
-    qmlRegisterSingletonInstance("SmartripperNeo", 1, 0, "RipManager", &RipManager::instance());
+    // 1. Backend-Objekt ZUERST instanziieren (hält nun DriveManager & Co. als Instanzen)
     Backend backend;
-    //RipManager ripManager;
     CodecManager codecManager;
 
     // 2. ERST DANACH die QML-Engine erstellen
@@ -53,11 +50,12 @@ int main(int argc, char *argv[]) {
     WindowController windowController;
     engine.rootContext()->setContextProperty("windowController", &windowController);
 
-    // 4. Alle Kontext-Properties setzen
+    // 4. Kontext-Properties setzen (Zugriff auf Manager erfolgt nun über backend.driveManager etc.)
     engine.rootContext()->setContextProperty("backend", &backend);
-    //engine.rootContext()->setContextProperty("ripManager", RipManager::instance());
-    engine.rootContext()->setContextProperty("settingsManager", SettingsManager::instance());
     engine.rootContext()->setContextProperty("CodecManager", &codecManager);
+
+    // Falls SettingsManager ein Singleton bleibt oder auch umgestellt wird:
+    engine.rootContext()->setContextProperty("settingsManager", SettingsManager::instance());
 
     QObject::connect(
         &engine,

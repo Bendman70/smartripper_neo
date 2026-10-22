@@ -1,0 +1,46 @@
+kurze frage, wenn die dvd-laufwerke anlaufen, für parsedvd dann friert die oberfläche ein. ist meist nur für kurz aber unschön
+
+Das kurze Einfrieren der Oberfläche passiert, weil das physische Anlaufen (Spin-up) eines DVD-Laufwerks und das Auslesen der Struktur (openAndParseDvd) eine schwere, synchrone I/O-Operation auf Hardware-Ebene ist. Wenn das auf dem Hauptthread (GUI-Thread) aufgerufen wird, blockiert das kurzzeitig die Qt Event Loop, wodurch Animationen oder Fenster-Updates ins Stocken geraten.
+
+Um das butterweich zu halten, müssen wir das Parsen in einen Hintergrund-Thread verlagern.
+
+Die Lösung: Asynchrones Parsen mit QtConcurrent
+In Qt geht das extrem elegant und ohne großen Overhead mit QtConcurrent::run. Damit läuft das Einlesen im Hintergrund, und sobald die Disc bereit ist, wird das Ergebnis per Signal/Slot an den Hauptthread übergeben.
+
+Hier ist das Prinzip, wie du das im DriveManager (oder wo immer openAndParseDvd aufgerufen wird) einbettes:
+
+C++
+#include <QtConcurrent>
+#include <QFutureWatcher>
+
+void DriveManager::startAsyncParsing() {
+    // Verhindert mehrfaches gleichzeitiges Starten
+    if (m_isParsing) return;
+    m_isParsing = true;
+
+    // Führt das blockierende openAndParseDvd im Hintergrund-Thread aus
+    QFuture<ParsedResult> future = QtConcurrent::run([this]() {
+        ParsedResult result;
+        result.title = m_dvdReader->openAndParseDvd(m_devicePath);
+        result.titles = m_dvdReader->getParsedTitles();
+        return result;
+    });
+
+    // Watcher lauscht auf das Ende im Hintergrund, ohne die GUI zu blockieren
+    auto *watcher = new QFutureWatcher<ParsedResult>(this);
+    connect(watcher, &QFutureWatcher<ParsedResult>::finished, this, [this, watcher]() {
+        ParsedResult result = watcher->result();
+        watcher->deleteLater();
+
+        m_isParsing = false;
+
+        // Signal an den Rest der Applikation feuern (läuft sicher im GUI-Thread)
+        emit dvdSuccessfullyParsed(result.title, result.titles);
+    });
+
+    watcher->setFuture(future);
+}
+Warum das das Problem löst:
+Kein UI-Freeze mehr: Der Main-Thread atmet auf, die Animationen der Titelleiste und des Tron-Themes laufen flüssig weiter, während das Laufwerk hochdreht.
+
+Thread-Sicherheit: Qt-Signale und -Slots zwischen Threads arbeiten automatisch mit Queued Connections, sodass UI-Updates nach dem Parsen sauber im Hauptthread ankommen.

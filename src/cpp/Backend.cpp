@@ -1,101 +1,145 @@
 #include <QDebug>
 #include <QNetworkInformation>
 #include <QRegularExpression>
+#include <QFile>
+#include <QTextStream>
+#include <QCoreApplication>
+#include <QStandardPaths>
+#include <QDir>
 
 #include "Backend.h"
 #include "system/SystemIntegration.h"
 #include "metadata/MetadataAggregator.h"
-#include "DriveManager.h"
-#include "RipManager.h"
+#include "MediaJobManager.h"
+#include "DialogAction.h"
+#include "Strukturmanager.h"
+#include "MetadataManager.h"
 
 Backend::Backend(QObject *parent) : QObject(parent) {
-    //System initialisieren
+    // ============================================================
+    // 1. SYSTEM & NETZWERK INITIALISIERUNG
+    // ============================================================
     m_systemIntegration.reset(SystemIntegration::createInstance(this));
     m_systemIntegration->suppressAutoPlay();
 
-    // Netzwerk-Informationen initialisieren
     if (QNetworkInformation::loadDefaultBackend()) {
         connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
                 this, &Backend::onlineChanged);
     }
 
-    // Instantiierung der zentralen Manager-Suite
+    // ============================================================
+    // 2. MANAGER & WÄCHTER INITIALISIERUNG
+    // ============================================================
+    m_workspaceManager = &WorkspaceManager::instance();
+    m_waechter = new DerWaechterImWasser(m_workspaceManager, this);
+
+    connect(m_waechter, &DerWaechterImWasser::drivesChanged, this, &Backend::drivesChanged);
+
     m_treeManager = new TreeManager(this);
-    m_chapterManager = new ChapterManager(this);
+    m_episodeTreeManager = new EpisodeTreeManager(this);
     m_streamManager = new StreamManager(this);
     m_filterManager = new FilterManager(this);
     m_codecManager = new CodecManager(this);
-    m_metadataAggregator = new MetadataAggregator(this);
+    m_messageBoxHandler = new AppMessageBoxHandler(this);
 
-    // Signal für das finale, aggregierte & gemergte Ergebnis abfangen
-    connect(m_metadataAggregator, &MetadataAggregator::bestMetadataSelected,
-            this, [this](const MediaMetadata &bestMeta) {
+    // Initialisierung der neuen Manager
+    m_strukturmanager = new Strukturmanager(m_treeManager, m_episodeTreeManager, this);
+    m_metadataManager = new MetadataManager(m_waechter->aggregator(), this);
 
-                qDebug() << "==================================================";
-                qDebug() << "[Backend] === FINALES GESAMT-RESULTAT (ANGEREICHERT) ===";
-                qDebug() << "[Backend] Gewählter Master-Provider :" << bestMeta.providerName;
-                qDebug() << "[Backend] Titel                     :" << bestMeta.title;
-                qDebug() << "[Backend] Originaltitel             :" << bestMeta.originalTitle;
-                qDebug() << "[Backend] Jahr / Release            :" << bestMeta.releaseDate;
-                qDebug() << "[Backend] Cover-URL                 :" << bestMeta.coverArtUrl;
-                qDebug() << "[Backend] Inhaltsangabe (Plot)      :" << (bestMeta.synopsis.isEmpty() ? "Keine" : "Vorhanden (" + QString::number(bestMeta.synopsis.length()) + " Zeichen)");
-                qDebug() << "[Backend] Ist Serie                 :" << (bestMeta.isSeries ? "Ja" : "Nein");
-                qDebug() << "[Backend] Anzahl Episoden           :" << bestMeta.episodes.size();
-                qDebug() << "==================================================";
+    // ============================================================
+    // 3. SIGNAL VERKNÜPFUNGEN
+    // ============================================================
 
-                // TODO: Hier werden die Daten später auf den MediaJobManager / MediaJobs übertragen!
+    connect(m_waechter, &DerWaechterImWasser::showAppMessageDialogRequest,
+            this, [=](const QString &title, const QString &message, bool okVisible, const QString &cancelText, DialogAction actionType) {
+                Q_UNUSED(cancelText);
+                m_messageBoxHandler->enqueueDialog(title, message, 1, okVisible, actionType);
             });
 
-    connect(m_metadataAggregator, &MetadataAggregator::searchFailed,
-            this, [](const QString &reason) {
-                qWarning() << "[Backend] Metadata-Suche fehlgeschlagen:" << reason;
-            });
+    connect(m_messageBoxHandler, &AppMessageBoxHandler::showAppDialogRequest,
+            this, &Backend::showAppDialog);
 
-    // Signal-Verbindung für das Einlesen der DVD
-    connect(&DvdReader::instance(), &DvdReader::dvdParsed, this, &Backend::handleDvdParsed);
+    connect(m_messageBoxHandler, &AppMessageBoxHandler::dialogActionConfirmed, this, [=](DialogAction action, bool accepted) {
+        switch (action) {
+        case DialogAction::DriveRanking:
+            if (m_waechter) m_waechter->confirmDriveOptimization(accepted);
+            break;
+        case DialogAction::ModeChange:
+            if (m_waechter) {
+                m_waechter->confirmModeChange(accepted);
+                if (accepted) {
+                    setOperationMode(1);
+                }
+            }
+            break;
+        case DialogAction::RecoverySession:
+            if (accepted) {
+                loadRecoverySession();
+            } else {
+                discardRecoverySession();
+            }
+            break;
+        case DialogAction::LoadSession:
+            if (accepted && !m_pendingFileUrl.isEmpty()) {
+                loadSessionFromFile(m_pendingFileUrl);
+            }
+            m_pendingFileUrl.clear();
+            break;
+        case DialogAction::SaveSession:
+            if (accepted && !m_pendingFileUrl.isEmpty()) {
+                saveSessionToFile(m_pendingFileUrl.toString());
+            }
+            m_pendingFileUrl.clear();
+            break;
+        case DialogAction::None:
+        default:
+            break;
+        }
+    });
 
-    // Automatisch DVD neu einlesen, wenn DriveManager einen Medienwechsel meldet
-    connect(&DriveManager::instance(), &DriveManager::mediaChanged, this, &Backend::reloadDvd);
+    connect(m_waechter, &DerWaechterImWasser::discSuccessfullyImported, this, [this](int discIndex) {
+        Q_UNUSED(discIndex);
+
+        auto *activeDisc = MediaJobManager::instance().activeDisc();
+        if (activeDisc) {
+            auto jobs = activeDisc->jobs();
+            for (auto &job : jobs) {
+                job.exportedToTs = true;
+                job.selectedForRip = true;
+            }
+            activeDisc->setJobs(jobs);
+        }
+
+        if (m_treeManager) {
+            m_treeManager->rebuildFromJobManager();
+        }
+        if (m_episodeTreeManager) {
+            m_episodeTreeManager->rebuildFromJobManager();
+        }
+    });
+
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit,
+            this, &Backend::autoSaveSession);
+
+    // Titel-Vorschläge vom MetadataManager an das Backend weiterleiten
+    connect(m_metadataManager, &MetadataManager::suggestTitle,
+            this, &Backend::suggestTitle);
 }
 
 Backend::~Backend(){
-    m_systemIntegration->restoreAutoPlay();
+    if (m_systemIntegration) {
+        m_systemIntegration->restoreAutoPlay();
+    }
 }
 
-TreeManager* Backend::treeManager() const {
-    return m_treeManager;
+void Backend::handleDialogResponse(bool accepted) {
+    if (m_messageBoxHandler) {
+        m_messageBoxHandler->handleResponse(accepted);
+    }
 }
 
-ChapterManager* Backend::chapterManager() const {
-    return m_chapterManager;
-}
-
-StreamManager* Backend::streamManager() const {
-    return m_streamManager;
-}
-
-FilterManager* Backend::filterManager() const {
-    return m_filterManager;
-}
-
-CodecManager* Backend::codecManager() const {
-    return m_codecManager;
-}
-
-MediaJobManager* Backend::mediaJobManager() const {
-    return &MediaJobManager::instance();
-}
-
-DriveManager* Backend::driveManager() const {
-    return &DriveManager::instance();
-}
-
-RipManager* Backend::ripManager() const {
-    return &RipManager::instance();
-}
-
-void Backend::prepareCodecOptionsForActiveStream(const QString &streamType) {
-    // Logik zur Aufbereitung der Codec-Optionen für den Stream-Typ
+void Backend::prepareCodecOptionsForActiveStream() {
+    // Vorbereitet für den CodecManager
 }
 
 int Backend::operationMode() const {
@@ -105,84 +149,35 @@ int Backend::operationMode() const {
 void Backend::setOperationMode(int mode) {
     if (m_operationMode != mode) {
         m_operationMode = mode;
+        if (m_waechter) {
+            m_waechter->setOperationMode(mode);
+        }
         emit operationModeChanged();
     }
 }
 
-void Backend::confirmModeChange(bool accepted) {
-    if (accepted) {
-        setOperationMode(m_pendingDetectedMode);
-        emit appendToConsole(QString("[Backend] Modus auf %1 geändert.").arg(m_pendingDetectedMode));
-    } else {
-        emit appendToConsole("[Backend] Modus-Änderung vom Benutzer abgelehnt.");
+QVector<DriveManager*> Backend::drives() const {
+    if (m_waechter) {
+        return m_waechter->getDrives();
     }
+    return QVector<DriveManager*>();
 }
 
 void Backend::handleDiskChangeConfirmed() {
-    emit appendToConsole("[Backend] Diskwechsel angefordert. Öffne Laufwerk...");
-    if (driveManager()) {
-        driveManager()->ejectDrive();
-    }
-}
-
-QString Backend::getSystemMountPoint() {
-    return DvdReader::instance().getSystemMountPoint();
-}
-
-void Backend::reloadDvd() {
-    QString mountPoint = DriveManager::instance().getSystemMountPoint();
-    emit appendToConsole(QString("[Backend] Lese DVD neu ein von: %1").arg(mountPoint));
-
-    if (!mountPoint.isEmpty()) {
-        DvdReader::instance().openAndParseDvd(mountPoint);
-    } else {
-        qWarning() << "[Backend] Kein Mountpunkt gefunden, DVD kann nicht eingelesen werden.";
-    }
+    emit appendToConsole(tr("[Backend] Diskwechsel angefordert. Laufwerkslogik wird über den Wächter gesteuert."));
 }
 
 void Backend::handleDvdParsed(const QString &title, const QVector<TitleItem> &titles) {
-    emit appendToConsole(QString("[Backend] DVD erfolgreich eingelesen: %1 (%2 Titel)").arg(title).arg(titles.size()));
+    emit appendToConsole(tr("[Backend] DVD erfolgreich eingelesen: %1 (%2 Titel)").arg(title).arg(titles.size()));
 
-    // 1. Titel und Rohdaten im Backend sichern
-    m_dvdTitle = title;
-    m_dvdPath = DvdReader::instance().getSystemMountPoint();
-
-    // Sicherheitsprüfung: Passt die eingelegte Disk zum aktuellen Index?
     if (!validateDiscIndexVsTitle(m_discIndex, title)) {
-        return; // Bei Inkonsistenz abbrechen, Dialog wurde durch validateDiscIndexVsTitle ausgelöst
+        return;
     }
 
-    qDebug() << "[Backend] m_dvdPath:" << m_dvdPath;
-    emit dvdTitleChanged();
-    emit dvdPathChanged();
     emit suggestTitle(title);
-
-    m_parsedTitles = titles;
-
-    DvdAnalyzer::OperationMode detectedMode = DvdAnalyzer::determineOperationMode(titles.toList());
-    bool isSeries = (detectedMode == DvdAnalyzer::ModeSeries);
-
-    // 2. Metadaten-Abfrage über den Aggregator im Hintergrund starten (nur bei der 1. Disk)
-    if (m_discIndex == 0 && m_metadataAggregator && !title.isEmpty()) {
-        qDebug() << "[Backend] Starte automatische Metadaten-Abfrage für:" << title << "(Serien-Modus:" << isSeries << ")";
-        m_metadataAggregator->searchMedia(title, isSeries);
-    } else {
-        qDebug() << "[Backend] Folgedisk erkannt (Index > 0). Überspringe Online-Metadatensuche, Header stehen fest.";
-    }
-
-    // 3. UI-Modus abgleichen
-    if (m_operationMode != static_cast<int>(detectedMode)) {
-        m_pendingDetectedMode = static_cast<int>(detectedMode);
-        QString modeNameDetected = isSeries ? "Serie" : "Spielfilm";
-
-        QString message = QString("Es wurde auf der DVD eine %1 detektiert, soll der Verarbeitungsmodus auf %1 geändert werden?")
-                              .arg(modeNameDetected);
-
-        emit showAppDialog("Modus-Konflikt", message, 1, true); // Level 1 = Warning mit Abbrechen-Button
-    }
+    Q_UNUSED(titles);
 }
 
-// Prüfung ob INet vorhanden ist
 bool Backend::isOnline() const {
     if (QNetworkInformation::instance()) {
         auto reachability = QNetworkInformation::instance()->reachability();
@@ -191,202 +186,279 @@ bool Backend::isOnline() const {
     return true;
 }
 
-void Backend::addDisc(const QString &customTitle, const QString &sourcePath) {
-    m_discIndex++;
+void Backend::addToProject(const QString &sourcePath, const QString &customTitle) {
+    Q_UNUSED(sourcePath);
+    Q_UNUSED(customTitle);
 
-    QString path = sourcePath;
-    if (path.isEmpty()) {
-        path = getSystemMountPoint();
-    }
-    if (path.isEmpty()) {
-        path = "/dev/sr0";
+    QString projectName = mediaJobManager()->dvdName();
+    if (projectName.isEmpty()) {
+        projectName = tr("Unbenanntes_Medium");
     }
 
-    // 1. Finale Metadaten oder bestehenden Projekttitel nutzen
-    MediaMetadata finalMeta = m_metadataAggregator ? m_metadataAggregator->getFinalMetadata() : MediaMetadata();
-
-    QString activeTitle;
-    if (m_discIndex > 1 && !mediaJobManager()->dvdName().isEmpty()) {
-        activeTitle = mediaJobManager()->dvdName();
-    } else {
-        activeTitle = customTitle.isEmpty() ? (finalMeta.title.isEmpty() ? m_dvdTitle : finalMeta.title) : customTitle;
-    }
-
-    auto *jobMgr = mediaJobManager();
-    jobMgr->setDvdName(activeTitle);
-
-    // --- PRÜFUNG: Existiert diese DVD / dieser Name bereits im JobManager? ---
-    MediaDisc *activeDisc = nullptr;
-    QString targetBasePath = "";
-
-    int existingDiscIndex = -1;
-    const auto &existingDiscs = jobMgr->discs();
-    for (int i = 0; i < existingDiscs.size(); ++i) {
-        if (auto *d = qobject_cast<MediaDisc*>(existingDiscs.at(i))) {
-            if (d->discName() == activeTitle) {
-                existingDiscIndex = i;
-                activeDisc = d;
-                break;
-            }
+    if (m_workspaceManager) {
+        try {
+            m_workspaceManager->prepareProjectWorkspace(projectName);
+        } catch (const CriticalHDDException &e) {
+            emit showAppDialog(tr("Festplatten-Fehler"), QString::fromUtf8(e.what()), 2, false);
+            return;
         }
     }
 
-    if (activeDisc) {
-        emit appendToConsole(QString("[Backend] DVD '%1' bereits im Projekt vorhanden (Disc-Slot %2). Verwende bestehende Struktur.").arg(activeTitle).arg(existingDiscIndex + 1));
-        jobMgr->setActiveDiscIndex(existingDiscIndex);
-        targetBasePath = activeDisc->targetPath();
-    } else {
-        QString uniqueFolderName = activeTitle;
-
-        if(!DriveManager::instance().isWorkingDirectoryPrepared())
-            targetBasePath = DriveManager::instance().prepareWorkingDirectory(uniqueFolderName);
-        else
-            targetBasePath = DriveManager::instance().getMovieDirPath();
-
-        emit appendToConsole(QString("[Backend] Füge neue Disk hinzu von: %1 mit Titel: %2").arg(path, activeTitle));
-
-        activeDisc = jobMgr->addDisc(activeTitle, targetBasePath);
-        jobMgr->setActiveDiscIndex(jobMgr->discs().size() - 1);
+    if (m_waechter) {
+        m_waechter->startRip();
     }
-
-    // =========================================================================
-    // 2. Rohdaten vom DvdReader in den JobManager schreiben (inkl. Kapitel & Streams)
-    // =========================================================================
-    if (activeDisc && activeDisc->jobs().isEmpty()) {
-        auto titles = DvdReader::instance().getParsedTitles();
-
-        for (int tIdx = 0; tIdx < titles.size(); ++tIdx) {
-            const auto &titleItem = titles.at(tIdx);
-
-            for (int pIdx = 0; pIdx < titleItem.pgcs.size(); ++pIdx) {
-                const auto &pgcItem = titleItem.pgcs.at(pIdx);
-
-                for (int aIdx = 0; aIdx < pgcItem.angles.size(); ++aIdx) {
-                    const auto &angleItem = pgcItem.angles.at(aIdx);
-
-                    QString jobTitleText = QString("Titel %1 (PGC %2, Winkel %3)")
-                                               .arg(titleItem.titleNumber)
-                                               .arg(pIdx + 1)
-                                               .arg(angleItem.angleNumber);
-
-                    MediaJob *job = jobMgr->addJob(
-                        titleItem.titleNumber,
-                        pIdx + 1,
-                        angleItem.angleNumber,
-                        jobTitleText,
-                        angleItem.duration
-                        );
-
-                    for (const auto &chap : angleItem.chapters) {
-                        QString capName = chap->name().trimmed();
-                        if (capName.isEmpty()) {
-                            capName = QString("Kapitel %1").arg(chap->index());
-                        }
-
-                        job->addChapter(new ChapterItem(
-                            chap->index(),
-                            chap->startTime().isEmpty() ? "00:00:00" : chap->startTime(),
-                            chap->startFrame(),
-                            capName,
-                            job
-                            ));
-                    }
-
-                    int streamIndexCounter = 0;
-                    job->addStream(streamIndexCounter++, "Video", "MPEG-2", 0, "", 0, false);
-
-                    for (const auto &audio : angleItem.audioStreams) {
-                        QString formatName;
-                        switch (audio.audioFormat) {
-                        case 0: formatName = "AC3"; break;
-                        case 2: formatName = "MPEG"; break;
-                        case 3: formatName = "LPCM"; break;
-                        case 4:
-                        case 6: formatName = "DTS"; break;
-                        default: formatName = QString("Format-%1").arg(audio.audioFormat); break;
-                        }
-
-                        QString langCode = QString::fromLatin1(audio.languageCode, 2).trimmed();
-                        if (langCode.isEmpty()) langCode = "de";
-
-                        job->addStream(streamIndexCounter++, "Audio", formatName, audio.channels, langCode, 0, false);
-                    }
-
-                    for (const auto &sub : angleItem.subtitleStreams) {
-                        QString subLang = QString::fromLatin1(sub.languageCode, 2).trimmed();
-                        if (subLang.isEmpty()) {
-                            subLang = "de";
-                        }
-                        job->addStream(streamIndexCounter++, "Untertitel", "", 0, subLang, 0, false);
-                    }
-                }
-            }
-        }
-    }
-
-    if (jobMgr->rowCount() > 0) {
-        jobMgr->setActiveJobIndex(0);
-    }
-
-    // --- TREEMANAGER AKTUALISIEREN ---
-    if (m_treeManager) {
-        m_treeManager->rebuildFromJobManager();
-    }
-
-    qDebug() << "[MediaJobManager] DVD-Struktur verarbeitet. Total Discs im Projekt:" << jobMgr->discs().size();
-
-    // =========================================================================
-    // 3. RIP-ROUTINE STARTEN
-    // =========================================================================
-    emit appendToConsole(QString("[Backend] Starte Rip-Routine für Disc: %1").arg(activeTitle));
-    QString targetPath = DriveManager::instance().addDiscPath(m_discIndex);
-    RipManager::instance().startRip(path, targetPath, activeTitle);
 }
 
 void Backend::clearProject(bool resetSettings) {
-    qDebug() << "[Backend] Projekt wird zurückgesetzt (Reset-Settings:" << resetSettings << ")";
-
+    Q_UNUSED(resetSettings);
     m_discIndex = 0;
 
-    DriveManager::instance().cleanupWorkingDirectory();
+    if (m_workspaceManager) m_workspaceManager->performSmartCleanup();
+    if (mediaJobManager()) mediaJobManager()->clearAll();
+    if (m_waechter) m_waechter->resetProjectState();
 
-    if (mediaJobManager()) {
-        mediaJobManager()->clearAll();
-    }
-
-    if (m_metadataAggregator) {
-        m_metadataAggregator->reset();
-    }
-
-    emit appendToConsole("[Backend] Projekt erfolgreich zurückgesetzt.");
+    emit appendToConsole(tr("[Backend] Projekt erfolgreich zurückgesetzt."));
 }
 
 bool Backend::validateDiscIndexVsTitle(int discIndex, const QString &title) {
     int expectedVol = discIndex + 1;
-
     QRegularExpression volRegex("(?:VOL|DISC|PART|CD|TEIL)[\\s_.-]*(\\d+)", QRegularExpression::CaseInsensitiveOption);
     QRegularExpressionMatch match = volRegex.match(title);
 
     if (match.hasMatch()) {
         int detectedVol = match.captured(1).toInt();
         if (detectedVol > 0 && detectedVol != expectedVol) {
-            QString warningMsg = QString("WARNUNG: Mismatch erkannt! Erwartet wird Disk %1, aber der Titel '%2' deutet auf Vol %3 hin.")
-            .arg(expectedVol).arg(title).arg(detectedVol);
-
-            qWarning() << "[Backend]" << warningMsg;
-            emit appendToConsole(warningMsg);
-
-            // Dialog auslösen
             emit showAppDialog(
-                "Konsistenzprüfung",
-                QString("Die eingelegte Disk stimmt nicht mit der erwarteten Volumen-Struktur überein.\n\nErwartet: Disk %1\nErkannt: Disk %3\n\nBitte legen Sie die korrekte Disk ein und klicken Sie auf 'Diskwechsel'.")
+                tr("Konsistenzprüfung"),
+                tr("Die eingelegte Disk stimmt nicht mit der erwarteten Volumen-Struktur überein.\n\n"
+                   "Erwartet: Disk %1\nErkannt: Disk %2\n\n"
+                   "Bitte legen Sie die korrekte Disk ein und klicken Sie auf 'Diskwechsel'.")
                     .arg(expectedVol).arg(detectedVol),
-                1,    // Warning-Level
-                true  // Abbrechen-Button anzeigen
+                1,
+                true
                 );
-
             return false;
         }
     }
     return true;
+}
+
+void Backend::createNewProject() {
+    MediaJobManager::instance().clearAll();
+    MediaJobManager::instance().setDvdName("");
+
+    if (m_waechter) m_waechter->ejectAllDrives();
+    if (m_treeManager) m_treeManager->clearTree();
+    if (m_episodeTreeManager) m_episodeTreeManager->clearTree();
+
+    if (m_workspaceManager) m_workspaceManager->performSmartCleanup();
+    if (m_waechter) m_waechter->resetProjectState();
+
+    emit appendToConsole(tr("[Backend] Projekt erfolgreich zurückgesetzt (Neues Projekt gestartet)."));
+}
+
+// ============================================================
+// IM-/EXPORT METHODEN
+// ============================================================
+
+void Backend::saveSessionToFile(const QString &filePathOrUrl) {
+    QString filePath = filePathOrUrl;
+    filePath.remove("file://");
+
+    if (filePath.isEmpty()) {
+        QString errMsg = tr("[Backend] Fehler: Der übergebene Dateipfad ist komplett leer!");
+        qWarning() << errMsg;
+        emit appendToConsole(errMsg);
+        return;
+    }
+
+    QFile file(filePath);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QString xmlData = MediaJobManager::instance().exportStateToXml();
+
+        if (xmlData.trimmed().isEmpty()) {
+            qWarning() << "[Backend] Achtung: exportStateToXml() hat einen leeren String zurückgegeben!";
+            emit appendToConsole(tr("[Backend] Achtung: Das generierte XML ist komplett leer!"));
+        } else {
+            emit appendToConsole(tr("[Backend] Generiertes XML für den Export:"));
+            emit appendToConsole(xmlData);
+        }
+
+        QTextStream out(&file);
+        out.setEncoding(QStringConverter::Utf8);
+        out << xmlData;
+        file.close();
+
+        QString successMsg = tr("[Backend] Session erfolgreich gespeichert unter: %1").arg(filePath);
+        emit appendToConsole(successMsg);
+    } else {
+        QString errMsg = tr("[Backend] Fehler beim Öffnen/Speichern der Session: %1. System meldet: %2")
+                             .arg(filePath, file.errorString());
+        qWarning() << errMsg;
+        emit appendToConsole(errMsg);
+    }
+}
+
+void Backend::loadSessionFromFile(const QUrl &fileUrl) {
+    if (fileUrl.isEmpty()) return;
+
+    QString filePath = fileUrl.toLocalFile();
+    QFile file(filePath);
+
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QTextStream in(&file);
+        in.setEncoding(QStringConverter::Utf8);
+        QString xmlData = in.readAll();
+        file.close();
+
+        bool success = MediaJobManager::instance().importStateFromXml(xmlData);
+        if (success) {
+            if (m_treeManager) {
+                m_treeManager->rebuildFromJobManager();
+            }
+            if (m_episodeTreeManager) {
+                m_episodeTreeManager->rebuildFromJobManager();
+            }
+
+            QString loadedTitle = MediaJobManager::instance().dvdName();
+            if (!loadedTitle.isEmpty()) {
+                emit suggestTitle(loadedTitle);
+            }
+
+            emit appendToConsole(tr("[Backend] Session erfolgreich geladen von: %1").arg(filePath));
+        } else {
+            emit appendToConsole(tr("[Backend] Fehler beim Parsen der XML-Session aus: %1").arg(filePath));
+        }
+    } else {
+        emit appendToConsole(tr("[Backend] Fehler beim Öffnen/Laden der Session: %1").arg(filePath));
+    }
+}
+
+// ============================================================
+// AUTO-RECOVERY LOGIK
+// ============================================================
+
+bool Backend::hasRecoverySession() const {
+    QString recoveryPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/recovery_session.xml";
+    return QFile::exists(recoveryPath);
+}
+
+void Backend::loadRecoverySession() {
+    QString recoveryPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/recovery_session.xml";
+    if (QFile::exists(recoveryPath)) {
+        loadSessionFromFile(QUrl::fromLocalFile(recoveryPath));
+    }
+}
+
+void Backend::autoSaveSession() {
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(dataDir);
+    QString recoveryPath = dataDir + "/recovery_session.xml";
+
+    if (MediaJobManager::instance().discs().isEmpty()) {
+        if (QFile::exists(recoveryPath)) {
+            QFile::remove(recoveryPath);
+        }
+        return;
+    }
+
+    QFile file(recoveryPath);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QString xmlData = MediaJobManager::instance().exportStateToXml();
+        QTextStream out(&file);
+        out.setEncoding(QStringConverter::Utf8);
+        out << xmlData;
+        file.close();
+    }
+}
+
+void Backend::checkAndPromptRecovery() {
+    if (hasRecoverySession()) {
+        if (m_messageBoxHandler) {
+            m_messageBoxHandler->enqueueDialog(
+                tr("Wiederherstellung"),
+                tr("Es wurde eine ungespeicherte Sitzung vom letzten Mal gefunden.\n\n"
+                   "Möchten Sie diese jetzt wiederherstellen?"),
+                1,
+                true,
+                DialogAction::RecoverySession
+                );
+        }
+    }
+}
+
+void Backend::discardRecoverySession() {
+    QString recoveryPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/recovery_session.xml";
+    if (QFile::exists(recoveryPath)) {
+        QFile::remove(recoveryPath);
+    }
+}
+
+// ============================================================
+// STREAMS & FILTER DELEGATION (FASSADEN-METHODEN)
+// ============================================================
+
+QAbstractItemModel* Backend::streamModel() const {
+    return m_streamManager;
+}
+
+void Backend::selectStreamForFilters(int index) {
+    if (m_streamManager && m_filterManager) {
+        m_streamManager->setActiveStreamIndex(index);
+        MediaStreamData *selectedStream = m_streamManager->getStream(index);
+        m_filterManager->setActiveStream(selectedStream);
+    }
+}
+
+void Backend::prepareFilterOptionsForActiveStream() {
+    if (m_filterManager) {
+        m_filterManager->prepareOptions();
+    }
+}
+
+void Backend::removeSelectedFilter() {
+    if (m_filterManager) {
+        m_filterManager->removeFilter(0);
+    }
+}
+
+void Backend::selectStreamForCodec(int index) {
+    if (m_streamManager) {
+        m_streamManager->setActiveStreamIndex(index);
+    }
+}
+
+MediaJobManager* Backend::mediaJobManager() const {
+    return &MediaJobManager::instance();
+}
+
+void Backend::addCurrentSelectionToProject(const QString &customTitle) {
+    QString projectName = customTitle.trimmed();
+
+    if (projectName.isEmpty() && m_metadataManager) {
+        QVariantMap details = m_metadataManager->activeMetadataDetails();
+        if (details.contains("Titel")) {
+            projectName = details.value("Titel").toString().trimmed();
+        }
+    }
+
+    if (projectName.isEmpty()) {
+        projectName = mediaJobManager()->dvdName().trimmed();
+    }
+    if (projectName.isEmpty()) {
+        projectName = tr("Unbenanntes_Medium");
+    }
+
+    if (m_workspaceManager) {
+        try {
+            m_workspaceManager->prepareProjectWorkspace(projectName);
+        } catch (const CriticalHDDException &e) {
+            emit showAppDialog(tr("Festplatten-Fehler"), QString::fromUtf8(e.what()), 2, false);
+            return;
+        }
+    }
+
+    if (m_waechter) {
+        m_waechter->startRip(projectName);
+    }
 }

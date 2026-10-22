@@ -1,17 +1,51 @@
 #pragma once
 
-#include <QObject>
-#include "StreamItem.h"
+#include <QAbstractListModel>
+#include <QVector>
+#include "MediaStreamData.h"
 
-class StreamManager : public QObject {
+class StreamManager : public QAbstractListModel {
     Q_OBJECT
+    Q_PROPERTY(int activeStreamIndex READ activeStreamIndex WRITE setActiveStreamIndex NOTIFY activeStreamIndexChanged)
 
 public:
+    enum StreamRoles {
+        StreamIndexRole = Qt::UserRole + 1,
+        StreamTypeRole,
+        TypeRole,
+        IsCheckedRole,
+        TargetCodecRole,
+        CodecRole,
+        ChannelsRole,
+        LangRole,
+        DelayRole,
+        FiltersRole,
+        StreamObjectRole
+    };
+
     explicit StreamManager(QObject *parent = nullptr);
 
-    // QML Invokables zur Steuerung
+    // QAbstractListModel Interface Überschreibungen
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    // Stream-Verwaltung für den aktiven Job/PGC
+    void setStreams(const QVector<MediaStreamData*> &streams);
+    void clearStreams();
+
+    int activeStreamIndex() const { return m_activeStreamIndex; }
+    Q_INVOKABLE void setActiveStreamIndex(int index);
+
     Q_INVOKABLE void setStreamChecked(int streamIndex, bool checked);
     Q_INVOKABLE void setStreamCodec(int streamIndex, const QString &codecName);
 
+    MediaStreamData* getStream(int index) const;
+
+signals:
+    void activeStreamIndexChanged();
+
 private:
+    QVector<MediaStreamData*> m_streams;
+    int m_activeStreamIndex = -1;
 };

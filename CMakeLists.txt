@@ -66,8 +66,8 @@ qt_add_qml_module(appSmartripper_Neo
         src/cpp/TitleNode.cpp
         src/header/TreeManager.h
         src/cpp/TreeManager.cpp
-        src/header/ChapterManager.h
-        src/cpp/ChapterManager.cpp
+
+
         src/header/StreamItem.h
         src/header/StreamManager.h
         src/cpp/StreamManager.cpp
@@ -77,8 +77,8 @@ qt_add_qml_module(appSmartripper_Neo
         src/cpp/metadata/TmdbProvider.h
         src/cpp/metadata/BaseMetadataProvider.h
         src/cpp/metadata/TmdbProvider.cpp
-        src/cpp/metadata/OmdbProvider.h
-        src/cpp/metadata/OmdbProvider.cpp
+
+
         src/cpp/metadata/MetadataAggregator.h
         src/cpp/metadata/MetadataAggregator.cpp
     RESOURCES
@@ -105,12 +105,57 @@ qt_add_qml_module(appSmartripper_Neo
         QML_FILES src/qml/controls/TronTitleBar.qml
         QML_FILES src/qml/controls/TronDialog.qml
         QML_FILES src/qml/controls/TronButtonBar.qml
+        SOURCES
+        SOURCES src/header/DerWaechterImWasser.h
+        SOURCES
+        SOURCES src/cpp/DerWaechterImWasser.cpp
+        SOURCES src/header/MediaDisc.h
+        SOURCES src/cpp/MediaDisc.cpp
+        SOURCES src/cpp/exceptions/SmartripperException.h
+        SOURCES src/cpp/exceptions/CriticalDiscException.h
+        SOURCES src/cpp/exceptions/CriticalHDDException.h
+        SOURCES src/header/TranslatorManager.h
+        SOURCES src/header/WorkspaceManager.h
+        SOURCES src/cpp/WorkspaceManager.cpp
+        SOURCES
+        SOURCES
+        SOURCES src/cpp/exceptions/InsufficientRightsException.h
+        SOURCES src/header/MediaEpisodes.h
+        SOURCES src/cpp/MediaEpisodes.cpp
+        SOURCES src/header/DialogAction.h
+        SOURCES src/header/AppMessageBoxHandler.h
+        SOURCES src/cpp/AppMessageBoxHandler.cpp
+        QML_FILES src/qml/controls/TronDualSessionButton.qml
+        QML_FILES src/qml/dialogs/TronFileDialog.qml
+        SOURCES src/cpp/metadata/ChapterDbProvider.h
+        SOURCES src/cpp/metadata/ChapterDbProvider.cpp
+        QML_FILES src/qml/controls/TronComboBox.qml
+        QML_FILES src/qml/controls/TronTextBox.qml
+        QML_FILES src/qml/controls/TronTreeView.qml
+        SOURCES src/header/EpisodeTreeManager.h
+        SOURCES src/cpp/EpisodeTreeManager.cpp
+        QML_FILES src/qml/controls/TronListView.qml
+        SOURCES
+        SOURCES src/header/Strukturmanager.h
+        SOURCES src/cpp/Strukturmanager.cpp
+        SOURCES src/header/MetadataManager.h
+        SOURCES src/cpp/MetadataManager.cpp
+        SOURCES src/cpp/metadata/BaseMetadataProvider.cpp
+        SOURCES src/cpp/metadata/FernsehserienProvider.h
+        SOURCES
+        SOURCES src/cpp/metadata/FernsehserienProvider.cpp
+        QML_FILES src/qml/controls/TronEditPopup.qml
 )
 
 target_include_directories(appSmartripper_Neo PRIVATE
     src/header
     src/cpp
     ${DVDREAD_INCLUDE_DIRS}
+)
+
+# Übergibt den absoluten Source-Pfad an den Code, damit direkt auf den Assets gearbeitet wird
+target_compile_definitions(appSmartripper_Neo PRIVATE
+    SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 set_target_properties(appSmartripper_Neo PROPERTIES
@@ -126,14 +171,9 @@ target_link_libraries(appSmartripper_Neo PRIVATE
     Qt6::Quick
     Qt6::Widgets
     Qt6::Sql
-    Qt6::Concurrent       # <--- Hier hinzugefügt
+    Qt6::Concurrent
     avfilter
     ${DVDREAD_LIBRARIES}
-)
-
-# Kopiert die settings.db direkt neben das Executable
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets/database/settings.db
-     DESTINATION ${CMAKE_BINARY_DIR}
 )
 
 install(TARGETS appSmartripper_Neo

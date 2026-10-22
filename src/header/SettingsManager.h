@@ -7,30 +7,43 @@
 #include <QSqlDatabase>
 #include <qqml.h> // Wichtig für QML_SINGLETON
 
+/**
+ * @class SettingsManager
+ * @brief Verwaltet die globale Anwendungskonfiguration, Kategorien und Einstellungen über eine SQLite-Datenbank.
+ *
+ * Der SettingsManager stellt typsichere Lese- und Schreiboperationen bereit, berücksichtigt
+ * datenbankseitig definierte Datentypen (Int, Bool, Double, String, Optionset) und ist als
+ * QML-Singleton registriert.
+ */
 class SettingsManager : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    QML_SINGLETON // Macht die Klasse als Singleton in QML verfügbar
+    QML_SINGLETON
 
 public:
-    // Singleton Factory Zugriff für QML (wichtig für QML_SINGLETON)
+    /**
+     * @brief Singleton Factory-Zugriff für QML.
+     */
     static SettingsManager* create(QQmlEngine *engine, QJSEngine *scriptEngine) {
         Q_UNUSED(engine)
         Q_UNUSED(scriptEngine)
         return instance();
     }
 
+    /**
+     * @brief Liefert die globale Instanz des SettingsManagers.
+     */
     static SettingsManager* instance() {
         static SettingsManager instance;
         return &instance;
     }
 
-    // Kopieren & Zuweisen verbieten
     SettingsManager(const SettingsManager&) = delete;
     SettingsManager& operator=(const SettingsManager&) = delete;
 
     ~SettingsManager() = default;
 
+    /// Unterstützte Datentypen für Konfigurationswerte
     enum class DataType {
         String,
         Int,
@@ -40,6 +53,9 @@ public:
     };
     Q_ENUM(DataType)
 
+    /**
+     * @brief Konvertiert ein DataType-Enum in einen String.
+     */
     Q_INVOKABLE static QString dataTypeToString(DataType type) {
         switch (type) {
         case DataType::Int: return "int";
@@ -51,6 +67,9 @@ public:
         }
     }
 
+    /**
+     * @brief Konvertiert einen String in ein DataType-Enum.
+     */
     Q_INVOKABLE static DataType stringToDataType(const QString &str) {
         if (str == "int") return DataType::Int;
         if (str == "bool") return DataType::Bool;
@@ -59,41 +78,60 @@ public:
         return DataType::String;
     }
 
-    // Liefert einen Einstellungswert (als Instanzmethode)
+    /**
+     * @brief Liefert einen Einstellungswerttypsicher basierend auf dem DB-Datentyp.
+     * @param categoryKey Kategorie-Schlüssel
+     * @param settingKey Einstellungs-Schlüssel
+     * @return QVariant im korrekten Zieldatentyp
+     */
     Q_INVOKABLE QVariant getSetting(const QString &categoryKey, const QString &settingKey = QString());
 
-    // Liefert alle Kategorien sortiert nach der prev_item_id Kette
+    /**
+     * @brief Liefert alle Kategorien sortiert nach der Verknüpfungskette.
+     */
     Q_INVOKABLE QVariantList getCategories() const;
 
-    // Liefert alle Einstellungen für eine Kategorie (oder alle, wenn categoryKey == "all")
+    /**
+     * @brief Liefert alle Einstellungen für eine Kategorie (oder alle, wenn categoryKey == "all").
+     */
     Q_INVOKABLE QVariantList getSettingsByCategory(const QString &categoryKey) const;
 
-    // Setzt/Ändert den Wert einer bestehenden Einstellung (Schnelländerung)
-    Q_INVOKABLE void setSetting(const QString &settingKey, const QString &value);
+    /**
+     * @brief Setzt oder ändert den Wert einer bestehenden Einstellung (3-Parameter-Variante).
+     * @param categoryKey Kategorie-Schlüssel
+     * @param settingKey Einstellungs-Schlüssel
+     * @param value Neuer Wert (wird typgerecht konvertiert)
+     */
+    Q_INVOKABLE void setSetting(const QString &categoryKey, const QString &settingKey, const QVariant &value);
 
-    // Speichert oder aktualisiert eine Einstellung inklusive Kategorie (aus dem Edit-Dialog)
+    /**
+     * @brief Speichert oder aktualisiert eine Einstellung inklusive Metadaten (aus dem Edit-Dialog).
+     */
     Q_INVOKABLE void saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType);
 
-    // Verschieben in der Kette (settings / hooks)
+    // Ketten-Verschiebungen für UI und Sortierung
     Q_INVOKABLE void moveSettingUp(int id);
     Q_INVOKABLE void moveSettingDown(int id);
-
-    // Optional: Verschieben in der Kategorien-Kette
     Q_INVOKABLE void moveCategoryUp(int id);
     Q_INVOKABLE void moveCategoryDown(int id);
 
 signals:
-    // Diese Signale werden von QML (über die Connections) abgefangen
+    /// Signalisiert, dass sich Einstellungen geändert haben
     void settingsChanged();
+    /// Signalisiert, dass sich Kategorien geändert haben
     void categoriesChanged();
 
 private:
-    // Privater Konstruktor für Singleton
     explicit SettingsManager(QObject *parent = nullptr);
 
-    QSqlDatabase m_db;
+    QSqlDatabase m_db; ///< SQLite-Datenbankverbindung
 
-    // Interne Hilfsfunktionen
+    /// Interne Hilfsfunktion zum Verschieben von Elementen in verketteten Listen
     void moveItemInChain(const QString &tableName, int id, bool moveUp, const QString &categoryKey);
+
+    /// Lädt verkettete Listen aus der Datenbank
     QVariantList fetchChain(const QString &baseQuery, const QString &categoryKeyFilter = QString()) const;
+
+    /// Konvertiert einen Rohwert aus der DB in den durch dataType definierten Typ
+    static QVariant convertToTypedVariant(const QVariant &rawValue, const QString &dataType);
 };

@@ -39,3 +39,13 @@ void CinnamonSystemIntegration::restoreAutoPlay() {
         qDebug() << "[SystemIntegration] Ursprüngliches Autoplay-Verhalten wiederhergestellt.";
     }
 }
+
+bool CinnamonSystemIntegration::ejectMedium(const QString &mountPointOrDevice) {
+    if (mountPointOrDevice.isEmpty()) return false;
+
+    qDebug() << "[CinnamonSystemIntegration] Versuche Medium auszuwerfen via GIO:" << mountPointOrDevice;
+
+    // gio mount -e handhabt sowohl Mount-Pfade (/media/...) als auch Devices (/dev/srX) sauber
+    int exitCode = QProcess::execute("gio", QStringList() << "mount" << "-e" << mountPointOrDevice);
+    return (exitCode == 0);
+}

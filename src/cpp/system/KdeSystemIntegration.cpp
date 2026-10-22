@@ -39,3 +39,15 @@ void KdeSystemIntegration::restoreAutoPlay() {
         QProcess::execute("kwriteconfig5", {"--file", "solidrc", "--group", "Notification", "--key", "AutomountEnabled", "true"});
     }
 }
+
+bool KdeSystemIntegration::ejectMedium(const QString &mountPointOrDevice) {
+    if (mountPointOrDevice.isEmpty()) return false;
+
+    qDebug() << "[KdeSystemIntegration] Versuche Medium auszuwerfen:" << mountPointOrDevice;
+    // Unter KDE funktioniert gio in der Regel ebenfalls, alternativ standardmäßiges eject
+    int exitCode = QProcess::execute("eject", QStringList() << mountPointOrDevice);
+    if (exitCode != 0) {
+        exitCode = QProcess::execute("gio", QStringList() << "mount" << "-e" << mountPointOrDevice);
+    }
+    return (exitCode == 0);
+}

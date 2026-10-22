@@ -1,0 +1,234 @@
+Für die manuellen im/Export brauchen wir noch Buttons im Buttonbarpanel. Hier möchte ich etwas platzsparendes. Z.b. für beides einen Button mit der Beschriftung Load / Save. Wenn man mit der Maus über Load hoovert, wird der Text zu Load Session und bei klick darauf öffnet sich der Load Dialog. Wenn man über Save hoovert ändert sich die Beschriftung zu Save Session. Mit dem Save Dialog. Wenn wir die Änderung der Beschriftung animieren können wäre das toll. Z.b. den Text in den Button hineingleiten lassen. Wenn die Maus den Bereich des Buttons verlässt, wir der originale Text wieder hergestellt 
+
+Das lässt sich in QML extrem elegant und flüssig lösen! Wir können einen eigenen kleinen Button-Typ (oder eine direkt einsetzbare Komponente) bauen, der die Texte "Load" bzw. "Save" kompakt anzeigt und beim Hovern sanft und fließend in "Load Session" bzw. "Save Session" überleitet (samt Text-Slide-Animation).
+
+Hier ist eine saubere, wiederverwendbare QML-Komponente dafür:
+
+Die QML-Komponente für das ButtonbarPanel
+Du kannst diese Komponente (z. B. als AnimatedSessionButton.qml in deinen QML-Resourcen) anlegen oder direkt in dein ButtonbarPanel.qml integrieren:
+
+QML
+import QtQuick
+import QtQuick.Controls
+
+Button {
+    id: control
+
+    property string shortText: "Load"
+    property string longText: "Load Session"
+
+    // Standard-Erscheinungsbild kompakt halten
+    width: 90
+    height: 36
+
+    background: Rectangle {
+        color: control.hovered ? "#333b4d" : "#222831"
+        border.color: control.hovered ? "#00adb5" : "#393e46"
+        border.width: 1
+        radius: 4
+        behavior on color { ColorAnimation { duration: 150 } }
+        behavior on border.color { ColorAnimation { duration: 150 } }
+    }
+
+    contentItem: Item {
+        id: contentItem
+        clip: true // Schneidet den Text beim Gleiten sauber ab
+
+        // Container für die fließende Animation
+        Item {
+            id: textContainer
+            anchors.centerIn: parent
+            width: Math.max(shortTextMetrics.width, longTextMetrics.width)
+            height: parent.height
+
+            TextMetrics {
+                id: shortTextMetrics
+                font: control.font
+                text: control.shortText
+            }
+
+            TextMetrics {
+                id: longTextMetrics
+                font: control.font
+                text: control.longText
+            }
+
+            // Normaler Text (wird beim Hovern nach oben/links weggeschoben)
+            Text {
+                text: control.shortText
+                font: control.font
+                color: control.hovered ? "#eeeeee" : "#cccccc"
+                anchors.centerIn: parent
+                
+                // Animation beim Ein-/Aushovern
+                transform: Translate {
+                    y: control.hovered ? -25 : 0
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+                opacity: control.hovered ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+            }
+
+            // Langer Text (gleitet von unten/oben in den Button hinein)
+            Text {
+                text: control.longText
+                font: control.font
+                color: "#00adb5" // Hervorgehobene Akzentfarbe im Hover-Zustand
+                anchors.centerIn: parent
+                
+                transform: Translate {
+                    y: control.hovered ? 0 : 25
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+                opacity: control.hovered ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+            }
+        }
+    }
+}
+Verwendung im ButtonbarPanel.qml
+Im Layout deiner Buttonbar kannst du die beiden Buttons dann ganz unkompliziert einbinden und mit den entsprechenden Dialog-Aktionen verknüpfen:
+
+QML
+Row {
+    spacing: 10
+
+    AnimatedSessionButton {
+        shortText: "Load"
+        longText: "Load Session"
+        onClicked: {
+            // Hier den Load-Dialog / Load-Logik aufrufen
+            console.log("Load Session angeklickt");
+        }
+    }
+
+    AnimatedSessionButton {
+        shortText: "Save"
+        longText: "Save Session"
+        onClicked: {
+            // Hier den Save-Dialog / Save-Logik aufrufen
+            console.log("Save Session angeklickt");
+        }
+    }
+}
+So verhält sich das im UI:
+Im Ruhezustand: Die Buttons sind platzsparend und zeigen schlicht Load bzw. Save.
+
+Beim Hovern: Der kurze Text gleitet sanft nach oben aus dem Sichtfeld, während gleichzeitig der längere Text (Load Session / Save Session) von unten in den Button hineingleitet und die Akzentfarbe annimmt.
+
+Beim Verlassen der Maus: Alles gleitet geschmeidig in den Ursprungszustand zurück.
+
+Wenn du wieder am Rechner bist, lässt sich das per Copy-Paste direkt in deine QML-Struktur einfügen!
+
+Ein eigenes Control finde ich super. Bitte gleich mit dem Tron Style und der Möglichkeit den Button zu selektieren (wie wir es bereits ind buttonbar benötigen
+
+Das ist ein hervorragender Punkt! Ein echter Tron-Style lebt von gestochen scharfen Kontrasten, dunklen, technischen Hintergründen, präzisen Rahmen und vor allem dem charakteristischen Neon-Glow (z. B. in leuchtendem Cyan/Türkis), der bei Interaktion oder Selektion intensiv aufleuchtet.
+
+Hier ist die erweiterte QML-Komponente (AnimatedSessionButton.qml), die den Tron-Look (dunkles Panel, Neon-Rahmen, Glow-Effekt bei Hover/Selektion) nahtlos integriert und zusätzlich den Selektionszustand (properties wie selected) unterstützt, falls der Button aktiv ausgewählt ist:
+
+QML
+import QtQuick
+import QtQuick.Controls
+
+Button {
+    id: control
+
+    property string shortText: "Load"
+    property string longText: "Load Session"
+    property bool selected: false // Unterstützt den Selektionszustand wie in der Buttonbar benötigt
+
+    width: 100
+    height: 38
+
+    background: Rectangle {
+        id: bgRect
+        // Tron-Style: Dunkler, technischer Grundton. Bei Selektion oder Hover intensiver leuchtend.
+        color: control.selected ? "#102a30" : (control.hovered ? "#16222a" : "#0b0f19")
+        
+        // Neon-Rahmen im Tron-Look
+        border.color: control.selected ? "#00f0ff" : (control.hovered ? "#00adb5" : "#1f2833")
+        border.width: control.selected ? 2 : 1
+        radius: 3 // Technische, leicht abgerundete Ecken
+
+        // Subtiler Neon-Glow Effekt bei Hover oder Selektion
+        states: [
+            State {
+                name: "active"
+                when: control.selected || control.hovered
+                PropertyChanges {
+                    target: bgRect
+                    // Hier könnte man optional DropShadow hinzufügen
+                }
+            }
+        ]
+
+        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on border.color { ColorAnimation { duration: 150 } }
+    }
+
+    contentItem: Item {
+        id: contentItem
+        clip: true
+
+        Item {
+            id: textContainer
+            anchors.centerIn: parent
+            width: Math.max(shortTextMetrics.width, longTextMetrics.width)
+            height: parent.height
+
+            TextMetrics {
+                id: shortTextMetrics
+                font: control.font
+                text: control.shortText
+            }
+
+            TextMetrics {
+                id: longTextMetrics
+                font: control.font
+                text: control.longText
+            }
+
+            // Normaler Text (Tron-Blau/Weiß)
+            Text {
+                text: control.shortText
+                font.family: control.font.family
+                font.pixelSize: control.font.pixelSize
+                font.bold: true
+                color: control.selected ? "#00f0ff" : (control.hovered ? "#ffffff" : "#c5c6c7")
+                anchors.centerIn: parent
+                
+                transform: Translate {
+                    y: control.hovered ? -25 : 0
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+                opacity: control.hovered ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+            }
+
+            // Langer Text im Neon-Look beim Gleiten
+            Text {
+                text: control.longText
+                font.family: control.font.family
+                font.pixelSize: control.font.pixelSize
+                font.bold: true
+                color: "#00f0ff" // Leuchtendes Tron-Cyan
+                anchors.centerIn: parent
+                
+                transform: Translate {
+                    y: control.hovered ? 0 : 25
+                    Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+                opacity: control.hovered ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+            }
+        }
+    }
+}
+Was dieses Control mitbringt:
+Tron-Ästhetik: Dunkle, futuristische Grundfarben (#0b0f19), die bei Hover oder Selektion in ein tiefes Cyber-Blau (#16222a / #102a30) umschlagen, kombiniert mit dem typischen Cyan-Rahmen (#00adb5 / #00f0ff).
+
+Selektions-Eigenschaft (selected): Perfekt in die bestehende Buttonbar-Logik einfügbar. Wenn selected auf true gesetzt wird, leuchtet der Rahmen dauerhaft kräftig auf und signalisiert den aktiven Status.
+
+Fließende Text-Slide-Animation: Behält das geschmeidige Heraingleiten des langen Textes beim Hovern bei.
+
+Ich habe mir auch dieses Detail fest für unsere kommende Coding-Session abgespeichert!

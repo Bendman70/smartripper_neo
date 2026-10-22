@@ -15,11 +15,13 @@ struct AudioStreamInfo {
     int channels = 0;
     int sampleRate = 0;
     char languageCode[2] = {0, 0};
+    QString language = "und"; // Aufbereiteter ISO-Sprachcode (z.B. "de", "en")
 };
 
 struct SubtitleStreamInfo {
     int streamId = 0;
     char languageCode[2] = {0, 0};
+    QString language = "und"; // Aufbereiteter ISO-Sprachcode für Untertitel
 };
 
 struct CellSectorRange {
@@ -56,8 +58,9 @@ public:
     ~DvdReader() override;
     static DvdReader& instance();
 
-    QString getDvdTitle() const;
     QVector<TitleItem> getParsedTitles() const { return m_parsedTitles; }
+    QString getDvdTitle() const { return m_dvdTitle; }
+    QString getDvdPath() const { return m_dvdPath; }
 
     Q_INVOKABLE bool openAndParseDvd(const QString &strDevicePath);
     Q_INVOKABLE QString getSystemMountPoint();
@@ -69,8 +72,10 @@ signals:
 
 private:
     QString m_dvdTitle;
+    QString m_dvdPath;
     QVector<TitleItem> m_parsedTitles;
 
     QString resolveDvdPath(const QString &inputPath) const;
     QString convertDvdTimeToQString(const dvd_time_t &dvdTime) const;
+    QString convertLanguageCode(const char langCode[2]) const; // Zentrale Hilfsfunktion für Sprachcodes
 };

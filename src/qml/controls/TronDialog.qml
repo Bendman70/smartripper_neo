@@ -8,9 +8,50 @@ Popup {
     focus: true
     closePolicy: Popup.NoAutoClose
 
-    // Zentrierung beim Öffnen
+    // --- POSITIONIERUNG ---
+    parent: Overlay.overlay
+    property int mainTitleBarHeight: 32
+
     x: parent ? (parent.width - width) / 2 : 0
-    y: parent ? (parent.height - height) / 2 : 0
+    y: mainTitleBarHeight
+
+    // --- EINGANGS-ANIMATION ---
+    enter: Transition {
+        ParallelAnimation {
+            NumberAnimation {
+                property: "y"
+                from: 0
+                to: tronDialog.mainTitleBarHeight
+                duration: 400
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                property: "opacity"
+                from: 0.0
+                to: 1.0
+                duration: 350
+            }
+        }
+    }
+
+    // --- AUSGANGS-ANIMATION ---
+    exit: Transition {
+        ParallelAnimation {
+            NumberAnimation {
+                property: "y"
+                from: tronDialog.mainTitleBarHeight
+                to: 0
+                duration: 300
+                easing.type: Easing.InCubic
+            }
+            NumberAnimation {
+                property: "opacity"
+                from: 1.0
+                to: 0.0
+                duration: 250
+            }
+        }
+    }
 
     property string titleText: ""
 
@@ -26,21 +67,23 @@ Popup {
 
     signal okClicked()
     signal cancelClicked()
-    signal closeRequested() // Generelles Signal für den Schließwunsch
+    signal closeRequested()
 
     background: Rectangle {
-        color: "#0f1420"
-        border.color: colNeonCyan
+        // --- URSPRÜNGLICHER EXTREM DUNKLER ORANGE-LOOK ---
+        color: "#2d1a08"
+        border.color: "#cc5500"
         border.width: 1
         radius: uiRadius
 
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#161c2b" }
-            GradientStop { position: 1.0; color: "#090c12" }
+            GradientStop { position: 0.0; color: "#3d220b" }
+            GradientStop { position: 1.0; color: "#1d1004" }
         }
 
-        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#2f4268" }
-        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#04060a" }
+        // Innere Zierrahmen im orangen Ton
+        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#4a2500" }
+        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#110902" }
     }
 
     contentItem: Item {
@@ -51,7 +94,6 @@ Popup {
             anchors.fill: parent
             spacing: 2
 
-            // 1. Titelbar Control mit direktem Drag auf den Dialog und Koppelung an Cancel
             TronTitleBar {
                 id: titleBar
                 titleText: tronDialog.titleText
@@ -65,7 +107,6 @@ Popup {
                 }
             }
 
-            // 2. Flexibler Inhaltsbereich
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -78,7 +119,6 @@ Popup {
                 }
             }
 
-            // 3. Buttonbar Control
             TronButtonBar {
                 id: btnBar
                 onOkClicked: tronDialog.okClicked()

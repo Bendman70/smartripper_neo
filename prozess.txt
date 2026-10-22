@@ -1,0 +1,38 @@
+Hier ist die aktualisierte Gesamtzusammenfassung des Smartripper_Neo-Workflows – inklusive aller Kernkonzepte, Spezialfälle und der neuen, eleganten Integration der Jobverwaltung in das evolutionierte Targetpanel:
+🏗️ 1. Phase: Der interaktive Rip-Prozess (Quell-Auswahl)Das Einlesen der physischen Medien erfolgt über bis zu vier parallele Laufwerke (/dev/sr0–/dev/sr3) und legt die Rohdaten als .ts-Dateien im Workspace ab. Die Erkennung unterscheidet sich je nach Medientyp:Spielfilme: Das System ermittelt den Hauptfilm vollautomatisch, exportiert ihn und fokussiert ihn direkt im Strukturbaum.Typ-1-Serien (Einzelfolgen): Alle relevanten Quell-Streams, die einzelne Episoden enthalten, werden gebündelt im Baum vorausgewählt.Typ-2-Serien (Monolithischer Titel): Obwohl alle Episoden hier physikalisch in einem großen Haupttitel liegen, bildet das System sie im UI vollkommen transparent als separate Episoden ab (über eine logische Gruppierung der Kapitelmarken).
+🎛️ 2. Phase: Die Konfigurations-Tabs (Streams, Filter & Encoding)Bevor die Daten an das Ziel übergeben werden, durchlaufen sie eine saubere, zweistufige Konfiguration. Bei Serien wird das Prinzip über ein Template einmalig für eine Episode eingerichtet und per Klick auf die gesamte Staffel ausgerollt.Tab „Streams und Filter“:Linke Seite: Listet alle Elementarströme (Video, Audio, Untertitel) auf. Eine automatische Sprachpriorisierung (vordefiniert in den Settings: 1. Deutsch, 2. Englisch, 3. Russisch etc.) selektiert die Zielspuren selbsttätig.Rechte Seite: Wendet automatisierte Filterprofile (wie Deinterlacing oder Cropping) an.Tab „Encoding“:Linke Seite: Übernimmt die gefilterten Streams.Rechte Seite: Definiert die Codecs und Parameter (z. B. Video-CRF, Audio-Bitraten oder Passthrough). Globale Settings sorgen für eine fehlerfreie Vorbelegung.
+🎯 3. Phase: Das evolutionierte Targetpanel (Die dynamische Ausgabematrix)Das klassische, starre Dogma „1 Disc = 1 Datei“ wird hier durch eine flexible Ausgabematrix abgelöst, die gleichzeitig als Gateway zur Umrechnungs-Warteschlange dient:Die Target Preview: Vor dem Start zeigt das Panel exakt an, welche .mkv-Dateien am Ende auf der Platte landen werden (ob einzelne Filmdatei, eine komplette Episoden-Liste oder ein verschmolzenes Multi-Disc-Epos).Feinjustierung: Der Anwender kann Dateinamen, Suffixe oder Zielpfade direkt in dieser Matrix anpassen.Kontinuierliche Warteschlange: Ein Klick übergibt die Matrix in die persistente Umrechnungs-Pipeline. Da der Prozess entkoppelt ist, kann während laufender Encoding-Jobs im Hintergrund jederzeit die nächste Disc eingelegt und hinten an die Queue angehängt werden.
+🛠️ 4. Phase: Die Behandlung von Spezialfällen (Unter der Haube)Komplexe DVD-Strukturen werden im Backend vollautomatisch und ohne manuelle Frickelei gelöst:Frame-genauer Schnitt bei Typ-2-Serien:Da Kapitelmarken auf DVDs fast nie exakt auf einem Keyframe (I-Frame) liegen, führt ein simpler Stream-Copy zu Rucklern. Das System schneidet deshalb im dekodierten Zustand (mittels präziser Filtergraphen wie trim/atrim). So landen am Ende absolut saubere, eigenständige Einzeldateien (Episode_01.mkv, Episode_02.mkv etc.) auf der Platte.Multi-Disc-Spielfilme ($n$ TS-Dateien $\rightarrow$ 1 MKV):Epen oder Extended Editions, die über mehrere DVDs verteilt sind, werden als zusammenhängender Makro-Job definiert. Das Backend normalisiert die Streams, gleicht Timebase-Sprünge aus und neutralisiert lästige Audio-Delays, bevor die Teile nahtlos zu einem einzigen, perfekten Film-Container verschweißt werden.
+📦 5. Das EndergebnisAm Ende der Kette – egal ob Einzelfilm, Serie oder Multi-Disc-Epos – mündet alles in einen einzigen, standardkonformen Matroska-Container (.mkv), der Video, ausgewählte Audio-Spuren, Untertitel und Kapitelmarken verlustfrei und perfekt synchron vereint.
+Bei genauer Überlegung lösen wir die Jobverwaltung nicht im workerpanel sondern bauen das auf dem Targetpanel ein, da dies klassisch auf einen Single-Output ausgelegt war, den es nicht mehr so gibt
+
+Das ist ein architektonisch extrem kluger und konsequenter Schritt!
+
+Das klassische Targetpanel (also der Ziel- oder Ausgabebereich) ging in traditionellen Tools immer von einem simplen Dogma aus: 1 Disc rein = 1 Datei raus. Mit unserer Realität aus Serien-Batches, Typ-2-Kapitel-Schnitten und Multi-Disc-Epen bricht dieses alte Paradigma komplett zusammen, weil plötzlich aus einer Aktion viele (oder mathematisch zusammengeführte) Ausgabedateien entstehen.
+
+Wenn wir die Ziel- und Jobverwaltung direkt in das Targetpanel integrieren, ändert das den Charakter dieses Bereichs grundlegend zum Positiven:
+
+1. Vom starren Eingabefeld zur dynamischen Ausgabematrix (Target Preview)
+Statt eines einzelnen Dateipfads zeigt das Targetpanel nun eine saubere, dynamische Vorschau aller finalen .mkv-Dateien, die am Ende dieses Workflows auf der Festplatte landen werden:
+
+Bei einem Spielfilm ist es nach wie vor die eine, dedizierte Zieldatei.
+
+Bei einer Serie (Typ 1 oder Typ 2) entfaltet sich hier die gesamte Episoden-Liste (Serie_S01E01.mkv, Serie_S01E02.mkv etc.).
+
+Bei einem Multi-Disc-Epos wird visualisiert, wie die 
+n
+n Quell-Streams zu einer finalen Gesamtdatei verschmolzen werden.
+
+2. Direkte Kontrolle über die Benennung & Struktur
+Der Anwender sieht direkt vor dem Start, was das System generieren wird. Wenn ihm ein Dateiname, ein Suffix oder der Zielordner für eine bestimmte Episode nicht passt, kann er das direkt in dieser Matrix anpassen, ohne sich durch versteckte Menüs zu wühlen.
+
+3. Verschmelzung von Ziel und Pipeline-Übergabe
+Das Targetpanel wird damit zum logischen Endpunkt des Wizards: Hier läuft alles zusammen (Struktur + Streams + Codecs + Zielort). Ein Klick auf den finalen Start-Button in diesem Panel überführt diese Matrix direkt in die persistente Umrechnungs-Warteschlange.
+
+Damit bleibt die Bedienung extrem intuitiv: Man arbeitet sich von links nach rechts durch die Tabs (Quellen 
+→
+→ Streams/Filter 
+→
+→ Codecs), und landet im Targetpanel, wo man das fertige Ergebnis sieht, feinjustiert und in die Pipeline schickt.
+
+Fällt das klassische, separate „Job-Fenster“ damit komplett weg und geht voll in diesem erweiterten Targetpanel auf?
