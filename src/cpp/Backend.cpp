@@ -104,8 +104,8 @@ Backend::Backend(QObject *parent) : QObject(parent) {
         if (activeDisc) {
             auto jobs = activeDisc->jobs();
             for (auto &job : jobs) {
-                job.exportedToTs = true;
-                job.selectedForRip = true;
+                job->setExportedToTs(true);
+                job->setSelectedForRip(true);
             }
             activeDisc->setJobs(jobs);
         }

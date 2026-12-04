@@ -1,4 +1,6 @@
 #include "MediaJobManager.h"
+#include "DvdAnalyzer.h"
+#include "./metadata/MetadataAggregator.h"
 #include <QTextStream>
 #include <QFile>
 #include <QStandardPaths>
@@ -38,6 +40,13 @@ void MediaJobManager::setActiveDiscIndex(int index) {
 }
 
 MediaDisc* MediaJobManager::addDisc(int discIndex, DriveManager *driveManager) {
+    // Prüfen, ob die Disc bereits existiert, um Duplikate zu vermeiden
+    for (MediaDisc *disc : m_discs) {
+        if (disc && disc->discIndex() == discIndex) {
+            return disc;
+        }
+    }
+
     MediaDisc *newDisc = new MediaDisc(discIndex, driveManager, this);
 
     connect(newDisc, &MediaDisc::discDataUpdated, this, [this, newDisc]() {
@@ -49,13 +58,18 @@ MediaDisc* MediaJobManager::addDisc(int discIndex, DriveManager *driveManager) {
 
     beginResetModel();
     m_discs.append(newDisc);
-    m_activeDiscIndex = m_discs.size() - 1;
+
+    // WICHTIG: Liste sofort nach Disc-Index sortieren (1, 2, 3, 4)
+    std::sort(m_discs.begin(), m_discs.end(), [](MediaDisc *a, MediaDisc *b) {
+        return a->discIndex() < b->discIndex();
+    });
+
     endResetModel();
 
     emit discsChanged();
     emit activeDiscIndexChanged();
 
-    qDebug() << "[MediaJobManager] Disc" << discIndex << "hinzugefügt.";
+    qDebug() << "[MediaJobManager] Disc" << discIndex << "hinzugefügt und sortiert.";
     return newDisc;
 }
 
@@ -78,6 +92,13 @@ void MediaJobManager::removeDisc(int index) {
 }
 
 MediaEpisodes* MediaJobManager::addEpisodes(int discIndex) {
+    // Prüfen, ob für diese Disc bereits ein Container existiert
+    for (MediaEpisodes *epContainer : m_episodes) {
+        if (epContainer && epContainer->discNumber() == discIndex) {
+            return epContainer;
+        }
+    }
+
     MediaEpisodes *newEpisodes = new MediaEpisodes(discIndex, this);
 
     connect(newEpisodes, &MediaEpisodes::episodesUpdated, this, [this]() {
@@ -86,10 +107,16 @@ MediaEpisodes* MediaJobManager::addEpisodes(int discIndex) {
     });
 
     m_episodes.append(newEpisodes);
+
+    // WICHTIG: Episoden-Container ebenfalls nach Disc-Nummer sortieren
+    std::sort(m_episodes.begin(), m_episodes.end(), [](MediaEpisodes *a, MediaEpisodes *b) {
+        return a->discNumber() < b->discNumber();
+    });
+
     emit mediaEpisodesChanged();
     emit episodesChanged();
 
-    qDebug() << "[MediaJobManager] MediaEpisodes für Disc" << discIndex << "hinzugefügt.";
+    qDebug() << "[MediaJobManager] MediaEpisodes für Disc" << discIndex << "hinzugefügt und sortiert.";
     return newEpisodes;
 }
 
@@ -175,8 +202,8 @@ int MediaJobManager::rowCount(const QModelIndex &parent) const {
     if (!disc) return 0;
 
     int count = 0;
-    for (const auto &job : disc->jobs()) {
-        if (job.exportedToTs) {
+    for (const RipJob *job : disc->jobs()) {
+        if (job && job->isExportedToTs()) {
             count++;
         }
     }
@@ -188,21 +215,21 @@ QVariant MediaJobManager::data(const QModelIndex &index, int role) const {
     MediaDisc *disc = activeDisc();
     if (!disc) return QVariant();
 
-    QVector<RipJobItem> filteredJobs;
-    for (const auto &job : disc->jobs()) {
-        if (job.exportedToTs) {
+    QList<RipJob*> filteredJobs;
+    for (RipJob *job : disc->jobs()) {
+        if (job && job->isExportedToTs()) {
             filteredJobs.append(job);
         }
     }
 
     if (index.row() >= filteredJobs.size()) return QVariant();
 
-    const RipJobItem &job = filteredJobs.at(index.row());
+    const RipJob *job = filteredJobs.at(index.row());
     switch (role) {
-    case TitleIndexRole:     return job.titleIndex;
-    case TitleNameRole:      return job.titleName;
-    case EstimatedSizeRole:  return job.estimatedSize;
-    case SelectedForRipRole: return job.selectedForRip;
+    case TitleIndexRole:     return job->titleIndex();
+    case TitleNameRole:      return job->titleName();
+    case EstimatedSizeRole:  return job->estimatedSize();
+    case SelectedForRipRole: return job->isSelectedForRip();
     default:                 return QVariant();
     }
 }
@@ -229,7 +256,6 @@ void MediaJobManager::setTargetSeason(int season) {
         emit targetSeasonChanged();
         qDebug() << "[MediaJobManager] Ziel-Staffel (targetSeason) geändert zu:" << season;
 
-        // Automatischen Abgleich bei Staffelauswahl-Änderung starten
         enrichAndAssignEpisodesForTargetSeason();
     }
 }
@@ -238,11 +264,29 @@ void MediaJobManager::setTargetSeason(int season) {
  * @brief Gleicht die Provider-Daten der gewählten Zielstaffel mit den Rip-Episoden ab und loggt Mismatches.
  */
 void MediaJobManager::enrichAndAssignEpisodesForTargetSeason() {
-    qDebug() << "[MediaJobManager] Starte Episoden-Zuordnung für Ziel-Staffel:" << m_targetSeason;
+    qDebug() << "[MediaJobManager] === Prüfe Episoden-Zuordnung ===";
+    qDebug() << "[MediaJobManager] Ziel-Staffel (m_targetSeason):" << m_targetSeason;
+
+    // 1. Daten aktiv aus dem zugewiesenen MetadataAggregator-Objekt abholen
+    if (m_metadataAggregator) {
+        MediaMetadata aggMeta = m_metadataAggregator->getAggregatedMetadata();
+        if (aggMeta.episodes.isEmpty()) {
+            aggMeta = m_metadataAggregator->getFinalMetadata();
+        }
+
+        if (!aggMeta.episodes.isEmpty()) {
+            m_metadata = aggMeta;
+            if (!aggMeta.title.isEmpty() && m_dvdName != aggMeta.title) {
+                setDvdName(aggMeta.title);
+            }
+        }
+    }
+
+    qDebug() << "[MediaJobManager] Gesamtzahl Episoden in m_metadata:" << m_metadata.episodes.size();
 
     const auto &allEpisodes = m_metadata.episodes;
 
-    // Filtere die Provider-Episoden für die gewählte Ziel-Staffel
+    // 2. Filtere die Provider-Episoden für die gewählte Ziel-Staffel
     QList<EpisodeMetadata> targetSeasonEpisodes;
     for (const auto &ep : allEpisodes) {
         if (ep.seasonNumber == m_targetSeason) {
@@ -250,40 +294,60 @@ void MediaJobManager::enrichAndAssignEpisodesForTargetSeason() {
         }
     }
 
-    qDebug() << "[MediaJobManager] Gefundene Provider-Episoden in Staffel" << m_targetSeason << ":" << targetSeasonEpisodes.size();
+    int totalProviderEps = targetSeasonEpisodes.size();
 
-    // Durchlaufe alle MediaEpisodes-Container (Discs)
+    // Wenn der Aggregator noch keine Episoden geliefert hat, abbrechen und warten
+    if (totalProviderEps == 0) {
+        qDebug() << "[MediaJobManager] Noch keine Provider-Episoden für Staffel" << m_targetSeason << "verfügbar. Warte auf Metadaten...";
+        return;
+    }
+
+    // 3. Summiere die aktuell eingelesenen Episoden über alle bisher verarbeiteten Discs hinweg
+    int totalLocalEps = 0;
+    for (const MediaEpisodes *container : m_episodes) {
+        if (container) {
+            totalLocalEps += container->episodes().size();
+        }
+    }
+
+    qDebug() << "[MediaJobManager] Lokale Episoden gesamt:" << totalLocalEps << "| Provider-Episoden nötig:" << totalProviderEps;
+
+    // Asynchroner Wartezustand: Solange noch nicht alle Episoden aller Discs da sind, abbrechen
+    if (totalLocalEps < totalProviderEps) {
+        qDebug() << "[MediaJobManager] Noch nicht alle Discs eingetroffen (" << totalLocalEps << "/" << totalProviderEps << "). Warte auf restliche Discs...";
+        return;
+    }
+
+    qDebug() << "[MediaJobManager] Alle Discs vollständig da! Starte sequenzielle Zuweisung über alle Discs.";
+
+    // 4. Fortlaufender globaler Index für die lückenlose Zuordnung über alle Discs hinweg
+    int globalEpisodeIndex = 0;
+
     for (MediaEpisodes *epContainer : m_episodes) {
         if (!epContainer) continue;
 
-        // Staffelnummer am Container setzen
         epContainer->setSeasonNumber(m_targetSeason);
-
         auto eps = epContainer->episodes();
-        qDebug() << "[MediaJobManager] Verarbeite Disc" << epContainer->discNumber() << "mit" << eps.size() << "lokalen Rip-Einträgen.";
 
-        // LOGGING BEI ABWEICHUNGEN (MISMATCH-ERKENNUNG)
-        if (eps.size() != targetSeasonEpisodes.size()) {
-            qWarning() << "[MediaJobManager] ACHTUNG: Mismatched Episodenanzahl!";
-            qWarning() << "[MediaJobManager] -> Der Rip auf Disc" << epContainer->discNumber()
-                       << "enthält" << eps.size() << "Einträge, aber die Provider-Staffel"
-                       << m_targetSeason << "hat laut fernsehserien.de genau" << targetSeasonEpisodes.size() << "Episoden!";
-            qWarning() << "[MediaJobManager] -> Mögliche Ursache: Abweichendes DVD-Set (Volumes/Boxen) im Vergleich zur TV-Ausstrahlung.";
-        }
-
-        // Mappe die Provider-Titel auf die lokalen Rip-Episoden
         for (int i = 0; i < eps.size(); ++i) {
-            if (i < targetSeasonEpisodes.size()) {
-                eps[i].episodeNumber = targetSeasonEpisodes[i].episodeNumber;
-                eps[i].finalFileName = targetSeasonEpisodes[i].title;
+            // Überspringe Schnipsel, Extras und deselektierte Kapitel
+            if (!eps[i].selected || eps[i].episodeNumber <= 0) {
+                continue;
+            }
 
-                qDebug().nospace() << "  [Match] Rip-Eintrag " << i+1
+            if (globalEpisodeIndex < targetSeasonEpisodes.size()) {
+                eps[i].episodeNumber = targetSeasonEpisodes[globalEpisodeIndex].episodeNumber;
+                eps[i].finalFileName = targetSeasonEpisodes[globalEpisodeIndex].title;
+
+                qDebug().nospace() << "  [Match] Disc " << epContainer->discNumber()
+                                   << " | Ep-Index " << globalEpisodeIndex + 1
                                    << " -> Staffel " << m_targetSeason
                                    << ", Ep. " << eps[i].episodeNumber
-                                   << " (\"" << targetSeasonEpisodes[i].title << "\")";
+                                   << " (\"" << targetSeasonEpisodes[globalEpisodeIndex].title << "\")";
+                globalEpisodeIndex++;
             } else {
-                qWarning().nospace() << "  [FEHLER] Rip-Eintrag " << i+1
-                                     << " hat kein Pendant mehr in der Provider-Staffel " << m_targetSeason << "!";
+                qWarning().nospace() << "  [Hinweis] Lokaler Eintrag auf Disc " << epContainer->discNumber()
+                << " überschreitet die Anzahl der Folgen im Provider!";
             }
         }
 
@@ -292,7 +356,7 @@ void MediaJobManager::enrichAndAssignEpisodesForTargetSeason() {
 
     emit episodesChanged();
     emit mediaEpisodesChanged();
-    qDebug() << "[MediaJobManager] Episoden-Übernahme und Abgleich abgeschlossen.";
+    qDebug() << "[MediaJobManager] Finaler Episoden-Abgleich über alle Discs erfolgreich abgeschlossen.";
 }
 
 /**
@@ -379,7 +443,7 @@ QString MediaJobManager::exportStateToXml() const {
     xml.writeAttribute("activeDiscIndex", QString::number(m_activeDiscIndex));
     xml.writeAttribute("targetSeason", QString::number(m_targetSeason));
 
-    // --- Metadaten (generisch über Gadget-Reflexion) ---
+    // --- Metadaten ---
     xml.writeStartElement("Metadata");
     writeGadgetPropertiesToXml(xml, MediaMetadata::staticMetaObject, &m_metadata);
     if (!m_metadata.coverData.isEmpty()) {
@@ -396,13 +460,15 @@ QString MediaJobManager::exportStateToXml() const {
         writePropertiesToXml(xml, disc);
 
         xml.writeStartElement("Jobs");
-        for (const RipJobItem &job : disc->jobs()) {
-            xml.writeStartElement("RipJobItem");
-            writeGadgetPropertiesToXml(xml, RipJobItem::staticMetaObject, &job);
+        for (RipJob *job : disc->jobs()) {
+            if (!job) continue;
 
-            // Streams (1:n Beziehung)
+            xml.writeStartElement("RipJob");
+            writePropertiesToXml(xml, job); // Nutzt QObject-Reflexion
+
+            // Streams
             xml.writeStartElement("Streams");
-            for (const MediaStreamData *stream : job.streams) {
+            for (const MediaStreamData *stream : job->streams()) {
                 if (!stream) continue;
 
                 xml.writeStartElement("MediaStreamData");
@@ -422,7 +488,7 @@ QString MediaJobManager::exportStateToXml() const {
             }
             xml.writeEndElement(); // Streams
 
-            xml.writeEndElement(); // RipJobItem
+            xml.writeEndElement(); // RipJob
         }
         xml.writeEndElement(); // Jobs
         xml.writeEndElement(); // MediaDisc
@@ -464,8 +530,8 @@ bool MediaJobManager::importStateFromXml(const QString &xmlContent) {
     beginResetModel();
 
     MediaDisc *currentDisc = nullptr;
-    QVector<RipJobItem> currentJobs;
-    RipJobItem *currentJob = nullptr;
+    QList<RipJob*> currentJobs;
+    RipJob *currentJob = nullptr;
 
     MediaEpisodes *currentEpContainer = nullptr;
     QList<Episode> currentEpisodes;
@@ -497,32 +563,38 @@ bool MediaJobManager::importStateFromXml(const QString &xmlContent) {
                 }
             }
             else if (name == "MediaDisc") {
-                int idx = attrs.value("index").toInt();
+                int idx = attrs.value("discIndex").toInt();
+                if (idx == 0 && attrs.hasAttribute("index")) {
+                    idx = attrs.value("index").toInt();
+                }
                 currentDisc = new MediaDisc(idx, nullptr, this);
                 readPropertiesFromXml(attrs, currentDisc);
                 currentJobs.clear();
             }
-            else if (name == "RipJobItem") {
-                RipJobItem job;
-                for (const auto &attr : attrs) {
-                    readGadgetProperty(&job, RipJobItem::staticMetaObject, attr.name().toString(), attr.value().toString());
-                }
+            // Unterstützt den neuen Klassennamen RipJob und abwärtskompatibel RipJobItem
+            else if (name == "RipJob" || name == "RipJobItem") {
+                int tIdx = attrs.value("titleIndex").toInt();
+                int cIdx = attrs.value("chainIndex").toInt();
+                int aIdx = attrs.value("angleIndex").toInt();
+
+                RipJob *job = new RipJob(tIdx, cIdx, aIdx, currentDisc);
+                readPropertiesFromXml(attrs, job);
                 currentJobs.append(job);
-                currentJob = &currentJobs.last();
+                currentJob = job;
             }
             else if (name == "MediaStreamData" && currentJob) {
                 int sIdx = attrs.value("streamIndex").toInt();
                 QString sType = attrs.value("streamType").toString();
-                auto *stream = new MediaStreamData(sIdx, sType, "", 0, "", 0, this);
+                auto *stream = new MediaStreamData(sIdx, sType, "", 0, "", 0, currentJob);
                 readPropertiesFromXml(attrs, stream);
-                currentJob->streams.append(stream);
+                currentJob->addStream(stream);
             }
-            else if (name == "FilterItem" && currentJob && !currentJob->streams.isEmpty()) {
+            else if (name == "FilterItem" && currentJob && !currentJob->streams().isEmpty()) {
                 MediaFilterData fData;
                 for (const auto &attr : attrs) {
                     readGadgetProperty(&fData, MediaFilterData::staticMetaObject, attr.name().toString(), attr.value().toString());
                 }
-                MediaStreamData *lastStream = currentJob->streams.last();
+                MediaStreamData *lastStream = currentJob->streams().last();
                 if (lastStream) {
                     lastStream->addFilter(fData.filterName, fData.arguments);
                 }
@@ -544,7 +616,7 @@ bool MediaJobManager::importStateFromXml(const QString &xmlContent) {
         else if (token == QXmlStreamReader::EndElement) {
             QString name = xml.name().toString();
 
-            if (name == "RipJobItem") {
+            if (name == "RipJob" || name == "RipJobItem") {
                 currentJob = nullptr;
             }
             else if (name == "MediaDisc" && currentDisc) {
@@ -583,13 +655,16 @@ bool MediaJobManager::importStateFromXml(const QString &xmlContent) {
         return false;
     }
 
+    // Automatischen Episoden-Abgleich nach dem Import ausführen
+    enrichAndAssignEpisodesForTargetSeason();
+
     emit discsChanged();
     emit episodesChanged();
     emit mediaEpisodesChanged();
     emit activeDiscIndexChanged();
     emit metadataChanged();
 
-    qDebug() << "[MediaJobManager] Session über generische QMetaObject-Reflexion erfolgreich importiert.";
+    qDebug() << "[MediaJobManager] Session über QObject-Reflexion erfolgreich importiert.";
     return true;
 }
 
@@ -601,9 +676,8 @@ bool MediaJobManager::allJobsDone() const {
     for (MediaDisc *disc : m_discs) {
         if (!disc) continue;
 
-        const auto &jobList = disc->jobs();
-        for (const auto &job : jobList) {
-            if (job.selectedForRip) {
+        for (const RipJob *job : disc->jobs()) {
+            if (job && job->isSelectedForRip()) {
                 // Offene Prüflogik...
             }
         }
@@ -622,7 +696,6 @@ void MediaJobManager::setMetadata(const MediaMetadata &metadata) {
     emit metadataChanged();
     qDebug() << "[MediaJobManager] Neue Film-/Serien-Metadaten vom Aggregator übernommen:" << metadata.title;
 
-    // Automatischen Abgleich bei neuen Metadaten anstoßen
     enrichAndAssignEpisodesForTargetSeason();
 }
 
@@ -633,16 +706,15 @@ void MediaJobManager::setRipJobSelected(int discNumber, int titleIndex, int chai
     for (MediaDisc *disc : m_discs) {
         if (!disc || disc->discIndex() != discNumber) continue;
 
-        auto jobs = disc->jobs();
         bool modified = false;
-        for (int i = 0; i < jobs.size(); ++i) {
-            if (jobs[i].titleIndex == titleIndex && jobs[i].chainIndex == chainIndex) {
-                jobs[i].selectedForRip = selected;
+        for (RipJob *job : disc->jobs()) {
+            if (job && job->titleIndex() == titleIndex && job->chainIndex() == chainIndex) {
+                job->setSelectedForRip(selected);
                 modified = true;
             }
         }
         if (modified) {
-            disc->setJobs(jobs);
+            emit disc->discDataUpdated();
             qDebug() << "[MediaJobManager] RipJob Disc" << discNumber << "Titel" << titleIndex << "Chain" << chainIndex << "gesetzt auf:" << selected;
         }
         break;
@@ -660,4 +732,196 @@ void MediaJobManager::setEpisodeSelectedStatus(int discNumber, int episodeNumber
         qDebug() << "[MediaJobManager] Episode Disc" << discNumber << "Episoden-Nr" << episodeNumber << "selektiert gesetzt auf:" << selected;
         break;
     }
+}
+
+/**
+ * @brief Verarbeitet den fertigen DVD-Baum nach erfolgreichem Sektor-Rip,
+ * gießt die Daten in Jobs/Episoden (inkl. Streams) und stößt den Metadaten-Abgleich an.
+ */
+void MediaJobManager::handleRipCompletedWithTree(bool success, const DvdDiscNode &discTree, int discIndex) {
+    if (!success) {
+        qWarning() << "[MediaJobManager] Rip nicht erfolgreich, überspringe Baum-Übernahme für Disc" << discIndex;
+        return;
+    }
+
+    qDebug() << "[MediaJobManager] Verarbeite abgeschlossenen Rip-Baum exklusiv für Disc-Index" << discIndex << "('" << discTree.discName << "')";
+
+    // 1. MediaDisc suchen oder anlegen
+    MediaDisc *targetDisc = nullptr;
+    for (MediaDisc *disc : m_discs) {
+        if (disc && disc->discIndex() == discIndex) {
+            targetDisc = disc;
+            break;
+        }
+    }
+    if (!targetDisc) {
+        targetDisc = addDisc(discIndex, nullptr);
+    }
+
+    // 2. Alte Episoden-Container für diese spezifische Disc bereinigen
+    for (int i = m_episodes.size() - 1; i >= 0; --i) {
+        if (m_episodes[i] && m_episodes[i]->discNumber() == discIndex) {
+            removeEpisodes(i);
+        }
+    }
+
+    QList<RipJob*> jobs;
+
+    // 3. Baum durchlaufen und RipJob-Objekte erzeugen
+    for (const auto &titleNode : discTree.titles) {
+        for (const auto &chainNode : titleNode.chains) {
+            RipJob *job = new RipJob(titleNode.number, chainNode.number, 1, targetDisc);
+            job->setTitleName(QString("Title %1 - Chain %2").arg(titleNode.number).arg(chainNode.number));
+            job->setExportedToTs(chainNode.exportedToTs);
+            job->setSelectedForRip(chainNode.exportedToTs);
+            job->setExportPath(chainNode.exportPath);
+
+            // Streams übernehmen
+            auto *videoStream = new MediaStreamData(0, "Video", chainNode.videoStream.codec, 0, "", chainNode.videoStream.delayMs, job);
+            videoStream->setTargetCodec(chainNode.videoStream.codec);
+            job->addStream(videoStream);
+
+            for (const auto &audio : chainNode.audioStreams) {
+                auto *audioStream = new MediaStreamData(audio.streamId, "Audio", audio.codecName, audio.channels, audio.language, audio.delayMs, job);
+                audioStream->setTargetCodec(audio.codecName);
+                job->addStream(audioStream);
+            }
+
+            for (const auto &sub : chainNode.subtitleStreams) {
+                auto *subStream = new MediaStreamData(sub.streamId, "Subtitle", "VOBSUB", 0, sub.language, sub.delayMs, job);
+                job->addStream(subStream);
+            }
+
+            quint64 totalSectors = 0;
+            if (!chainNode.angles.isEmpty()) {
+                for (const auto &cellRange : chainNode.angles.first().cellSectors) {
+                    if (cellRange.firstSector != 0 || cellRange.lastSector != 0) {
+                        totalSectors += (cellRange.lastSector - cellRange.firstSector + 1);
+                    }
+                }
+            }
+            job->setEstimatedSize(totalSectors * 2048);
+
+            jobs.append(job);
+
+            if (chainNode.exportedToTs) {
+                QList<Episode> chainEps = DvdAnalyzer::analyzeEpisodesForChain(discIndex, titleNode.number, chainNode);
+                if (!chainEps.isEmpty()) {
+                    auto *epContainer = addEpisodes(discIndex);
+                    epContainer->sourceTitleNumber = titleNode.number;
+                    epContainer->sourcePgcNumber = chainNode.number;
+                    epContainer->setEpisodes(chainEps);
+                }
+            }
+        }
+    }
+
+    if (targetDisc) {
+        targetDisc->setJobs(jobs);
+    }
+
+    // 4. Abgleich anstoßen
+    enrichAndAssignEpisodesForTargetSeason();
+
+    emit discsChanged();
+    emit episodesChanged();
+    emit mediaEpisodesChanged();
+    qDebug() << "[MediaJobManager] Baum für Disc" << discIndex << "exklusiv und sauber als QObject-Struktur verarbeitet.";
+}
+
+bool MediaJobManager::canApplyManualAssignment() const {
+    // 1. Zähle alle aktuell selektierten lokalen Episoden
+    int selectedCount = 0;
+    for (const MediaEpisodes *container : m_episodes) {
+        if (!container) continue;
+        for (const Episode &ep : container->episodes()) {
+            if (ep.selected) {
+                selectedCount++;
+            }
+        }
+    }
+
+    // 2. Zähle Provider-Episoden für die Zielstaffel
+    int providerCount = 0;
+    for (const auto &ep : m_metadata.episodes) {
+        if (ep.seasonNumber == m_targetSeason) {
+            providerCount++;
+        }
+    }
+
+    // Button nur enablen, wenn Provider-Episoden da sind und die Anzahl exakt matcht
+    return (providerCount > 0 && selectedCount == providerCount);
+}
+
+void MediaJobManager::applyManualEpisodeSelection() {
+    if (!canApplyManualAssignment()) {
+        qWarning() << "[MediaJobManager] Manuelle Übernahme nicht möglich: Anzahl stimmt nicht überein.";
+        return;
+    }
+
+    // Provider-Episoden für die Zielstaffel filtern
+    QList<EpisodeMetadata> targetSeasonEpisodes;
+    for (const auto &ep : m_metadata.episodes) {
+        if (ep.seasonNumber == m_targetSeason) {
+            targetSeasonEpisodes.append(ep);
+        }
+    }
+
+    int providerIdx = 0;
+    for (MediaEpisodes *epContainer : m_episodes) {
+        if (!epContainer) continue;
+
+        auto eps = epContainer->episodes();
+        bool modified = false;
+
+        for (int i = 0; i < eps.size(); ++i) {
+            if (eps[i].selected && providerIdx < targetSeasonEpisodes.size()) {
+                eps[i].episodeNumber = targetSeasonEpisodes[providerIdx].episodeNumber;
+                eps[i].finalFileName = targetSeasonEpisodes[providerIdx].title;
+                providerIdx++;
+                modified = true;
+            }
+        }
+
+        if (modified) {
+            epContainer->setEpisodes(eps);
+        }
+    }
+
+    emit episodesChanged();
+    emit mediaEpisodesChanged();
+    qDebug() << "[MediaJobManager] Manuelle Metadaten-Übernahme erfolgreich durchgeführt.";
+}
+
+QVariantMap MediaJobManager::getPreviewInfo(int discNumber, int episodeNumber) const {
+    QVariantMap info;
+    info["path"] = "";
+    info["startFrame"] = 0;
+    info["endFrame"] = 0;
+
+    // Finde die Episode und den zugehörigen RipJob / exportPath
+    for (const MediaEpisodes *container : m_episodes) {
+        if (!container || container->discNumber() != discNumber) continue;
+
+        for (const Episode &ep : container->episodes()) {
+            if (ep.episodeNumber == episodeNumber || (ep.chapterIndex >= 0)) { // Passende Episode finden
+                info["startFrame"] = ep.startframe;
+                info["endFrame"] = ep.endFrame;
+
+                // Finde die Disc und den RipJob für den exportPath
+                for (const MediaDisc *disc : m_discs) {
+                    if (disc && disc->discIndex() == discNumber) {
+                        for (const RipJob *job : disc->jobs()) {
+                            if (job && job->titleIndex() == container->sourceTitleNumber) {
+                                info["path"] = job->exportPath();
+                                break;
+                            }
+                        }
+                    }
+                }
+                return info;
+            }
+        }
+    }
+    return info;
 }

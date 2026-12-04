@@ -1,6 +1,7 @@
 #include "TreeManager.h"
 #include "MediaJobManager.h"
 #include "MediaDisc.h"
+#include "RipJob.h"
 #include <QDebug>
 #include <algorithm>
 
@@ -39,8 +40,8 @@ QVariant TreeManager::data(const QModelIndex &index, int role) const {
         for (auto *disc : jobMgr.discs()) {
             if (disc) {
                 for (const auto &job : disc->jobs()) {
-                    if (job.titleIndex == node->titleIndex() && job.chainIndex == node->pgcIndex()) {
-                        return job.exportedToTs;
+                    if (job->titleIndex() == node->titleIndex() && job->chainIndex() == node->pgcIndex()) {
+                        return job->isExportedToTs();
                     }
                 }
             }
@@ -157,9 +158,9 @@ void TreeManager::rebuildFromJobManager() {
         discHeaderText.remove(']');
 
         // Wir prüfen vorab, ob diese Disc überhaupt exportierte Jobs besitzt
-        QVector<RipJobItem> validJobs;
-        for (const auto &job : disc->jobs()) {
-            if (job.exportedToTs) {
+        QList<RipJob*> validJobs;
+        for (RipJob *job : disc->jobs()) {
+            if (job && job->isExportedToTs()) {
                 validJobs.append(job);
             }
         }
@@ -172,18 +173,18 @@ void TreeManager::rebuildFromJobManager() {
         m_nodes.append(discNode);
 
         for (const auto &job : validJobs) {
-            QString titleNameStr = !job.titleName.isEmpty() ? job.titleName : QString("Titel %1 -> Chain %2").arg(job.titleIndex).arg(job.chainIndex);
+            QString titleNameStr = !job->titleName().isEmpty() ? job->titleName() : QString("Titel %1 -> Chain %2").arg(job->titleIndex()).arg(job->chainIndex());
             QString itemText = titleNameStr;
             itemText.remove('[');
             itemText.remove(']');
 
-            auto *jobNode = new TitleNode(job.titleIndex, job.chainIndex, job.angleIndex, job.titleName, itemText, this);
+            auto *jobNode = new TitleNode(job->titleIndex(), job->chainIndex(), job->angleIndex(), job->titleName(), itemText, this);
             jobNode->setIndent(1);
             jobNode->setIsVisible(true);
 
             // Automatisch NUR den ALLERERSTEN tatsächlich exportierten PGC selektieren
             bool shouldSelect = false;
-            if (job.exportedToTs && !firstExportedFound) {
+            if (job->isExportedToTs() && !firstExportedFound) {
                 shouldSelect = true;
                 firstExportedFound = true;
             }
@@ -244,16 +245,4 @@ void TreeManager::setNodeChecked(int index, bool checked) {
         QModelIndex idx = createIndex(index, 0);
         setData(idx, checked, IsSelectedRole);
     }
-}
-
-bool TreeManager::openAndParseDvd(const QString &devicePath) {
-    if (!DvdReader::instance().openAndParseDvd(devicePath)) {
-        m_dvdTitle = tr("Fehler beim Lesen der DVD");
-        emit dvdTitleChanged();
-        return false;
-    }
-
-    m_dvdTitle = DvdReader::instance().getDvdTitle();
-    emit dvdTitleChanged();
-    return true;
 }

@@ -2,9 +2,7 @@
 #include <QRegularExpression>
 
 #include "DvdAnalyzer.h"
-#include "DvdReader.h"
 #include "SettingsManager.h"
-#include "WorkspaceManager.h"
 #include "MediaEpisodes.h"
 
 // Hilfsfunktion zum Umwandeln von "HH:MM:SS" in Sekunden
@@ -17,59 +15,16 @@ static int durationToSec(const QString &durStr) {
 }
 
 /*!
- * \brief Prüft, ob eine DVD komplexe, verschachtelte Strukturen (Multi-PGCs, Playlists) aufweist.
- */
-bool DvdAnalyzer::isHardcoreStructure(const QList<TitleItem> &titles) {
-    QTextStream *stream = WorkspaceManager::instance().logStream();
-    int logLevel = WorkspaceManager::instance().getSettingsLogLevel();
-
-    for (const auto &title : titles) {
-        if (title.pgcs.size() > 1) {
-            int firstDuration = -1;
-            int matchingDurationCount = 0;
-
-            for (const auto &pgc : title.pgcs) {
-                if (!pgc.angles.isEmpty()) {
-                    int dur = durationToSec(pgc.angles[0].duration);
-                    if (firstDuration == -1) {
-                        firstDuration = dur;
-                    } else if (qAbs(dur - firstDuration) < 5) {
-                        matchingDurationCount++;
-                    }
-                }
-            }
-
-            if (matchingDurationCount >= 2) {
-                QString msg = tr("[DvdAnalyzer] Hardcore-Struktur erkannt! Mehrere PGCs mit identischer Laufzeit in Titel/VTS %1.").arg(title.titleNumber);
-                qDebug() << qPrintable(msg);
-                if (stream && logLevel >= 1) {
-                    *stream << "[INFO] " << msg << "\n";
-                    stream->flush();
-                }
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-/*!
  * \brief Prüft, ob ein langer Titel ein Single-TS mit gleichlangen, kapitelbasierten Episoden ist.
  */
-bool DvdAnalyzer::isEpisodicChapterStream(const TitleItem &title) {
-    if (title.pgcs.isEmpty()) {
-        qWarning() << "[DvdAnalyzer::isEpisodicChapterStream] Titel" << title.titleNumber << "hat keine PGCs.";
+bool DvdAnalyzer::isEpisodicChapterStream(const DvdTitleNode &title) {
+    if (title.chains.isEmpty()) {
+        qWarning() << "[DvdAnalyzer::isEpisodicChapterStream] Titel" << title.number << "hat keine Chains.";
         return false;
     }
 
-    const auto &pgc = title.pgcs[0];
-    if (pgc.angles.isEmpty()) {
-        qWarning() << "[DvdAnalyzer::isEpisodicChapterStream] PGC" << pgc.pgcNumber << "in Titel" << title.titleNumber << "hat keine Angles.";
-        return false;
-    }
-
-    const auto &angle = pgc.angles[0];
-    const auto &chapters = angle.chapters;
+    const auto &chain = title.chains[0];
+    const auto &chapters = chain.chapters;
 
     if (chapters.size() < 2) {
         return false;
@@ -77,8 +32,8 @@ bool DvdAnalyzer::isEpisodicChapterStream(const TitleItem &title) {
 
     QVector<int> chapterDurations;
     for (int i = 0; i < chapters.size(); ++i) {
-        int startSec = durationToSec(chapters[i]->startTime());
-        int endSec = (i + 1 < chapters.size()) ? durationToSec(chapters[i+1]->startTime()) : durationToSec(angle.duration);
+        int startSec = durationToSec(chapters[i].startTime);
+        int endSec = (i + 1 < chapters.size()) ? durationToSec(chapters[i+1].startTime) : durationToSec(chain.duration);
         int durationSec = endSec - startSec;
 
         if (durationSec > 600) {
@@ -112,20 +67,18 @@ bool DvdAnalyzer::isEpisodicChapterStream(const TitleItem &title) {
 /*!
  * \brief Ermittelt den Betriebsmodus (Spielfilm oder Serie) der DVD.
  */
-DvdAnalyzer::OperationMode DvdAnalyzer::determineOperationMode(const QList<TitleItem> &titles) {
-    QList<MainFeature> episodes = findAllSeriesEpisodes(titles);
+DvdAnalyzer::OperationMode DvdAnalyzer::determineOperationMode(const DvdDiscNode &disc) {
+    QList<MainFeature> episodes = findAllSeriesEpisodes(disc);
 
     if (episodes.size() >= 2) {
         return ModeSeries;
     }
 
-    for (const auto &title : titles) {
+    for (const auto &title : disc.titles) {
         int maxTitleSec = 0;
-        for (const auto &pgc : title.pgcs) {
-            if (!pgc.angles.isEmpty()) {
-                int sec = durationToSec(pgc.angles[0].duration);
-                if (sec > maxTitleSec) maxTitleSec = sec;
-            }
+        for (const auto &chain : title.chains) {
+            int sec = durationToSec(chain.duration);
+            if (sec > maxTitleSec) maxTitleSec = sec;
         }
 
         if (maxTitleSec >= 3600) {
@@ -138,22 +91,19 @@ DvdAnalyzer::OperationMode DvdAnalyzer::determineOperationMode(const QList<Title
     return ModeMovie;
 }
 
-int DvdAnalyzer::selectBestPgcByLanguageChain(const TitleItem &title, const QStringList &languageChain) {
-    int bestPgcIndex = 0;
+int DvdAnalyzer::selectBestChainByLanguageChain(const DvdTitleNode &title, const QStringList &languageChain) {
+    int bestChainIndex = 0;
     int maxDuration = -1;
 
     for (const QString &targetLang : languageChain) {
         if (targetLang.isEmpty()) continue;
 
-        for (int p = 0; p < title.pgcs.size(); ++p) {
-            const auto &pgc = title.pgcs[p];
-            if (pgc.angles.isEmpty()) continue;
-
-            const auto &angle = pgc.angles[0];
-            int dur = durationToSec(angle.duration);
+        for (int c = 0; c < title.chains.size(); ++c) {
+            const auto &chain = title.chains[c];
+            int dur = durationToSec(chain.duration);
 
             bool languageMatch = false;
-            for (const auto &audio : angle.audioStreams) {
+            for (const auto &audio : chain.audioStreams) {
                 QString lang(audio.languageCode);
                 if (lang.trimmed().compare(targetLang, Qt::CaseInsensitive) == 0) {
                     languageMatch = true;
@@ -163,7 +113,7 @@ int DvdAnalyzer::selectBestPgcByLanguageChain(const TitleItem &title, const QStr
 
             if (languageMatch && dur > maxDuration) {
                 maxDuration = dur;
-                bestPgcIndex = p;
+                bestChainIndex = c;
             }
         }
 
@@ -173,23 +123,21 @@ int DvdAnalyzer::selectBestPgcByLanguageChain(const TitleItem &title, const QStr
     }
 
     if (maxDuration == -1) {
-        for (int p = 0; p < title.pgcs.size(); ++p) {
-            if (!title.pgcs[p].angles.isEmpty()) {
-                int dur = durationToSec(title.pgcs[p].angles[0].duration);
-                if (dur > maxDuration) {
-                    maxDuration = dur;
-                    bestPgcIndex = p;
-                }
+        for (int c = 0; c < title.chains.size(); ++c) {
+            int dur = durationToSec(title.chains[c].duration);
+            if (dur > maxDuration) {
+                maxDuration = dur;
+                bestChainIndex = c;
             }
         }
     }
 
-    return bestPgcIndex;
+    return bestChainIndex;
 }
 
-DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const QList<TitleItem> &titles) {
+DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const DvdDiscNode &disc) {
     MainFeature bestFeature;
-    bestFeature.isHardcoreStructured = isHardcoreStructure(titles);
+    bestFeature.isHardcoreStructured = disc.isHardcore;
 
     QVariant mainLangVar = SettingsManager::instance()->getSetting("gen", "main_lang");
     QVariant sec1LangVar = SettingsManager::instance()->getSetting("gen", "1_sec_lang");
@@ -208,71 +156,65 @@ DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const QList<TitleItem>
 
     int maxDurationSec = -1;
     int selectedTitleNum = 1;
-    int selectedPgcNum = 1;
+    int selectedChainNum = 1;
 
-    for (const auto &title : titles) {
+    for (const auto &title : disc.titles) {
         if (bestFeature.isHardcoreStructured) {
-            int bestPgcIdx = selectBestPgcByLanguageChain(title, languageChain);
-            if (bestPgcIdx >= 0 && bestPgcIdx < title.pgcs.size()) {
-                const auto &pgc = title.pgcs[bestPgcIdx];
-                int totalSecs = durationToSec(pgc.angles[0].duration);
+            int bestChainIdx = selectBestChainByLanguageChain(title, languageChain);
+            if (bestChainIdx >= 0 && bestChainIdx < title.chains.size()) {
+                const auto &chain = title.chains[bestChainIdx];
+                int totalSecs = durationToSec(chain.duration);
                 if (totalSecs > maxDurationSec) {
                     maxDurationSec = totalSecs;
-                    selectedTitleNum = title.titleNumber;
-                    selectedPgcNum = pgc.pgcNumber;
+                    selectedTitleNum = title.number;
+                    selectedChainNum = chain.number;
                 }
             }
         } else {
-            for (int p = 0; p < title.pgcs.size(); ++p) {
-                const auto &pgc = title.pgcs[p];
-                if (!pgc.angles.isEmpty()) {
-                    int totalSecs = durationToSec(pgc.angles[0].duration);
-                    if (totalSecs > maxDurationSec) {
-                        maxDurationSec = totalSecs;
-                        selectedTitleNum = title.titleNumber;
-                        selectedPgcNum = pgc.pgcNumber;
-                    }
+            for (const auto &chain : title.chains) {
+                int totalSecs = durationToSec(chain.duration);
+                if (totalSecs > maxDurationSec) {
+                    maxDurationSec = totalSecs;
+                    selectedTitleNum = title.number;
+                    selectedChainNum = chain.number;
                 }
             }
         }
     }
 
     bestFeature.titleNumber = selectedTitleNum;
-    bestFeature.pgcNumber = selectedPgcNum;
+    bestFeature.pgcNumber = selectedChainNum;
     bestFeature.angleNumber = 1;
 
     return bestFeature;
 }
 
-DvdAnalyzer::MainFeature DvdAnalyzer::findFirstSeriesEpisode(const QList<TitleItem> &titles) {
-    auto allEps = findAllSeriesEpisodes(titles);
+DvdAnalyzer::MainFeature DvdAnalyzer::findFirstSeriesEpisode(const DvdDiscNode &disc) {
+    auto allEps = findAllSeriesEpisodes(disc);
     if (!allEps.isEmpty()) {
         return allEps.first();
     }
     return MainFeature{};
 }
 
-QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const QList<TitleItem> &titles) {
+QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const DvdDiscNode &disc) {
     QList<MainFeature> episodes;
-    bool hardcore = isHardcoreStructure(titles);
+    bool hardcore = disc.isHardcore;
 
     struct EpisodeCandidate {
         int titleNumber;
-        int pgcNumber;
+        int chainNumber;
         int durationSec;
     };
     QList<EpisodeCandidate> candidates;
 
-    for (const auto &title : titles) {
-        for (int p = 0; p < title.pgcs.size(); ++p) {
-            const auto &pgc = title.pgcs[p];
-            if (!pgc.angles.isEmpty()) {
-                int totalSecs = durationToSec(pgc.angles[0].duration);
-                int totalMinutes = totalSecs / 60;
+    for (const auto &title : disc.titles) {
+        for (const auto &chain : title.chains) {
+            int totalSecs = durationToSec(chain.duration);
+            int totalMinutes = totalSecs / 60;
 
-                if (totalMinutes >= 15 && totalMinutes <= 59) {
-                    candidates.append({title.titleNumber, pgc.pgcNumber, totalSecs});
-                }
+            if (totalMinutes >= 15 && totalMinutes <= 59) {
+                candidates.append({title.number, chain.number, totalSecs});
             }
         }
     }
@@ -300,7 +242,7 @@ QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const QList<T
     for (const auto &fc : filteredCandidates) {
         MainFeature ep;
         ep.titleNumber = fc.titleNumber;
-        ep.pgcNumber = fc.pgcNumber;
+        ep.pgcNumber = fc.chainNumber;
         ep.angleNumber = 1;
         ep.isHardcoreStructured = hardcore;
         episodes.append(ep);
@@ -324,88 +266,120 @@ QString DvdAnalyzer::cleanMediaTitle(const QString &rawTitle) {
     return cleanedTitle.trimmed();
 }
 
+int DvdAnalyzer::findDominantDurationSec(const QVector<int> &durations, int toleranceSec) {
+    if (durations.isEmpty()) return 0;
+
+    int maxCount = 0;
+    int dominantDuration = 0;
+
+    for (int i = 0; i < durations.size(); ++i) {
+        int ref = durations[i];
+        if (ref < 300) continue; // Sehr kurze Trailer/Warning-Clips (< 5 Min) nicht als Episodenbasis werten
+
+        int count = 0;
+        for (int d : durations) {
+            if (qAbs(d - ref) <= toleranceSec) {
+                count++;
+            }
+        }
+
+        if (count > maxCount) {
+            maxCount = count;
+            dominantDuration = ref;
+        }
+    }
+
+    return dominantDuration;
+}
+
 /*!
- * \brief Autarke Kapitel- und Episodenanalyse für einen PGC (direkt ohne Zeiger-Umwege).
+ * \brief Autarke Kapitel- und Episodenanalyse für eine Chain unter Berücksichtigung von Clusterung und Menü-Zielen.
  */
-QList<Episode> DvdAnalyzer::analyzeEpisodesForPgc(int discNumber, const TitleItem &titleItem, int pgcNumber) {
+QList<Episode> DvdAnalyzer::analyzeEpisodesForChain(int discNumber, int titleNumber, const DvdChainNode &chain) {
     QList<Episode> episodes;
 
-    for (const auto &pgc : titleItem.pgcs) {
-        if (pgc.pgcNumber == pgcNumber) {
-            if (pgc.angles.isEmpty()) return episodes;
+    const auto &chapters = chain.chapters;
+    QString chainDuration = chain.duration;
+    int chainNumber = chain.number;
 
-            const auto &angle = pgc.angles[0];
-            const auto &chapters = angle.chapters;
-            QString pgcDuration = angle.duration;
+    if (chapters.isEmpty()) {
+        Episode ep;
+        ep.episodeNumber = 1;
+        ep.discNumber = discNumber;
+        ep.sourceTitleNumber = titleNumber;
+        ep.sourcePgcNumber = chainNumber;
+        ep.rawTitle = QString("Episode 1");
+        ep.startzeit = "00:00:00";
+        ep.endZeit = chainDuration;
+        ep.startframe = 0;
+        ep.endFrame = 0;
+        ep.chapterIndex = -1;
+        ep.selected = true;
+        episodes.append(ep);
+        return episodes;
+    }
 
-            int titleNumber = titleItem.titleNumber;
-            int episodeCounter = 1; // PGC-interne Durchnummerierung beginnt strikt bei 1
+    // 1. Alle Kapitellaufzeiten in Sekunden erfassen
+    QVector<int> chapterDurations;
+    for (int i = 0; i < chapters.size(); ++i) {
+        int startSec = durationToSec(chapters[i].startTime);
+        int endSec = (i + 1 < chapters.size()) ? durationToSec(chapters[i + 1].startTime) : durationToSec(chainDuration);
+        chapterDurations.append(qMax(0, endSec - startSec));
+    }
 
-            if (chapters.isEmpty()) {
-                Episode ep;
-                ep.episodeNumber = episodeCounter++;
-                ep.discNumber = discNumber;
-                ep.sourceTitleNumber = titleNumber;
-                ep.sourcePgcNumber = pgcNumber;
-                ep.rawTitle = QString("Episode %1").arg(ep.episodeNumber);
-                ep.startzeit = "00:00:00";
-                ep.endZeit = pgcDuration;
-                ep.startframe = 0;
-                ep.endFrame = 0;
-                ep.chapterIndex = -1;
-                episodes.append(ep);
-                return episodes;
+    // 2. Dominierendes Laufzeit-Cluster ermitteln
+    int dominantSec = findDominantDurationSec(chapterDurations, 180);
+    const int toleranceSec = 180;
+
+    int episodeCounter = 1;
+
+    // 3. Kapitel bewerten
+    for (int i = 0; i < chapters.size(); ++i) {
+        QString startTime = chapters[i].startTime;
+        int startFrame = chapters[i].startFrame;
+
+        if (i == 0 && episodes.isEmpty()) {
+            if (startTime != "00:00:00" || startFrame != 0) {
+                startTime = "00:00:00";
+                startFrame = 0;
             }
-
-            // Szenario 3: Prüfen auf Vorspann / Intro / Recap vor der ersten offiziellen Kapitelmarke (> 60s)
-            int firstChapStartSec = durationToSec(chapters[0]->startTime());
-            if (firstChapStartSec > 60) {
-                Episode introEp;
-                introEp.episodeNumber = episodeCounter++;
-                introEp.discNumber = discNumber;
-                introEp.sourceTitleNumber = titleNumber;
-                introEp.sourcePgcNumber = pgcNumber;
-                introEp.rawTitle = QObject::tr("Vorspann / Prolog");
-                introEp.startzeit = "00:00:00";
-                introEp.endZeit = chapters[0]->startTime();
-                introEp.startframe = 0;
-                introEp.endFrame = chapters[0]->startFrame();
-                introEp.chapterIndex = -1;
-                episodes.append(introEp);
-            }
-
-            // Szenario 1 & 2: Reguläre Kapitel verarbeiten
-            for (int i = 0; i < chapters.size(); ++i) {
-                QString startTime = chapters[i]->startTime();
-                int startFrame = chapters[i]->startFrame();
-
-                if (i == 0 && episodes.isEmpty()) {
-                    if (startTime != "00:00:00" || startFrame != 0) {
-                        startTime = "00:00:00";
-                        startFrame = 0;
-                    }
-                }
-
-                QString endTime = (i + 1 < chapters.size()) ? chapters[i + 1]->startTime() : pgcDuration;
-                int endFrame = (i + 1 < chapters.size()) ? chapters[i + 1]->startFrame() : 0;
-
-                Episode ep;
-                ep.episodeNumber = episodeCounter++;
-                ep.discNumber = discNumber;
-                ep.sourceTitleNumber = titleNumber;
-                ep.sourcePgcNumber = pgcNumber;
-                ep.rawTitle = QString("Episode %1").arg(ep.episodeNumber - (episodes.size() > 1 && episodes.first().chapterIndex == -1 ? 1 : 0));
-                ep.startzeit = startTime;
-                ep.endZeit = endTime;
-                ep.startframe = startFrame;
-                ep.endFrame = endFrame;
-                ep.chapterIndex = i;
-
-                episodes.append(ep);
-            }
-
-            return episodes;
         }
+
+        QString endTime = (i + 1 < chapters.size()) ? chapters[i + 1].startTime : chainDuration;
+        int endFrame = (i + 1 < chapters.size()) ? chapters[i + 1].startFrame : 0;
+        int durSec = chapterDurations[i];
+
+        bool isClusterMatch = (dominantSec > 0) && (qAbs(durSec - dominantSec) <= toleranceSec);
+        bool isPilotOrDouble = (dominantSec > 0) && (qAbs(durSec - (dominantSec * 2)) <= (toleranceSec * 2));
+        bool hasMenuPoint = chapters[i].isMenuTarget;
+
+        bool isRealEpisode = (isClusterMatch || isPilotOrDouble || hasMenuPoint);
+
+        if (durSec < 300 && !hasMenuPoint) {
+            isRealEpisode = false;
+        }
+
+        Episode ep;
+        ep.discNumber = discNumber;
+        ep.sourceTitleNumber = titleNumber;
+        ep.sourcePgcNumber = chainNumber;
+        ep.startzeit = startTime;
+        ep.endZeit = endTime;
+        ep.startframe = startFrame;
+        ep.endFrame = endFrame;
+        ep.chapterIndex = i;
+
+        if (isRealEpisode) {
+            ep.episodeNumber = episodeCounter++;
+            ep.rawTitle = QString("Episode %1").arg(ep.episodeNumber);
+            ep.selected = true;
+        } else {
+            ep.episodeNumber = -1;
+            ep.rawTitle = QString("Extra / Bonus (%1)").arg(chapters[i].duration);
+            ep.selected = false;
+        }
+
+        episodes.append(ep);
     }
 
     return episodes;

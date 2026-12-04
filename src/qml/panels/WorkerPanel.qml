@@ -343,8 +343,7 @@ Rectangle {
                         anchors.margins: 6
                         spacing: 8
 
-                        Item { Layout.fillWidth: true }
-
+                        // 1. ADD-BUTTON GANZ LINKS
                         Button {
                             text: qsTr("Add")
                             Layout.preferredHeight: 24
@@ -369,6 +368,35 @@ Rectangle {
                                 }
                                 if (typeof ripDialog !== 'undefined' && ripDialog.open) {
                                     ripDialog.open();
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        // 2. NEUER MANUELLER ÜBERNEHMEN-BUTTON GANZ RECHTS
+                        Button {
+                            text: qsTr("Metadaten & Episoden übernehmen")
+                            Layout.preferredHeight: 24
+                            enabled: (backend && backend.mediaJobManager) ? backend.mediaJobManager.canApplyManualAssignment : false
+
+                            background: Rectangle {
+                                color: parent.enabled ? (parent.hovered ? "#1e3a5f" : "#162032") : "#0c0f16"
+                                border.color: parent.enabled ? colNeonCyan : "#333344"
+                                border.width: 1
+                                radius: 2
+                            }
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.enabled ? colNeonCyan : "#555566"
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: {
+                                if (backend && backend.mediaJobManager) {
+                                    backend.mediaJobManager.applyManualEpisodeSelection();
                                 }
                             }
                         }
@@ -399,7 +427,20 @@ Rectangle {
                         headerText: isSeriesMode ? "Discs & Formatted Episodes" : "Chapters"
                         showCheckBoxes: isSeriesMode
                         allowEditing: true
+                        showEpisodeDetails: true // Aktiviert Laufzeitspalte und Vorschaubutton
                         model: (backend && backend.strukturmanager) ? backend.strukturmanager.episodeTreeManager : null
+
+                        onPreviewClicked: (discNumber, episodeNumber) => {
+                            if (backend && backend.mediaJobManager) {
+                                var info = backend.mediaJobManager.getPreviewInfo(discNumber, episodeNumber);
+                                if (info.path !== "") {
+                                    console.log("[UI] Starte Vorschau für Transportstrom:", info.path, "Frames:", info.startFrame, "-", info.endFrame);
+                                    // Hier bindest du deinen Videoplayer / das Videofenster an
+                                } else {
+                                    console.log("[UI] Kein exportierter Transportstrom (TS) für diese Episode verfügbar.");
+                                }
+                            }
+                        }
                     }
                 }
             }

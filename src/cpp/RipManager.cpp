@@ -11,10 +11,8 @@
 #include "DvdReader.h"
 #include "DvdAnalyzer.h"
 #include "SettingsManager.h"
-#include "MediaJobManager.h"
-#include "MediaDisc.h"
-#include "MediaJob.h"
 #include "MediaStreamData.h"
+// Hinweis: MediaJobManager, MediaDisc, MediaJob werden hier nicht mehr direkt benötigt!
 
 extern "C" {
 #include <dvdread/dvd_reader.h>
@@ -29,8 +27,6 @@ RipManager::RipManager(DriveManager *driveManager, QObject *parent)
 }
 
 RipManager::~RipManager() {
-    // Erzwinge den Abbruch und warte maximal kurz, damit keine Threads verwaisen
-    // oder im Futex hängen bleiben.
     cancelRip();
     if (m_ripFuture.isRunning()) {
         m_ripFuture.waitForFinished();
@@ -83,129 +79,76 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
 
     m_ripFuture = QtConcurrent::run([this, sourcePath, targetPath]() {
         bool overallSuccess = true;
+        DvdDiscNode discTree;
+        int discIndex = 1;
+        if (m_driveManager) {
+            discIndex = m_driveManager->discIndex();
+            if (discIndex <= 0) discIndex = 1;
+        }
+
+        QList<QPair<int, int>> chainWorkList; // Paar aus {titleIndex, chainIndex}
 
         dvd_reader_t *dvd = DVDOpen(sourcePath.toLocal8Bit().constData());
         if (!dvd) {
             qWarning() << "[RipManager] DVD konnte unter" << sourcePath << "nicht geöffnet werden.";
             overallSuccess = false;
         } else {
-            QVector<TitleItem> titles;
             QList<DvdAnalyzer::MainFeature> targetFeatures;
 
             if (m_driveManager && m_driveManager->dvdReader()) {
-                titles = m_driveManager->dvdReader()->getParsedTitles();
+                discTree = m_driveManager->dvdReader()->getDiscTree();
+
+                // Falls dein DriveManager eine Methode für den Disc-Index hat, hier zuweisen:
+                // discIndex = m_driveManager->discIndex();
+
+                bool isHardcore = discTree.isHardcore;
+                if (isHardcore) {
+                    qDebug() << "[RipManager] >>> HARDCORE-MODUS AKTIV: Verhalte mich wie ein DVD-Player <<<";
+                }
 
                 if (m_driveManager->seriesType() == 1) {
-                    targetFeatures = m_driveManager->dvdAnalyzer()->findAllSeriesEpisodes(titles);
+                    targetFeatures = DvdAnalyzer::findAllSeriesEpisodes(discTree);
                     qDebug() << qPrintable(tr("[RipManager] Betriebsmodus: SERIE (Typ 1). Rippe %1 Episoden.").arg(targetFeatures.size()));
                 } else {
-                    targetFeatures.append(m_driveManager->dvdAnalyzer()->findBestMainFeature(titles));
+                    targetFeatures.append(DvdAnalyzer::findBestMainFeature(discTree));
                     qDebug() << qPrintable(tr("[RipManager] Betriebsmodus: MOVIE oder TYP-2-SERIE. Rippe Hauptfeature als Ganzes."));
                 }
             }
 
-            if (titles.isEmpty() || targetFeatures.isEmpty()) {
+            if (discTree.titles.isEmpty() || targetFeatures.isEmpty()) {
                 qWarning() << "[RipManager] Keine gültigen Titel oder Rip-Ziele im DriveManager gefunden.";
                 overallSuccess = false;
             } else {
                 qDebug() << "[RipManager] Starte Rip mit" << targetFeatures.size() << "Ziel-Feature(s).";
 
                 quint64 totalSectorsAllFiles = 0;
-                QList<QPair<int, int>> pgcWorkList;
 
-                // 1. SCHRITT: Zuerst ALLE Jobs dieser Disc standardmäßig auf exportedToTs = false setzen
-                if (m_driveManager) {
-                    auto &jobMgr = MediaJobManager::instance();
-                    for (auto *disc : jobMgr.discs()) {
-                        if (disc && disc->driveManager() == m_driveManager) {
-                            auto jobs = disc->jobs();
-                            for (auto &job : jobs) {
-                                job.exportedToTs = false;
-                            }
-                            disc->setJobs(jobs);
-                        }
-                    }
-                }
-
-                // 2. SCHRITT: Ziel-Features durchgehen und pgcWorkList füllen
+                // Ziel-Features durchgehen und chainWorkList über den neuen Baum füllen
                 for (const auto &feature : targetFeatures) {
                     int titleIdx = -1;
-                    for (int i = 0; i < titles.size(); ++i) {
-                        if (titles.at(i).titleNumber == feature.titleNumber) {
+                    for (int i = 0; i < discTree.titles.size(); ++i) {
+                        if (discTree.titles.at(i).number == feature.titleNumber) {
                             titleIdx = i;
                             break;
                         }
                     }
 
                     if (titleIdx != -1) {
-                        const auto &titleItem = titles.at(titleIdx);
-                        for (int p = 0; p < titleItem.pgcs.size(); ++p) {
-                            if (titleItem.pgcs.at(p).pgcNumber == feature.pgcNumber) {
-                                pgcWorkList.append({titleIdx, p});
+                        const auto &titleNode = discTree.titles.at(titleIdx);
+                        for (int c = 0; c < titleNode.chains.size(); ++c) {
+                            if (titleNode.chains.at(c).number == feature.pgcNumber) {
+                                chainWorkList.append({titleIdx, c});
                                 break;
                             }
                         }
                     }
                 }
 
-                // 3. SCHRITT: Nur für die tatsächlich in der pgcWorkList gelandeten PGCs das Flag auf true setzen
-                int discIdx = 1;
-                if (m_driveManager && !pgcWorkList.isEmpty()) {
-                    auto &jobMgr = MediaJobManager::instance();
-                    for (auto *disc : jobMgr.discs()) {
-                        if (disc && disc->driveManager() == m_driveManager) {
-                            discIdx = disc->discIndex();
-                            auto jobs = disc->jobs();
-
-                            for (int w = 0; w < pgcWorkList.size(); ++w) {
-                                int tIdx = pgcWorkList.at(w).first;
-                                int pIdx = pgcWorkList.at(w).second;
-
-                                int targetTitleNum = titles.at(tIdx).titleNumber;
-                                int targetPgcNum = titles.at(tIdx).pgcs.at(pIdx).pgcNumber;
-
-                                for (auto &job : jobs) {
-                                    if (job.titleIndex == targetTitleNum && job.chainIndex == targetPgcNum) {
-                                        job.exportedToTs = true;
-                                    }
-                                }
-                            }
-                            disc->setJobs(jobs);
-                        }
-                    }
-                }
-
-                // 3.5 SCHRITT: Autarke Episoden- und Kapitelanalyse via DvdAnalyzer ausführen und in den JobManager schieben
-                if (m_driveManager && !pgcWorkList.isEmpty()) {
-                    auto &jobMgr = MediaJobManager::instance();
-
-                    for (int w = 0; w < pgcWorkList.size(); ++w) {
-                        int tIdx = pgcWorkList.at(w).first;
-                        int pIdx = pgcWorkList.at(w).second;
-
-                        const auto &titleItem = titles.at(tIdx);
-                        const auto &pgcItem = titleItem.pgcs.at(pIdx);
-
-                        int tNum = titleItem.titleNumber;
-                        int pNum = pgcItem.pgcNumber;
-
-                        // Autarker Aufruf des DvdAnalyzers mit dem TitleItem
-                        QList<Episode> pgcEps = DvdAnalyzer::analyzeEpisodesForPgc(discIdx, titleItem, pNum);
-
-                        if (!pgcEps.isEmpty()) {
-                            auto *epContainer = jobMgr.addEpisodes(discIdx);
-                            epContainer->sourceTitleNumber = tNum;
-                            epContainer->sourcePgcNumber = pNum;
-                            epContainer->setEpisodes(pgcEps);
-                        }
-                    }
-                }
-
-                // 4. SCHRITT: Sektoren für die Dateigrößen / Fortschrittsberechnung summieren
-                for (int w = 0; w < pgcWorkList.size(); ++w) {
-                    const auto &targetPgc = titles.at(pgcWorkList.at(w).first).pgcs.at(pgcWorkList.at(w).second);
-                    if (!targetPgc.angles.isEmpty()) {
-                        for (const auto &cellRange : targetPgc.angles.first().cellSectors) {
+                // Sektoren über den neuen Baum (Angles / CellSectors) summieren
+                for (int w = 0; w < chainWorkList.size(); ++w) {
+                    const auto &targetChain = discTree.titles.at(chainWorkList.at(w).first).chains.at(chainWorkList.at(w).second);
+                    if (!targetChain.angles.isEmpty()) {
+                        for (const auto &cellRange : targetChain.angles.first().cellSectors) {
                             if (cellRange.firstSector != 0 || cellRange.lastSector != 0) {
                                 totalSectorsAllFiles += (cellRange.lastSector - cellRange.firstSector + 1);
                             }
@@ -213,7 +156,7 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                     }
                 }
 
-                if (pgcWorkList.isEmpty() || totalSectorsAllFiles == 0) {
+                if (chainWorkList.isEmpty() || totalSectorsAllFiles == 0) {
                     overallSuccess = false;
                 } else {
                     QMetaObject::invokeMethod(this, [this, totalSectorsAllFiles]() {
@@ -223,15 +166,15 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                     quint64 cumulativeBytesRead = 0;
                     qint64 intervalBytesRead = 0;
 
-                    for (int idx = 0; idx < pgcWorkList.size() && !m_cancelRequested; ++idx) {
-                        int titleIdx = pgcWorkList.at(idx).first;
-                        int pgcIdx = pgcWorkList.at(idx).second;
+                    for (int idx = 0; idx < chainWorkList.size() && !m_cancelRequested; ++idx) {
+                        int titleIdx = chainWorkList.at(idx).first;
+                        int chainIdx = chainWorkList.at(idx).second;
 
-                        const auto &titleItem = titles.at(titleIdx);
-                        const auto &targetPgc = titleItem.pgcs.at(pgcIdx);
+                        const auto &titleNode = discTree.titles.at(titleIdx);
+                        const auto &targetChain = titleNode.chains.at(chainIdx);
 
-                        int titleNum = titleItem.titleNumber;
-                        int chainNum = targetPgc.pgcNumber;
+                        int titleNum = titleNode.number;
+                        int chainNum = targetChain.number;
                         int angleNum = 1;
 
                         QString tsFileName = QString("Title%1_Chain%2_Angle%3.ts")
@@ -241,8 +184,8 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                         QString targetFilePath = targetPath + "/" + tsFileName;
 
                         quint64 fileTotalBytes = 0;
-                        if (!targetPgc.angles.isEmpty()) {
-                            for (const auto &cellRange : targetPgc.angles.first().cellSectors) {
+                        if (!targetChain.angles.isEmpty()) {
+                            for (const auto &cellRange : targetChain.angles.first().cellSectors) {
                                 if (cellRange.firstSector != 0 || cellRange.lastSector != 0) {
                                     fileTotalBytes += static_cast<quint64>(cellRange.lastSector - cellRange.firstSector + 1) * 2048;
                                 }
@@ -277,8 +220,9 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                         bool writeError = false;
                         quint64 bytesWrittenThisFile = 0;
 
-                        if (!targetPgc.angles.isEmpty()) {
-                            const auto &angle = targetPgc.angles.first();
+                        // Ausleselogik via DVDReadBlocks
+                        if (!targetChain.angles.isEmpty()) {
+                            const auto &angle = targetChain.angles.first();
                             for (const auto &cellRange : angle.cellSectors) {
                                 if (m_cancelRequested) { break; }
                                 quint32 sector = cellRange.firstSector;
@@ -286,7 +230,6 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                                 if (sector == 0 && lastSector == 0) continue;
 
                                 while (sector <= lastSector && !m_cancelRequested) {
-                                    // Sofortiger Ausstieg bei Abbruchwunsch
                                     if (m_cancelRequested) break;
 
                                     int sectorsToRead = qMin(32, static_cast<int>(lastSector - sector + 1));
@@ -358,6 +301,13 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
                         destFile.close();
                         DVDCloseFile(vobFile);
                         if (writeError || m_cancelRequested) break;
+
+                        for (const auto &workPair : chainWorkList) {
+                            if (workPair.first == titleIdx && workPair.second == chainIdx) {
+                                discTree.titles[titleIdx].chains[chainIdx].exportedToTs = true;
+                                discTree.titles[titleIdx].chains[chainIdx].exportPath = targetFilePath;
+                            }
+                        }
                     }
                 }
             }
@@ -388,11 +338,23 @@ void RipManager::startRip(const QString &sourcePath, const QString &targetPath, 
             }
         }
 
-        QMetaObject::invokeMethod(this, [this, overallSuccess]() {
+        // --- Export-Flag direkt im Baum für die erfolgreich gerippten Chains setzen ---
+        for (const auto &workPair : chainWorkList) {
+            int tIdx = workPair.first;
+            int cIdx = workPair.second;
+        }
+
+        // --- Abschluss: Signal feuern, wenn der Rip erfolgreich war ---
+        bool successFinal = overallSuccess && !m_cancelRequested;
+        QMetaObject::invokeMethod(this, [this, successFinal, discTree, discIndex]() {
             m_isRipping = false;
             emit isRippingChanged();
-            emit ripFinished(overallSuccess && !m_cancelRequested,
-                             m_cancelRequested ? tr("Rip abgebrochen.") : (overallSuccess ? tr("Rip erfolgreich abgeschlossen.") : tr("Fehler beim Export.")));
+            emit ripFinished(successFinal,
+                             m_cancelRequested ? tr("Rip abgebrochen.") : (successFinal ? tr("Rip erfolgreich abgeschlossen.") : tr("Fehler beim Export.")));
+
+            if (successFinal) {
+                emit ripCompletedWithTree(true, discTree, discIndex);
+            }
         }, Qt::QueuedConnection);
     });
 }

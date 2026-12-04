@@ -145,6 +145,8 @@ qt_add_qml_module(appSmartripper_Neo
         SOURCES
         SOURCES src/cpp/metadata/FernsehserienProvider.cpp
         QML_FILES src/qml/controls/TronEditPopup.qml
+        SOURCES src/header/RipJob.h
+        SOURCES src/cpp/RipJob.cpp
 )
 
 target_include_directories(appSmartripper_Neo PRIVATE

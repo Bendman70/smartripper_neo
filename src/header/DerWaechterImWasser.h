@@ -141,7 +141,7 @@ private:
      * @param title DVD-Titel
      * @param titles Liste der geparsten Titel
      */
-    void handleDvdParsed(DriveManager *drive, const QString &title, const QVector<TitleItem> &titles);
+    void handleDvdParsed(DriveManager *drive, const QString &title);
 
     /// Prüft beim Einlegen, ob ein Laufwerkstausch die Rip-Zeit optimieren kann
     void checkOptimalDrivePlacement();

@@ -2,16 +2,16 @@
 
 #include <QString>
 #include <QList>
+#include <QVector>
 #include <QCoreApplication>
-#include <dvdread/ifo_types.h>
+#include "DvdReader.h"
 
-struct TitleItem;
 struct Episode;
 
 /**
  * @class DvdAnalyzer
- * @brief Analysiert DVD-Strukturen, unterscheidet zwischen Simple- und Hardcore-Pfaden (Verschachtelungen)
- * und wendet intelligente Heuristiken zur Auswahl des Hauptfilms oder von Serien-Episoden an.
+ * @brief Analysiert DVD-Strukturen anhand des Disc-Baums (DvdDiscNode)
+ * und wendet Heuristiken für Spielfilme oder Serien an.
  */
 class DvdAnalyzer {
     Q_DECLARE_TR_FUNCTIONS(DvdAnalyzer)
@@ -19,7 +19,7 @@ class DvdAnalyzer {
 public:
     enum OperationMode {
         ModeMovie = 0,             ///< Spielfilm-Modus
-        ModeSeries = 1,            ///< Serien-Modus (Typ 1: Separate PGCs/Titel pro Episode)
+        ModeSeries = 1,            ///< Serien-Modus (Typ 1: Separate Chains/Titel pro Episode)
         ModeSeriesChapterBased = 2,///< Typ-2-Serie (Single-TS mit gleichmäßigen Kapitel-Episoden)
         ModeBackup = 3             ///< Vollständiger Backup-Modus
     };
@@ -33,19 +33,22 @@ public:
         QString endTime = "00:00:00";
     };
 
-    static bool isHardcoreStructure(const QList<TitleItem> &titles);
-    static OperationMode determineOperationMode(const QList<TitleItem> &titles);
-    static MainFeature findBestMainFeature(const QList<TitleItem> &titles);
-    static MainFeature findFirstSeriesEpisode(const QList<TitleItem> &titles);
-    static QList<MainFeature> findAllSeriesEpisodes(const QList<TitleItem> &titles);
-    static bool isEpisodicChapterStream(const TitleItem &title);
+    static OperationMode determineOperationMode(const DvdDiscNode &disc);
+    static MainFeature findBestMainFeature(const DvdDiscNode &disc);
+    static MainFeature findFirstSeriesEpisode(const DvdDiscNode &disc);
+    static QList<MainFeature> findAllSeriesEpisodes(const DvdDiscNode &disc);
+    static bool isEpisodicChapterStream(const DvdTitleNode &title);
     static QString cleanMediaTitle(const QString &rawTitle);
 
     /**
-     * @brief Autarke Kapitel- und Episodenanalyse für einen PGC über das TitleItem (vollständig typenentkoppelt).
+     * @brief Analysiert Kapitel und Episoden für eine spezifische Chain.
      */
-    static QList<Episode> analyzeEpisodesForPgc(int discNumber, const TitleItem &titleItem, int pgcNumber);
+    static QList<Episode> analyzeEpisodesForChain(int discNumber, int titleNumber, const DvdChainNode &chain);
+    /**
+     * @brief Findet das dominierende Laufzeit-Cluster (Standard-Episodendauer) ohne starre Min/Max-Grenzen.
+     */
+    static int findDominantDurationSec(const QVector<int> &durations, int toleranceSec = 180);
 
 private:
-    static int selectBestPgcByLanguageChain(const TitleItem &title, const QStringList &languageChain);
+    static int selectBestChainByLanguageChain(const DvdTitleNode &title, const QStringList &languageChain);
 };

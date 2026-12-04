@@ -39,8 +39,13 @@ void DerWaechterImWasser::scanSystemForDrives() {
         if (QFile::exists(devicePath)) {
             DriveManager *manager = new DriveManager(devicePath, this);
             connect(manager, &DriveManager::mediaChanged, this, [this]() { updateActiveDrives(); });
-            connect(manager, &DriveManager::dvdParsed, this, [this, manager](const QString &title, const QVector<TitleItem> &titles) {
-                handleDvdParsed(manager, title, titles);
+
+            connect(manager, &DriveManager::dvdParsed, this, [this, manager](const QString &title) {
+                if (!title.isEmpty()) {
+                    const DvdDiscNode &discTree = manager->dvdReader()->getDiscTree();
+                    Q_UNUSED(discTree);
+                }
+                handleDvdParsed(manager, title);
             });
             m_drives.append(manager);
         }
@@ -52,8 +57,13 @@ void DerWaechterImWasser::scanSystemForDrives() {
         if (GetDriveTypeW(reinterpret_cast<LPCWSTR>(path.utf16())) == DRIVE_CDROM) {
             DriveManager *manager = new DriveManager(path, this);
             connect(manager, &DriveManager::mediaChanged, this, [this]() { updateActiveDrives(); });
-            connect(manager, &DriveManager::dvdParsed, this, [this, manager](const QString &title, const QVector<TitleItem> &titles) {
-                handleDvdParsed(manager, title, titles);
+
+            connect(manager, &DriveManager::dvdParsed, this, [this, manager](const QString &title) {
+                if (!title.isEmpty()) {
+                    const DvdDiscNode &discTree = manager->dvdReader()->getDiscTree();
+                    Q_UNUSED(discTree);
+                }
+                handleDvdParsed(manager, title);
             });
             m_drives.append(manager);
         }
@@ -183,7 +193,10 @@ void DerWaechterImWasser::startRip(const QString &projectName) {
         m_activeRipManagers.append(ripManager);
         emit activeRipManagersChanged();
 
-        // 1. Eventhandler von ripFinished erledigt NUR noch die Übernahme in den Jobmanager
+        //Verbinde das Baum-Signal direkt mit dem MediaJobManager ---
+        connect(ripManager, &RipManager::ripCompletedWithTree,
+                &MediaJobManager::instance(), &MediaJobManager::handleRipCompletedWithTree);
+
         connect(ripManager, &RipManager::ripFinished, this, [=, this](bool success, const QString &msg) {
             qDebug() << qPrintable(tr("[DerWaechterImWasser] Rip-Prozess beendet für Disc %1. Erfolg: %2 (%3)").arg(currentDiscIndex).arg(success).arg(msg));
 
@@ -191,79 +204,6 @@ void DerWaechterImWasser::startRip(const QString &projectName) {
                 auto &jobMgr = MediaJobManager::instance();
                 jobMgr.setDvdName(projectName);
 
-                MediaDisc *addedDisc = jobMgr.addDisc(currentDiscIndex, drive);
-                if (addedDisc) {
-
-                    // --- NEU: Titel setzen und geparste DVD-Daten pushen ---
-                    addedDisc->setDiscTitle(activeTitle);
-
-                    QVector<TitleItem> parsedTitles = drive->dvdReader() ? drive->dvdReader()->getParsedTitles() : QVector<TitleItem>();
-
-                    // Wir lösen onDvdParsed manuell auf der erstellten Disc aus,
-                    // da das Signal vom Laufwerk beim Einlegen bereits vorbei ist!
-                    addedDisc->onDvdParsed(activeTitle, parsedTitles);
-                    // ---------------------------------------------------------
-
-                    bool treatAsSeries = (m_operationMode == 1 || drive->seriesType() > 0);
-
-                    if (treatAsSeries) {
-                        MediaEpisodes *mediaEpisodes = jobMgr.addEpisodes(currentDiscIndex);
-                        if (mediaEpisodes) {
-                            mediaEpisodes->setSeriesName(projectName.isEmpty() ? "Series" : projectName);
-                            mediaEpisodes->sourceDiscId = QString("Disc_%1").arg(currentDiscIndex);
-                            mediaEpisodes->sourceFileName = activeTitle;
-
-                            QVector<DvdAnalyzer::MainFeature> seriesEpisodes;
-
-                            if (drive->seriesType() == 2) {
-                                // Typ-2-Serie: Kapitel als Episoden mappen
-                                for (const auto &title : parsedTitles) {
-                                    for (const auto &pgcItem : title.pgcs) {
-                                        for (const auto &angleItem : pgcItem.angles) {
-                                            for (int i = 0; i < angleItem.chapters.size(); ++i) {
-                                                DvdAnalyzer::MainFeature mf;
-                                                mf.titleNumber = title.titleNumber;
-                                                mf.pgcNumber = pgcItem.pgcNumber;
-
-                                                // HIER KORRIGIERT: Pointer-Zugriff und Funktionsaufruf
-                                                // Prüfen, ob der Pointer gültig ist!
-                                                if (angleItem.chapters[i]) {
-                                                    // Nutze -> und () da es ein Pointer auf eine Methode ist
-                                                    mf.startTime = angleItem.chapters[i]->startTime();
-                                                    // mf.endTime = angleItem.chapters[i]->endTime(); // <-- Falls das nicht existiert, nutze Fallback:
-                                                    mf.endTime = "00:00:00";
-                                                }
-
-                                                seriesEpisodes.append(mf);                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                // Typ-1-Serie
-                                seriesEpisodes = drive->dvdAnalyzer()->findAllSeriesEpisodes(parsedTitles).toVector();
-                                if (seriesEpisodes.isEmpty()) {
-                                    for (const auto &title : parsedTitles) {
-                                        DvdAnalyzer::MainFeature mf;
-                                        mf.titleNumber = title.titleNumber;
-                                        mf.pgcNumber = 1;
-                                        seriesEpisodes.append(mf);
-                                    }
-                                }
-                            }
-
-                            int epNum = 1;
-                            for (const auto &se : seriesEpisodes) {
-
-                                // --- NEU: Echte Zeiten einsetzen (Fallback auf 00:00:00, falls leer) ---
-                                QString sTime = se.startTime.isEmpty() ? "00:00:00" : se.startTime;
-                                QString eTime = se.endTime.isEmpty()   ? "00:00:00" : se.endTime;
-
-                                mediaEpisodes->addEpisode(epNum, tr("Episode %1").arg(epNum), sTime, eTime, 0, 0, se.pgcNumber);
-                                epNum++;
-                            }
-                        }
-                    }
-                }
                 emit discSuccessfullyImported(currentDiscIndex);
             } else {
                 qWarning() << qPrintable(tr("[DerWaechterImWasser] Rip fehlgeschlagen für Disc %1").arg(currentDiscIndex));
@@ -289,9 +229,7 @@ void DerWaechterImWasser::ejectAllDrives() {
     }
 }
 
-void DerWaechterImWasser::handleDvdParsed(DriveManager *drive, const QString &title, const QVector<TitleItem> &titles) {
-    Q_UNUSED(titles);
-
+void DerWaechterImWasser::handleDvdParsed(DriveManager *drive, const QString &title) {
     // 1. Titel merken (nur beim ersten Mal)
     if (!title.isEmpty() && m_pendingMetadataTitle.isEmpty()) {
         m_pendingMetadataTitle = title;

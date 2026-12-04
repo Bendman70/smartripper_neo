@@ -1,10 +1,11 @@
 #pragma once
 
+#include "DvdReader.h"
 #include <QObject>
 #include <QString>
 #include <QElapsedTimer>
 #include <QFuture>
-#include <atomic> // Wichtig für threadsichere Abbruch-Flags
+#include <atomic>
 
 class DriveManager;
 
@@ -26,7 +27,7 @@ class RipManager : public QObject {
 
 public:
     explicit RipManager(DriveManager *driveManager, QObject *parent = nullptr);
-    ~RipManager(); // Expliziter Destruktor zur Verhinderung von Futex-Deadlocks
+    ~RipManager();
 
     RipManager& operator=(const RipManager&) = delete;
 
@@ -54,17 +55,17 @@ signals:
     void writtenFilesModelChanged();
     void statsChanged();
 
+    //Signal bei erfolgreichem Abschluss zur Übergabe des Baums ---
+    void ripCompletedWithTree(bool success, const DvdDiscNode &discTree, int discIndex);
+
     void threadFatalErrorOccurred(const QString &errorMessage);
     void threadDiscErrorOccurred(const QString &errorMessage);
 
 private:
-    qint64 calculateDirectorySize(const QString &path);
-    bool copyDirectoryRecursive(const QString &sourceDir, const QString &targetDir);
-
     DriveManager *m_driveManager = nullptr;
 
     bool m_isRipping = false;
-    std::atomic<bool> m_cancelRequested{false}; // Threadsicheres Abbruch-Flag
+    std::atomic<bool> m_cancelRequested{false};
     qint64 m_bytesRead = 0;
     qint64 m_bytesTotal = 0;
     double m_bytesPerSecond = 0.0;
@@ -77,7 +78,6 @@ private:
     double m_dvdSpeedMultiplier = 0.0;
 
     QElapsedTimer m_timer;
-    qint64 m_lastBytesRead = 0;
     QFuture<void> m_ripFuture;
     QVariantList m_writtenFiles;
 };

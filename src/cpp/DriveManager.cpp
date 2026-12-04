@@ -24,20 +24,22 @@ DriveManager::DriveManager(const QString &devicePath, QObject *parent)
     : QObject(parent), m_physicalDevicePath(devicePath) {
     m_dvdReader = new DvdReader(this);
 
-    connect(m_dvdReader, &DvdReader::dvdParsed, this, [this](const QString &title, const QVector<TitleItem> &titles) {
-        if (!title.isEmpty() && !titles.isEmpty()) {
+    // Verbindung auf den neuen Baum umgestellt
+    connect(m_dvdReader, &DvdReader::discTreeReady, this, [this](const QString &discName) {
+        const DvdDiscNode &discTree = m_dvdReader->getDiscTree();
+        if (!discName.isEmpty() && !discTree.titles.isEmpty()) {
             m_readyToRumble = true;
             m_parseAttempted = true;
-            runAnalysis(titles); // Einmalige Analyse beim Einlesen
-            detectIndexFromTitle(title);
-            qDebug() << qPrintable(tr("[DriveManager] DVD erfolgreich geparst & analysiert. Titel: '%1', Typ: %2, Index: %3").arg(title).arg(m_seriesType).arg(m_discIndex));
+            runAnalysis(discTree); // Analyse auf Basis des neuen Baums
+            detectIndexFromTitle(discName);
+            qDebug() << qPrintable(tr("[DriveManager] DVD erfolgreich geparst & analysiert. Titel: '%1', Typ: %2, Index: %3").arg(discName).arg(m_seriesType).arg(m_discIndex));
         } else {
             m_readyToRumble = false;
             m_parseAttempted = true;
             setDiscIndex(-1);
             qDebug() << qPrintable(tr("[DriveManager] Medium enthält keine gültige DVD-Struktur."));
         }
-        emit dvdParsed(title, titles);
+        emit dvdParsed(discName);
         emit mediaChanged();
     });
 
@@ -96,39 +98,39 @@ DriveManager::DriveManager(const QString &devicePath, QObject *parent)
     m_pollTimer->start();
 }
 
-void DriveManager::runAnalysis(const QVector<TitleItem> &titles) {
-    if (titles.isEmpty()) return;
+void DriveManager::runAnalysis(const DvdDiscNode &discTree) {
+    if (discTree.titles.isEmpty()) return;
 
-    m_detectedMode = m_analyzer.determineOperationMode(titles);
+    m_detectedMode = DvdAnalyzer::determineOperationMode(discTree);
     m_seriesType = 0;
     m_targetFeatures.clear();
 
     if (m_detectedMode == DvdAnalyzer::ModeSeries) {
-        auto eps = m_analyzer.findAllSeriesEpisodes(titles);
+        auto eps = DvdAnalyzer::findAllSeriesEpisodes(discTree);
         if (!eps.isEmpty()) {
-            m_seriesType = 1; // Typ 1: Standard-Serie (separate Episoden-PGCs)
+            m_seriesType = 1; // Typ 1: Standard-Serie (separate Episoden-Chains)
             m_targetFeatures = eps;
             qDebug() << qPrintable(tr("[DriveManager] Analyse-Ergebnis: Typ-1-Serie (Episoden: %1)").arg(eps.size()));
         } else {
             bool isChapterSeries = false;
-            for (const auto &title : titles) {
-                if (m_analyzer.isEpisodicChapterStream(title)) {
+            for (const auto &title : discTree.titles) {
+                if (DvdAnalyzer::isEpisodicChapterStream(title)) {
                     isChapterSeries = true;
                     break;
                 }
             }
             if (isChapterSeries) {
-                m_seriesType = 2; // Typ 2: Kapitelbasiert (wird als Movie gerippt, Kapitel für Metadaten)
-                m_targetFeatures.append(m_analyzer.findBestMainFeature(titles));
+                m_seriesType = 2; // Typ 2: Kapitelbasiert
+                m_targetFeatures.append(DvdAnalyzer::findBestMainFeature(discTree));
                 qDebug() << qPrintable(tr("[DriveManager] Analyse-Ergebnis: Typ-2-Serie (kapitelbasiert)"));
             } else {
                 m_seriesType = 0;
-                m_targetFeatures.append(m_analyzer.findBestMainFeature(titles));
+                m_targetFeatures.append(DvdAnalyzer::findBestMainFeature(discTree));
             }
         }
     } else {
         m_seriesType = 0; // Spielfilm
-        m_targetFeatures.append(m_analyzer.findBestMainFeature(titles));
+        m_targetFeatures.append(DvdAnalyzer::findBestMainFeature(discTree));
         qDebug() << qPrintable(tr("[DriveManager] Analyse-Ergebnis: Spielfilm"));
     }
 }

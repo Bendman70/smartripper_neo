@@ -14,6 +14,9 @@ Rectangle {
     property bool multiSelect: false
     property int indentSize: 18 // Pixel pro Einrückungsebene
     property bool allowEditing: false // Erlaubt das Umbenennen von Einträgen
+    property bool showEpisodeDetails: false // Aktiviert Laufzeitspalte und Vorschaubutton
+
+    signal previewClicked(int discNumber, int episodeNumber)
 
     // Wiederverwendbares Edit-Popup im einheitlichen Cyberpunk-Design
     TronEditPopup {
@@ -21,11 +24,9 @@ Rectangle {
         onSaved: (newText) => {
             if (listView.model && listView.currentIndex >= 0) {
                 var index = listView.currentIndex;
-                // Versucht die entsprechende C++ / QML Model-Methode oder Eigenschaft zu aktualisieren
                 if (typeof listView.model.renameNode === "function") {
                     listView.model.renameNode(index, newText);
                 } else {
-                    // Fallback Direktzugriff
                     var item = listView.model[index];
                     if (item) {
                         item.titleName = newText;
@@ -64,16 +65,17 @@ Rectangle {
             delegate: Rectangle {
                 id: delegateRoot
                 width: listView.width
-                implicitHeight: (model.isVisible !== undefined ? model.isVisible : true) ? 22 : 0
+                implicitHeight: (model.isVisible !== undefined ? model.isVisible : true) ? 24 : 0
                 visible: (model.isVisible !== undefined ? model.isVisible : true)
 
                 color: model.isSelected ? "#1e3a5f" : (mouseArea.containsMouse ? "#162032" : "transparent")
                 radius: 2
                 opacity: (model.isEnabled !== undefined && !model.isEnabled) ? 0.4 : 1.0
 
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: 4 + ((model.indent !== undefined ? model.indent : 0) * root.indentSize)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 4 + ((model.indent !== undefined ? model.indent : 0) * root.indentSize)
+                    anchors.rightMargin: 6
                     spacing: 6
 
                     // Optionale Tron-Checkbox
@@ -81,13 +83,11 @@ Rectangle {
                         id: nodeCheckBox
                         visible: root.showCheckBoxes
                         checked: (model.isChecked !== undefined) ? model.isChecked : (model.isSelected !== undefined ? model.isSelected : false)
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.preferredWidth: visible ? 20 : 0
 
                         indicator: Rectangle {
                             implicitWidth: 14
                             implicitHeight: 14
-                            x: nodeCheckBox.leftPadding
-                            y: parent.height / 2 - height / 2
                             color: "#0c121d"
                             border.color: nodeCheckBox.checked ? "#00ffcc" : "#2f4268"
                             border.width: 1
@@ -117,7 +117,6 @@ Rectangle {
                     Rectangle {
                         width: 12
                         height: 12
-                        anchors.verticalCenter: parent.verticalCenter
                         color: "#1a1a1a"
                         border.color: "#777777"
                         border.width: 1
@@ -147,13 +146,53 @@ Rectangle {
                         visible: !(model.hasChildren) && root.showCheckBoxes
                     }
 
-                    // Textinhalt
+                    // Textinhalt (Titel)
                     Text {
                         text: model.displayText || model.titleName || ""
                         color: model.isSelected ? "#ffffff" : "#00ffcc"
                         font.pixelSize: 11
                         font.family: "Monospace"
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+
+                    // Optional: Zusätzliche Laufzeit-Spalte
+                    Text {
+                        visible: root.showEpisodeDetails
+                        text: (model.startzeit && model.endZeit) ? (model.startzeit + " - " + model.endZeit) : (model.duration || "")
+                        color: "#8fa3bf"
+                        font.pixelSize: 10
+                        font.family: "Monospace"
+                        horizontalAlignment: Text.AlignHCenter
+                        Layout.preferredWidth: 100
+                    }
+
+                    // Optional: Vorschaubutton am rechten Rand
+                    Button {
+                        text: "▶"
+                        Layout.preferredWidth: 26
+                        Layout.preferredHeight: 20
+                        visible: root.showEpisodeDetails && model.episodeNumber !== undefined && model.episodeNumber > 0
+
+                        background: Rectangle {
+                            color: parent.hovered ? "#1e3a5f" : "#0c121d"
+                            border.color: colNeonCyan
+                            border.width: 1
+                            radius: 2
+                        }
+                        contentItem: Text {
+                            text: parent.text
+                            color: colNeonCyan
+                            font.pixelSize: 10
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        onClicked: {
+                            var discNum = model.discNumber !== undefined ? model.discNumber : 1;
+                            var epNum = model.episodeNumber !== undefined ? model.episodeNumber : 0;
+                            root.previewClicked(discNum, epNum);
+                        }
                     }
                 }
 

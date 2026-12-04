@@ -7,7 +7,10 @@
 #include "MediaDisc.h"
 #include "DriveManager.h"
 #include "MediaEpisodes.h"
+#include "DvdReader.h"
 #include "../cpp/metadata/MetadataTypes.h"
+
+class MetadataAggregator;
 
 class MediaJobManager : public QAbstractListModel {
     Q_OBJECT
@@ -17,6 +20,7 @@ class MediaJobManager : public QAbstractListModel {
     Q_PROPERTY(MediaMetadata metadata READ metadata WRITE setMetadata NOTIFY metadataChanged)
     Q_PROPERTY(QList<MediaEpisodes*> mediaEpisodes READ mediaEpisodes NOTIFY mediaEpisodesChanged)
     Q_PROPERTY(int targetSeason READ targetSeason WRITE setTargetSeason NOTIFY targetSeasonChanged)
+    Q_PROPERTY(bool canApplyManualAssignment READ canApplyManualAssignment NOTIFY episodesChanged)
 
 public:
     static MediaJobManager& instance() {
@@ -57,11 +61,15 @@ public:
     Q_INVOKABLE void setRipJobSelected(int discNumber, int titleIndex, int chainIndex, bool selected);
     Q_INVOKABLE void setEpisodeSelectedStatus(int discNumber, int episodeNumber, bool selected);
 
-    Q_INVOKABLE void enrichAndAssignEpisodesForTargetSeason(); // NEU: Episoden-Zuordnung & Abgleich
+    Q_INVOKABLE void enrichAndAssignEpisodesForTargetSeason(); // Episoden-Zuordnung & Abgleich
 
     Q_INVOKABLE QString exportStateToXml() const;
     Q_INVOKABLE bool importStateFromXml(const QString &xmlContent);
     Q_INVOKABLE bool allJobsDone() const;
+
+    Q_INVOKABLE bool canApplyManualAssignment() const;
+    Q_INVOKABLE void applyManualEpisodeSelection();
+    Q_INVOKABLE QVariantMap getPreviewInfo(int discNumber, int episodeNumber) const;
 
     QList<MediaDisc*> discs() const { return m_discs; }
     int activeDiscIndex() const { return m_activeDiscIndex; }
@@ -75,6 +83,13 @@ public:
 
     int targetSeason() const { return m_targetSeason; }
     void setTargetSeason(int season);
+
+    void setMetadataAggregator(MetadataAggregator *aggregator) { m_metadataAggregator = aggregator; }
+    MetadataAggregator* metadataAggregator() const { return m_metadataAggregator; }
+
+public slots:
+    // --- Empfängt den Baum nach erfolgreichem Rip vom RipManager ---
+    void handleRipCompletedWithTree(bool success, const DvdDiscNode &discTree, int discIndex);
 
 signals:
     void discsChanged();
@@ -95,6 +110,7 @@ private:
     QString m_dvdName;
     MediaMetadata m_metadata;
     int m_targetSeason = 1; // Standardmäßig Staffel 1
+    MetadataAggregator *m_metadataAggregator = nullptr;
 };
 
 #endif // MEDIAJOBMANAGER_H

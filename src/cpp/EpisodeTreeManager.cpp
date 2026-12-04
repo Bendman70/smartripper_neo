@@ -1,6 +1,7 @@
 #include "EpisodeTreeManager.h"
 #include "MediaJobManager.h"
 #include "MediaDisc.h"
+#include "RipJob.h"
 #include "MediaEpisodes.h"
 #include <QDebug>
 #include <algorithm>
@@ -124,8 +125,8 @@ void EpisodeTreeManager::rebuildFromJobManager() {
     });
 
     for (auto *container : sortedContainers) {
-        // Finde die Jobs der korrespondierenden Disc, um exportedToTs zu prüfen
-        QVector<RipJobItem> discJobs;
+        // Finde die Rip-Jobs der korrespondierenden Disc, um isExportedToTs zu prüfen
+        QList<RipJob*> discJobs;
         for (auto *discObj : discs) {
             auto *disc = qobject_cast<MediaDisc*>(discObj);
             if (disc && disc->discIndex() == container->discNumber()) {
@@ -139,9 +140,9 @@ void EpisodeTreeManager::rebuildFromJobManager() {
         for (const auto &ep : container->episodes()) {
             bool isExportedPgc = false;
 
-            for (const auto &job : discJobs) {
-                if (job.titleIndex == ep.sourceTitleNumber && job.chainIndex == ep.sourcePgcNumber) {
-                    isExportedPgc = job.exportedToTs;
+            for (RipJob *job : discJobs) {
+                if (job && job->titleIndex() == ep.sourceTitleNumber && job->chainIndex() == ep.sourcePgcNumber) {
+                    isExportedPgc = job->isExportedToTs();
                     break;
                 }
             }

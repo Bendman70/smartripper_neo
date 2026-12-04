@@ -53,13 +53,6 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     /**
-     * @brief Öffnet und parst eine DVD direkt über den Pfad.
-     * @param devicePath Pfad zum Laufwerk oder Medium.
-     * @return true bei Erfolg, ansonsten false.
-     */
-    Q_INVOKABLE bool openAndParseDvd(const QString &devicePath);
-
-    /**
      * @brief Fügt einen bestimmten Titel als Job hinzu.
      * @param titleIndex Index des Titels.
      * @param angleIndex Index des Angles (Standard: 1).
