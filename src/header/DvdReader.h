@@ -1,12 +1,14 @@
 #pragma once
 
 #include <QObject>
+#include <QRecursiveMutex>
 #include <QString>
 #include <QVector>
 #include <dvdread/dvd_reader.h>
 #include <dvdread/ifo_types.h>
 
 #include "ChapterItem.h"
+#include "DvdNativeValidation.h"
 
 // ============================================================================
 // STREAM-ATTRIBUTE (Hängen direkt an der Chain / PGC)
@@ -40,11 +42,6 @@ struct SubtitleStreamInfo {
     char languageCode[2] = {0, 0};
     QString language = "und";    // ISO-Sprachcode (z.B. "de", "en")
     int delayMs = 0;             // Subtitle-Delay in ms
-};
-
-struct CellSectorRange {
-    quint32 firstSector = 0;
-    quint32 lastSector = 0;
 };
 
 // ============================================================================
@@ -90,6 +87,7 @@ struct DvdChainNode {
     // Kapitel und Angles dieser Chain
     QVector<DvdChapterNode> chapters;
     QVector<DvdAngleNode> angles;
+    bool hasInvalidSectorRanges = false;
 };
 
 struct DvdTitleNode {
@@ -147,6 +145,7 @@ public:
 
     // --- Baum-Getter (1-basierte Nummerierung) ---
     const DvdDiscNode& getDiscTree() const { return m_discTree; }
+    DvdDiscNode snapshotDiscTree() const;
     QString getDiscName() const { return m_discTree.discName; }
 
     QVector<int> getTitleNumbers() const;
@@ -185,6 +184,7 @@ signals:
     void appendToConsole(const QString &message);
 
 private:
+    mutable QRecursiveMutex m_treeMutex;
     DvdDiscNode m_discTree;
 
     QString m_dvdTitle;
@@ -196,3 +196,5 @@ private:
     QString convertLanguageCode(const char langCode[2]) const;
     bool checkHardcoreForVts(ifo_handle_t *vts_ifo) const;
 };
+
+Q_DECLARE_METATYPE(DvdDiscNode)

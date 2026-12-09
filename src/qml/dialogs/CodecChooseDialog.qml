@@ -19,6 +19,9 @@ TronDialog {
     property string currentStreamId: (backend && backend.activeStreamId) ? backend.activeStreamId : ""
 
     property var availableCodecs: (backend && backend.availableCodecs) ? backend.availableCodecs : []
+    property int selectedCodecIndex: 0
+    property int selectedPresetIndex: 0
+    property string selectedPreset: ""
     property var codecNames: {
         var names = [];
         for (var i = 0; i < availableCodecs.length; i++) {
@@ -30,14 +33,32 @@ TronDialog {
     onStreamTypeChanged: updateCodecs()
     onOpened: updateCodecs()
 
+    function syncSelectedPreset() {
+        if (selectedCodecIndex >= 0 && selectedCodecIndex < availableCodecs.length) {
+            var presets = availableCodecs[selectedCodecIndex]["presets"];
+            if (presets !== undefined && selectedPresetIndex >= 0 && selectedPresetIndex < presets.length) {
+                selectedPreset = presets[selectedPresetIndex];
+                return;
+            }
+        }
+        selectedPreset = "";
+    }
+
     function updateCodecs() {
         if (backend) {
             backend.prepareCodecOptionsForActiveStream();
         }
-        if (codecCombo) {
-            codecCombo.currentIndex = 0;
-        }
+        selectedCodecIndex = 0;
+        selectedPresetIndex = 0;
+        syncSelectedPreset();
     }
+
+    onSelectedCodecIndexChanged: {
+        selectedPresetIndex = 0;
+        syncSelectedPreset();
+    }
+    onSelectedPresetIndexChanged: syncSelectedPreset()
+    onAvailableCodecsChanged: syncSelectedPreset()
 
     contentComponent: ColumnLayout {
         width: parent.width
@@ -66,6 +87,10 @@ TronDialog {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
                 model: codecNames
+                currentIndex: codecDialog.selectedCodecIndex
+                onActivated: (index) => {
+                    codecDialog.selectedCodecIndex = index;
+                }
 
                 background: Rectangle {
                     color: "#10141e"
@@ -146,12 +171,17 @@ TronDialog {
                 id: presetCombo
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
+                currentIndex: codecDialog.selectedPresetIndex
                 model: {
-                    if (codecCombo.currentIndex >= 0 && codecCombo.currentIndex < availableCodecs.length) {
-                        var selectedItem = availableCodecs[codecCombo.currentIndex];
+                    if (codecDialog.selectedCodecIndex >= 0 && codecDialog.selectedCodecIndex < availableCodecs.length) {
+                        var selectedItem = availableCodecs[codecDialog.selectedCodecIndex];
                         return selectedItem["presets"] !== undefined ? selectedItem["presets"] : [];
                     }
                     return [];
+                }
+                onActivated: (index) => {
+                    codecDialog.selectedPresetIndex = index;
+                    codecDialog.selectedPreset = currentText;
                 }
 
                 background: Rectangle {
@@ -222,10 +252,9 @@ TronDialog {
 
     onOkClicked: {
         var selectedCodecId = "";
-        if (codecCombo.currentIndex >= 0 && codecCombo.currentIndex < availableCodecs.length) {
-            selectedCodecId = availableCodecs[codecCombo.currentIndex]["id"];
+        if (selectedCodecIndex >= 0 && selectedCodecIndex < availableCodecs.length) {
+            selectedCodecId = availableCodecs[selectedCodecIndex]["id"];
         }
-        var selectedPreset = presetCombo.currentText;
 
         if (backend) {
             backend.saveCodecConfiguration(currentStreamId, selectedCodecId, selectedPreset);

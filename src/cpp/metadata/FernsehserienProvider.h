@@ -16,6 +16,9 @@ public:
 private slots:
     void onReplyFinished(QNetworkReply *reply);
 
+protected:
+    void resetSearchState() override;
+
 private:
     QNetworkAccessManager *m_manager;
     enum ParseState {

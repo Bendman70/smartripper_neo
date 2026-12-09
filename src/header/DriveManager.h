@@ -26,6 +26,7 @@ public:
     DriveManager& operator=(const DriveManager&) = delete;
 
     DvdReader* dvdReader() const { return m_dvdReader; }
+    DvdDiscNode snapshotDiscTree() const;
     DvdAnalyzer* dvdAnalyzer() { return &m_analyzer; }
     DvdAnalyzer::OperationMode detectedMode() const { return m_detectedMode; }
     int seriesType() const { return m_seriesType; }

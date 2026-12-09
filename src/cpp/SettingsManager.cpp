@@ -6,33 +6,230 @@
 #include <QSqlRecord>
 #include <QCoreApplication>
 #include <QFile>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QThread>
+#include <QUuid>
+#include <QSettings>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
+#include <QSet>
 
-SettingsManager::SettingsManager(QObject *parent) : QObject(parent) {
+namespace {
+QMutex g_databasePathMutex;
+QString g_databasePathOverride;
+QMutex g_secretPathMutex;
+QString g_secretPathOverride;
+const QString kMaskedSecret = QStringLiteral("********");
+}
+
+void SettingsManager::setDatabasePathOverride(const QString &path)
+{
+    QMutexLocker locker(&g_databasePathMutex);
+    g_databasePathOverride = path;
+}
+
+QString SettingsManager::databasePathOverride()
+{
+    QMutexLocker locker(&g_databasePathMutex);
+    return g_databasePathOverride;
+}
+
+void SettingsManager::setSecretConfigPathOverride(const QString &path)
+{
+    QMutexLocker locker(&g_secretPathMutex);
+    g_secretPathOverride = path;
+}
+
+QString SettingsManager::secretConfigPathOverride()
+{
+    QMutexLocker locker(&g_secretPathMutex);
+    return g_secretPathOverride;
+}
+
+bool SettingsManager::isSecretKey(const QString &settingKey)
+{
+    static const QSet<QString> secretKeys = {
+        QStringLiteral("tmdb_api_key"),
+        QStringLiteral("tmdb_api_token"),
+        QStringLiteral("ai_api_key"),
+        QStringLiteral("omdb_api_key")
+    };
+    return secretKeys.contains(settingKey);
+}
+
+bool SettingsManager::isSecretSetting(const QString &categoryKey, const QString &settingKey)
+{
+    Q_UNUSED(categoryKey)
+    return isSecretKey(settingKey);
+}
+
+QString SettingsManager::maskedSecretValue()
+{
+    return kMaskedSecret;
+}
+
+QString SettingsManager::secretConfigPath()
+{
+    const QString overridePath = secretConfigPathOverride();
+    if (!overridePath.isEmpty()) {
+        return overridePath;
+    }
+
+    const QString testDatabase = databasePathOverride();
+    if (!testDatabase.isEmpty()) {
+        return QFileInfo(testDatabase).absolutePath() + QStringLiteral("/smartripper-test-secrets.ini");
+    }
+
+    QString configDir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    if (configDir.isEmpty()) {
+        configDir = QDir::homePath() + QStringLiteral("/.config/Smartripper_Neo");
+    }
+    return QDir(configDir).filePath(QStringLiteral("secrets.ini"));
+}
+
+QString SettingsManager::runtimeSecretValue(const QString &settingKey)
+{
+    if (!isSecretKey(settingKey)) {
+        return QString();
+    }
+
+    const QString upperKey = settingKey.toUpper();
+    const QStringList environmentNames = {
+        QStringLiteral("SMARTRIPPER_") + upperKey,
+        upperKey
+    };
+    for (const QString &name : environmentNames) {
+        if (qEnvironmentVariableIsSet(name.toUtf8().constData())) {
+            return qEnvironmentVariable(name.toUtf8().constData());
+        }
+    }
+
+    QSettings secretStore(secretConfigPath(), QSettings::IniFormat);
+    return secretStore.value(QStringLiteral("src/") + settingKey).toString();
+}
+
+bool SettingsManager::storeRuntimeSecret(const QString &settingKey, const QString &value)
+{
+    if (!isSecretKey(settingKey)) {
+        return false;
+    }
+
+    const QString path = secretConfigPath();
+    const QFileInfo info(path);
+    if (!QDir().mkpath(info.absolutePath())) {
+        qWarning() << "SettingsManager: Konnte Secret-Verzeichnis nicht erstellen:" << info.absolutePath();
+        return false;
+    }
+
+    QSettings secretStore(path, QSettings::IniFormat);
+    const QString key = QStringLiteral("src/") + settingKey;
+    if (value.isEmpty()) {
+        secretStore.remove(key);
+    } else {
+        secretStore.setValue(key, value);
+    }
+    secretStore.sync();
+
+    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    return secretStore.status() == QSettings::NoError;
+}
+
+SettingsManager::SettingsManager(QObject *parent) : QObject(parent)
+{
+    m_ownerThread = QThread::currentThread();
+
     m_db = QSqlDatabase::contains("qt_sql_default_connection")
     ? QSqlDatabase::database("qt_sql_default_connection")
     : QSqlDatabase::addDatabase("QSQLITE");
 
     if (!m_db.isOpen()) {
-        QString dbPath;
+        QString dbPath = databasePathOverride();
 
+        if (dbPath.isEmpty()) {
 #ifdef SOURCE_DIR
-        dbPath = QString(SOURCE_DIR) + "/assets/database/settings.db";
+            dbPath = QString(SOURCE_DIR) + "/assets/database/settings.db";
 #else
-        dbPath = QCoreApplication::applicationDirPath() + "/settings.db";
+            dbPath = QCoreApplication::applicationDirPath() + "/settings.db";
 #endif
+        }
 
         if (!QFile::exists(dbPath)) {
             dbPath = "settings.db";
         }
 
-        m_db.setDatabaseName(dbPath);
+        m_databasePath = dbPath;
+        m_db.setDatabaseName(m_databasePath);
+        m_db.setConnectOptions("QSQLITE_BUSY_TIMEOUT=5000");
 
         if (!m_db.open()) {
-            qDebug() << qPrintable(tr("FEHLER: Konnte SQLite-Datenbank nicht öffnen unter: %1").arg(dbPath));
+            qDebug() << qPrintable(tr("FEHLER: Konnte SQLite-Datenbank nicht öffnen unter: %1").arg(m_databasePath));
             qDebug() << "QSqlError:" << m_db.lastError().text();
         } else {
-            qDebug() << qPrintable(tr(">>> Datenbank erfolgreich verbunden: %1").arg(dbPath));
+            qDebug() << qPrintable(tr(">>> Datenbank erfolgreich verbunden: %1").arg(m_databasePath));
         }
+    } else {
+        m_databasePath = m_db.databaseName();
+    }
+}
+
+QSqlDatabase SettingsManager::databaseForCurrentThread() const
+{
+    if (QThread::currentThread() == m_ownerThread) {
+        return m_db;
+    }
+
+    struct ThreadConnection {
+        QSqlDatabase database;
+        QString connectionName;
+
+        ~ThreadConnection() {
+            if (!connectionName.isEmpty() && QCoreApplication::instance()) {
+                database.close();
+                database = QSqlDatabase();
+                QSqlDatabase::removeDatabase(connectionName);
+            }
+        }
+    };
+
+    static thread_local ThreadConnection threadConnection;
+
+    if (!threadConnection.database.isValid()) {
+        threadConnection.connectionName = QStringLiteral("smartripper_settings_%1")
+                                              .arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
+        threadConnection.database = QSqlDatabase::addDatabase("QSQLITE", threadConnection.connectionName);
+        threadConnection.database.setDatabaseName(m_databasePath);
+        threadConnection.database.setConnectOptions("QSQLITE_BUSY_TIMEOUT=5000");
+
+        if (!threadConnection.database.open()) {
+            qWarning() << "SettingsManager: Konnte Thread-Verbindung nicht öffnen:"
+                       << threadConnection.database.lastError().text();
+        }
+    }
+
+    return threadConnection.database;
+}
+
+void SettingsManager::emitSettingsChanged()
+{
+    if (QThread::currentThread() == m_ownerThread) {
+        emit settingsChanged();
+    } else {
+        QMetaObject::invokeMethod(this, [this]() {
+            emit settingsChanged();
+        }, Qt::QueuedConnection);
+    }
+}
+
+void SettingsManager::emitCategoriesChanged()
+{
+    if (QThread::currentThread() == m_ownerThread) {
+        emit categoriesChanged();
+    } else {
+        QMetaObject::invokeMethod(this, [this]() {
+            emit categoriesChanged();
+        }, Qt::QueuedConnection);
     }
 }
 
@@ -58,11 +255,16 @@ QVariant SettingsManager::convertToTypedVariant(const QVariant &rawValue, const 
 }
 
 QVariant SettingsManager::getSetting(const QString &categoryKey, const QString &settingKey) {
-    if (!m_db.isOpen()) {
+    if (isSecretSetting(categoryKey, settingKey)) {
+        return runtimeSecretValue(settingKey);
+    }
+
+    QSqlDatabase db = databaseForCurrentThread();
+    if (!db.isOpen()) {
         return QVariant();
     }
 
-    QSqlQuery query(m_db);
+    QSqlQuery query(db);
 
     if (!settingKey.isEmpty() && !categoryKey.isEmpty()) {
         query.prepare("SELECT value, dataType FROM settings WHERE categoryKey = ? AND settingKey = ?");
@@ -103,7 +305,8 @@ QVariantList SettingsManager::fetchChain(const QString &baseQuery, const QString
         SELECT id, key, description, category_key, setting_key, ui_path, value, data_type, prev_item_id FROM chain;
     )").arg(innerQuery);
 
-    QSqlQuery q(m_db);
+    QSqlDatabase db = databaseForCurrentThread();
+    QSqlQuery q(db);
     if (q.exec(sql)) {
         while (q.next()) {
             QVariantMap map;
@@ -126,6 +329,16 @@ QVariantList SettingsManager::fetchChain(const QString &baseQuery, const QString
             }
 
             map["prev_item_id"] = q.value("prev_item_id");
+
+            const QString settingKey = map.value(QStringLiteral("settingKey")).toString();
+            const QString categoryKey = map.value(QStringLiteral("categoryKey")).toString();
+            if (isSecretSetting(categoryKey, settingKey)) {
+                const bool configured = !runtimeSecretValue(settingKey).isEmpty();
+                map[QStringLiteral("isSecret")] = true;
+                map[QStringLiteral("hasValue")] = configured;
+                map[QStringLiteral("value")] = configured ? maskedSecretValue() : QString();
+            }
+
             list.append(map);
         }
     } else {
@@ -149,13 +362,21 @@ QVariantList SettingsManager::getSettingsByCategory(const QString &categoryKey) 
 }
 
 void SettingsManager::setSetting(const QString &categoryKey, const QString &settingKey, const QVariant &value) {
-    if (!m_db.isOpen()) {
+    if (isSecretSetting(categoryKey, settingKey)) {
+        if (storeRuntimeSecret(settingKey, value.toString())) {
+            emitSettingsChanged();
+        }
+        return;
+    }
+
+    QSqlDatabase db = databaseForCurrentThread();
+    if (!db.isOpen()) {
         qWarning() << qPrintable(tr("Datenbank ist nicht geöffnet!"));
         return;
     }
 
     // Ermittle den definierten dataType aus der Datenbank für diese Einstellung
-    QSqlQuery typeQuery(m_db);
+    QSqlQuery typeQuery(db);
     typeQuery.prepare("SELECT dataType FROM settings WHERE categoryKey = :cat AND settingKey = :key");
     typeQuery.bindValue(":cat", categoryKey);
     typeQuery.bindValue(":key", settingKey);
@@ -174,7 +395,7 @@ void SettingsManager::setSetting(const QString &categoryKey, const QString &sett
         stringVal = value.toString();
     }
 
-    QSqlQuery q(m_db);
+    QSqlQuery q(db);
     q.prepare("UPDATE settings SET value = :val WHERE categoryKey = :cat AND settingKey = :key");
     q.bindValue(":val", stringVal);
     q.bindValue(":cat", categoryKey);
@@ -183,63 +404,73 @@ void SettingsManager::setSetting(const QString &categoryKey, const QString &sett
     if (!q.exec()) {
         qWarning() << "setSetting failed:" << q.lastError().text();
     } else {
-        emit settingsChanged();
+        emitSettingsChanged();
     }
 }
 
 void SettingsManager::moveItemInChain(const QString &tableName, int id, bool moveUp, const QString &categoryKey) {
     // (Unverändert, verschiebt Elemente in der Kette)
-    if (!m_db.isOpen()) return;
+    if (!databaseForCurrentThread().isOpen()) return;
     // ...
 }
 
 void SettingsManager::moveSettingUp(int id) {
     QString catKey;
-    QSqlQuery q(m_db);
+    QSqlDatabase db = databaseForCurrentThread();
+    QSqlQuery q(db);
     q.prepare("SELECT categoryKey FROM settings WHERE id = :id");
     q.bindValue(":id", id);
     if (q.exec() && q.next()) {
         catKey = q.value(0).toString();
     }
     moveItemInChain("settings", id, true, catKey);
-    emit settingsChanged();
+    emitSettingsChanged();
 }
 
 void SettingsManager::moveSettingDown(int id) {
     QString catKey;
-    QSqlQuery q(m_db);
+    QSqlDatabase db = databaseForCurrentThread();
+    QSqlQuery q(db);
     q.prepare("SELECT categoryKey FROM settings WHERE id = :id");
     q.bindValue(":id", id);
     if (q.exec() && q.next()) {
         catKey = q.value(0).toString();
     }
     moveItemInChain("settings", id, false, catKey);
-    emit settingsChanged();
+    emitSettingsChanged();
 }
 
 void SettingsManager::moveCategoryUp(int id) {
     moveItemInChain("categories", id, true, QString());
-    emit categoriesChanged();
+    emitCategoriesChanged();
 }
 
 void SettingsManager::moveCategoryDown(int id) {
     moveItemInChain("categories", id, false, QString());
-    emit categoriesChanged();
+    emitCategoriesChanged();
 }
 
 void SettingsManager::saveSetting(const QString &key, const QString &value, const QString &categoryKey, const QString &description, const QString &uiPath, const QString &dataType) {
+    if (isSecretSetting(categoryKey, key)) {
+        if (storeRuntimeSecret(key, value)) {
+            emitSettingsChanged();
+        }
+        return;
+    }
+
     QString cleanType = "string";
     QStringList allowedTypes = {"string", "int", "bool", "double", "optionset"};
     if (allowedTypes.contains(dataType)) {
         cleanType = dataType;
     }
 
-    if (!m_db.isOpen()) {
+    QSqlDatabase db = databaseForCurrentThread();
+    if (!db.isOpen()) {
         qWarning() << qPrintable(tr("Datenbank ist nicht geöffnet!"));
         return;
     }
 
-    QSqlQuery q(m_db);
+    QSqlQuery q(db);
     q.prepare(R"(
         INSERT INTO settings (settingKey, categoryKey, description, uiPath, value, dataType)
         VALUES (:key, :category, :desc, :uiPath, :val, :dtype)
@@ -261,6 +492,6 @@ void SettingsManager::saveSetting(const QString &key, const QString &value, cons
     if (!q.exec()) {
         qWarning() << "Fehler beim Speichern des Settings:" << q.lastError().text();
     } else {
-        emit settingsChanged();
+        emitSettingsChanged();
     }
 }

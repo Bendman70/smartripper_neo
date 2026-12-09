@@ -16,6 +16,7 @@ AiMetadataProvider::AiMetadataProvider(QObject *parent)
 }
 
 void AiMetadataProvider::search(const QString &rawQuery, bool isSeries) {
+    const quint64 generation = searchGeneration();
     m_isSeriesMode = isSeries;
     m_currentRawQuery = rawQuery;
     m_retryCount = 0;
@@ -26,7 +27,7 @@ void AiMetadataProvider::search(const QString &rawQuery, bool isSeries) {
 
     if (baseUrl.isEmpty() || apiKey.isEmpty()) {
         qDebug() << "[AiMetadataProvider] AI-API-URL oder API-Key nicht hinterlegt. Nutze lokalen Fallback.";
-        processLocalHeuristic(rawQuery);
+        processLocalHeuristic(rawQuery, generation);
         return;
     }
 
@@ -72,10 +73,18 @@ void AiMetadataProvider::search(const QString &rawQuery, bool isSeries) {
 
     jsonBody["input"] = promptText;
 
-    executePostRequest(url, QJsonDocument(jsonBody).toJson());
+    executePostRequest(url, QJsonDocument(jsonBody).toJson(), generation);
 }
 
-void AiMetadataProvider::executePostRequest(const QUrl &url, const QByteArray &jsonData) {
+void AiMetadataProvider::resetSearchState() {
+    m_currentRawQuery.clear();
+    m_retryCount = 0;
+}
+
+void AiMetadataProvider::executePostRequest(const QUrl &url, const QByteArray &jsonData, quint64 generation) {
+    if (!isCurrentSearch(generation)) {
+        return;
+    }
     QString apiKey = SettingsManager::instance()->getSetting("src", "ai_api_key").toString().trimmed();
 
     QNetworkRequest request = createRequest(url);
@@ -88,13 +97,17 @@ void AiMetadataProvider::executePostRequest(const QUrl &url, const QByteArray &j
     request.setRawHeader("Api-Revision", "2026-05-20");
 
     QNetworkReply *reply = m_manager->post(request, jsonData);
+    trackReply(reply, generation);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         onAiResponseFinished(reply);
     });
 }
 
-void AiMetadataProvider::processLocalHeuristic(const QString &rawQuery) {
+void AiMetadataProvider::processLocalHeuristic(const QString &rawQuery, quint64 generation) {
+    if (!isCurrentSearch(generation)) {
+        return;
+    }
     QString cleanedTitle = DvdAnalyzer::cleanMediaTitle(rawQuery);
 
     MediaMetadata masterMeta;
@@ -102,10 +115,16 @@ void AiMetadataProvider::processLocalHeuristic(const QString &rawQuery) {
     masterMeta.title = cleanedTitle.isEmpty() ? rawQuery : cleanedTitle;
     masterMeta.isSeries = m_isSeriesMode;
 
-    emit resultReady(masterMeta);
+    publishResult(masterMeta, generation);
 }
 
 void AiMetadataProvider::onAiResponseFinished(QNetworkReply *reply) {
+    if (!isReplyCurrent(reply)) {
+        if (reply) reply->deleteLater();
+        return;
+    }
+    const quint64 generation = generationForReply(reply);
+
     // HTTP-Statuscode prüfen (wichtig für 503 / 429 Erfassung)
     int httpStatusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
@@ -145,14 +164,14 @@ void AiMetadataProvider::onAiResponseFinished(QNetworkReply *reply) {
             jsonBody["input"] = promptText;
             QByteArray payload = QJsonDocument(jsonBody).toJson();
 
-            QTimer::singleShot(delayMs, this, [this, url, payload]() {
-                executePostRequest(url, payload);
+            QTimer::singleShot(delayMs, this, [this, url, payload, generation]() {
+                executePostRequest(url, payload, generation);
             });
             return;
         }
 
         qWarning() << "[AiMetadataProvider] API-Fehler beim KI-Dienst:" << errStr << "(Status:" << httpStatusCode << "). Fange mit lokalem Fallback ab.";
-        processLocalHeuristic(m_currentRawQuery);
+        processLocalHeuristic(m_currentRawQuery, generation);
         return;
     }
 
@@ -198,7 +217,7 @@ void AiMetadataProvider::onAiResponseFinished(QNetworkReply *reply) {
 
     if (extractedTitle.isEmpty()) {
         qWarning() << "[AiMetadataProvider] Konnte Titel nicht aus KI-Antwort extrahieren. Nutze lokalen Fallback.";
-        processLocalHeuristic(m_currentRawQuery);
+        processLocalHeuristic(m_currentRawQuery, generation);
         return;
     }
 
@@ -209,7 +228,7 @@ void AiMetadataProvider::onAiResponseFinished(QNetworkReply *reply) {
     masterMeta.isSeries = m_isSeriesMode;
 
     qDebug() << "[AiMetadataProvider] KI-Ergebnis erfolgreich extrahiert - Titel:" << extractedTitle << "Jahr:" << extractedYear;
-    emit resultReady(masterMeta);
+    publishResult(masterMeta, generation);
 }
 
 // Automatische Registrierung für die Factory

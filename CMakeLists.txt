@@ -1,15 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
 project(Smartripper_Neo VERSION 0.1 LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(PkgConfig REQUIRED)
 # 1. Quick und Concurrent hier explizit hinzufügen
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core Gui Widgets Sql Concurrent)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core Gui Widgets Sql Concurrent Network Test)
+
+include(CTest)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
 pkg_check_modules(DVDREAD REQUIRED dvdread)
+pkg_check_modules(AVFILTER REQUIRED IMPORTED_TARGET libavfilter)
 
 # 1. Alle C++ Quellen und Header zentral im Haupt-Target definieren (inkl. WindowController)
 qt_add_executable(appSmartripper_Neo
@@ -52,6 +57,8 @@ qt_add_qml_module(appSmartripper_Neo
         src/header/CodecManager.h
         src/cpp/DvdReader.cpp
         src/header/DvdReader.h
+        src/cpp/DvdNativeValidation.cpp
+        src/header/DvdNativeValidation.h
         src/header/Backend.h
         src/cpp/Backend.cpp
         src/header/FilterManager.h
@@ -95,6 +102,11 @@ qt_add_qml_module(appSmartripper_Neo
         SOURCES src/cpp/system/CinnamonSystemIntegration.h
         SOURCES src/cpp/system/CinnamonSystemIntegration.cpp
         SOURCES src/cpp/system/SystemIntegration.cpp
+        SOURCES src/cpp/system/SystemCommandRunner.h
+        SOURCES src/cpp/system/QProcessSystemCommandRunner.h
+        SOURCES src/cpp/system/QProcessSystemCommandRunner.cpp
+        SOURCES src/cpp/system/AutomountOpenGuard.h
+        SOURCES src/cpp/system/AutomountOpenGuard.cpp
         SOURCES src/cpp/system/WindowsSystemIntegration.h
         SOURCES src/cpp/system/WindowsSystemIntegration.cpp
         SOURCES src/cpp/system/KdeSystemIntegration.h
@@ -174,7 +186,9 @@ target_link_libraries(appSmartripper_Neo PRIVATE
     Qt6::Widgets
     Qt6::Sql
     Qt6::Concurrent
-    avfilter
+    Qt6::Network
+    Qt6::QuickControls2
+    PkgConfig::AVFILTER
     ${DVDREAD_LIBRARIES}
 )
 
@@ -183,3 +197,7 @@ install(TARGETS appSmartripper_Neo
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

@@ -10,6 +10,8 @@ FernsehserienProvider::FernsehserienProvider(QObject *parent)
 }
 
 void FernsehserienProvider::search(const QString &query, bool isSeries) {
+    m_isCurrentSeries = isSeries;
+    const quint64 generation = searchGeneration();
     m_currentState = StateSearch;
     m_currentSearchQuery = query;
     QUrl url("https://www.fernsehserien.de/suche/" + QUrl::toPercentEncoding(query));
@@ -22,15 +24,28 @@ void FernsehserienProvider::search(const QString &query, bool isSeries) {
     request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
 
     QNetworkReply *reply = m_manager->get(request);
+    trackReply(reply, generation);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         onReplyFinished(reply);
     });
 }
 
+void FernsehserienProvider::resetSearchState() {
+    m_currentState = StateSearch;
+    m_cachedMeta = MediaMetadata();
+    m_currentSearchQuery.clear();
+}
+
 void FernsehserienProvider::onReplyFinished(QNetworkReply *reply) {
+    if (!isReplyCurrent(reply)) {
+        if (reply) reply->deleteLater();
+        return;
+    }
+    const quint64 generation = generationForReply(reply);
+
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[FernsehserienProvider] NETZWERKFEHLER:" << reply->errorString();
-        emit errorOccurred(reply->errorString());
+        publishError(reply->errorString(), generation);
         reply->deleteLater();
         return;
     }
@@ -93,6 +108,7 @@ void FernsehserienProvider::onReplyFinished(QNetworkReply *reply) {
             request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
 
             QNetworkReply *detailReply = m_manager->get(request);
+            trackReply(detailReply, generation);
             connect(detailReply, &QNetworkReply::finished, this, [this, detailReply]() {
                 onReplyFinished(detailReply);
             });
@@ -164,6 +180,7 @@ void FernsehserienProvider::onReplyFinished(QNetworkReply *reply) {
             request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
 
             QNetworkReply *epReply = m_manager->get(request);
+            trackReply(epReply, generation);
             connect(epReply, &QNetworkReply::finished, this, [this, epReply]() {
                 onReplyFinished(epReply);
             });
@@ -171,7 +188,7 @@ void FernsehserienProvider::onReplyFinished(QNetworkReply *reply) {
         } else {
             m_cachedMeta.isSeries = false;
             qDebug() << "[FernsehserienProvider] Kein Episodenguide -> Behandle als Film/Einzelsendung.";
-            emit resultReady(m_cachedMeta);
+            publishResult(m_cachedMeta, generation);
             return;
         }
     }
@@ -249,11 +266,11 @@ void FernsehserienProvider::onReplyFinished(QNetworkReply *reply) {
         }
         qDebug() << "[FernsehserienProvider] ----------------------------------------------";
 
-        emit resultReady(res);
+        publishResult(res, generation);
         return;
     }
 
-    emit resultReady(m_cachedMeta);
+    publishResult(m_cachedMeta, generation);
 }
 
 REGISTER_METADATA_PROVIDER(FernsehserienProvider)

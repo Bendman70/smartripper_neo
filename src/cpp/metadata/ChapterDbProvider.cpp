@@ -13,6 +13,8 @@ ChapterDbProvider::ChapterDbProvider(QObject *parent)
 }
 
 void ChapterDbProvider::search(const QString &query, bool isSeries) {
+    m_isCurrentSeries = isSeries;
+    const quint64 generation = searchGeneration();
     qDebug() << "[ChapterDbProvider] Starte Suche für:" << query;
 
     // Beispiel-URL für ChapterDB
@@ -27,6 +29,7 @@ void ChapterDbProvider::search(const QString &query, bool isSeries) {
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
     QNetworkReply *reply = m_manager->get(request);
+    trackReply(reply, generation);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         onNetworkReplyFinished(reply);
@@ -34,6 +37,11 @@ void ChapterDbProvider::search(const QString &query, bool isSeries) {
 }
 
 void ChapterDbProvider::onNetworkReplyFinished(QNetworkReply *reply) {
+    if (!isReplyCurrent(reply)) {
+        if (reply) reply->deleteLater();
+        return;
+    }
+    const quint64 generation = generationForReply(reply);
     reply->deleteLater();
 
     MediaMetadata meta;
@@ -49,7 +57,7 @@ void ChapterDbProvider::onNetworkReplyFinished(QNetworkReply *reply) {
         if (m_cascadeStep < m_cascadeQueries.size()) {
             executeNextCascadeStep();
         } else {
-            emit resultReady(meta); // Leeres Meta senden, damit der Aggregator-Zähler nicht hängt
+            publishError(reply->errorString(), generation);
         }
         return;
     }
@@ -64,7 +72,7 @@ void ChapterDbProvider::onNetworkReplyFinished(QNetworkReply *reply) {
         if (root.contains("title") && !root["title"].toString().isEmpty()) {
             meta.title = root["title"].toString();
             qDebug() << "[ChapterDbProvider] Treffer gefunden:" << meta.title;
-            emit resultReady(meta);
+            publishResult(meta, generation);
             return;
         }
     }
@@ -72,7 +80,11 @@ void ChapterDbProvider::onNetworkReplyFinished(QNetworkReply *reply) {
     // Wenn kein gültiges Ergebnis im JSON gefunden wurde -> Nächste Kaskadenstufe versuchen
     qWarning() << "[ChapterDbProvider] Keine Treffer in Kaskadenstufe" << m_cascadeStep << ". Versuche nächste Stufe...";
     m_cascadeStep++;
-    executeNextCascadeStep();
+    if (m_cascadeStep < m_cascadeQueries.size()) {
+        executeNextCascadeStep();
+    } else {
+        publishError(QStringLiteral("ChapterDb: Keine Treffer."), generation);
+    }
 }
 
 // Automatische Registrierung für die Factory

@@ -29,12 +29,7 @@ public:
     QList<RipJob*> jobs() const { return m_jobs; }
 
     void applyMetadata(const MediaMetadata &metadata);
-
-    void setJobs(const QList<RipJob*> &jobs) {
-        qDeleteAll(m_jobs);
-        m_jobs = jobs;
-        emit discDataUpdated();
-    }
+    void setJobs(const QList<RipJob*> &jobs);
 
 signals:
     void discDataUpdated();

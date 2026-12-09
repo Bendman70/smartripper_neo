@@ -51,6 +51,10 @@ class MediaEpisodes : public QObject {
     Q_PROPERTY(QString seasonName READ seasonName WRITE setSeasonName NOTIFY seasonNameChanged)
     Q_PROPERTY(QString seriesName READ seriesName WRITE setSeriesName NOTIFY seriesNameChanged)
     Q_PROPERTY(int discNumber READ discNumber CONSTANT)
+    Q_PROPERTY(QString sourceDiscId MEMBER sourceDiscId)
+    Q_PROPERTY(QString sourceFileName MEMBER sourceFileName)
+    Q_PROPERTY(int sourceTitleNumber MEMBER sourceTitleNumber)
+    Q_PROPERTY(int sourcePgcNumber MEMBER sourcePgcNumber)
 
 public:
     explicit MediaEpisodes(int discIndex, QObject *parent = nullptr);

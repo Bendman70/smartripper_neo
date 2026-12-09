@@ -6,19 +6,9 @@
 #include <QFile>
 #include <QTextStream>
 #include <QScopedPointer>
-#include <stdexcept>
+#include "exceptions/CriticalHDDException.h"
 
 class MediaJobManager;
-
-/**
- * @class CriticalHDDException
- * @brief Spezifische Ausnahme für kritische Festplatten- oder Dateisystemfehler.
- */
-class CriticalHDDException : public std::runtime_error {
-public:
-    explicit CriticalHDDException(const std::string &message)
-        : std::runtime_error("Critical HDD Error: " + message) {}
-};
 
 /**
  * @class WorkspaceManager
@@ -47,6 +37,23 @@ public:
      * @return Den absoluten Pfad zum erstellten Projektordner.
      */
     QString prepareProjectWorkspace(const QString &projectName);
+
+    /**
+     * @brief Setzt und validiert den Zielbasis-Pfad für neue Projekte.
+     * @param path Absoluter Zielpfad. Leerer Pfad setzt auf den Basis-Workspace zurück.
+     * @return true, wenn der Pfad verwendbar ist.
+     */
+    Q_INVOKABLE bool setTargetBasePath(const QString &path);
+
+    /**
+     * @brief Gibt den aktuell verwendeten Zielbasis-Pfad zurück.
+     */
+    Q_INVOKABLE QString getTargetBasePath() const;
+
+    /**
+     * @brief Prüft, ob ein Zielpfad für Projekte verwendbar ist.
+     */
+    Q_INVOKABLE bool isTargetBasePathValid(const QString &path) const;
 
     /**
      * @brief Bereitet ein untergeordnetes Disc-Verzeichnis (z. B. Disc_1) im aktuellen Projektordner vor.
@@ -128,6 +135,8 @@ private:
     ~WorkspaceManager() override;
 
     QString m_baseWorkspacePath;           ///< Pfad zum Haupt-Workspace-Verzeichnis
+    QString m_targetBasePath;              ///< Optionaler Zielbasis-Pfad aus der Oberfläche
+    QString m_currentProjectRootPath;      ///< Basis, in der der aktuelle Projektordner liegt
     QString m_currentProjectWorkspacePath; ///< Pfad zum aktuellen Projekt-Unterordner
     MediaJobManager *m_jobManager;         ///< Referenz auf den Job-Manager
 
@@ -136,5 +145,9 @@ private:
     QScopedPointer<QTextStream> m_logStream;
 
     QString getRecoveryFilePath() const;
+    QString validatedCurrentProjectPath() const;
+    bool isPathInsideBaseWorkspace(const QString &path) const;
+    bool isPathInsideRoot(const QString &path, const QString &rootPath) const;
+    QString effectiveTargetBasePath() const;
     void removeDirectoryRecursive(const QDir &dir);
 };

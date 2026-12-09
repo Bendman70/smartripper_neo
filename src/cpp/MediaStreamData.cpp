@@ -3,6 +3,11 @@
 MediaStreamData::MediaStreamData(int index, const QString &type, const QString &codec, int channels, const QString &lang, int delay, QObject *parent)
     : QObject(parent), m_streamIndex(index), m_streamType(type), m_codec(codec), m_channels(channels), m_lang(lang), m_delay(delay) {}
 
+void MediaStreamData::setFilters(const QVariantList &filters) {
+    m_filters = filters;
+    emit filtersChanged();
+}
+
 void MediaStreamData::setIsChecked(bool checked) {
     if (m_isChecked != checked) {
         m_isChecked = checked;

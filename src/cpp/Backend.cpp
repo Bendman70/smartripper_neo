@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QStandardPaths>
 #include <QDir>
+#include <QTimer>
 
 #include "Backend.h"
 #include "system/SystemIntegration.h"
@@ -19,8 +20,10 @@ Backend::Backend(QObject *parent) : QObject(parent) {
     // ============================================================
     // 1. SYSTEM & NETZWERK INITIALISIERUNG
     // ============================================================
-    m_systemIntegration.reset(SystemIntegration::createInstance(this));
-    m_systemIntegration->suppressAutoPlay();
+    m_systemIntegration.reset(SystemIntegration::createInstance());
+    if (m_systemIntegration) {
+        m_systemIntegration->suppressAutoPlay();
+    }
 
     if (QNetworkInformation::loadDefaultBackend()) {
         connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
@@ -30,10 +33,41 @@ Backend::Backend(QObject *parent) : QObject(parent) {
     // ============================================================
     // 2. MANAGER & WÄCHTER INITIALISIERUNG
     // ============================================================
-    m_workspaceManager = &WorkspaceManager::instance();
+    try {
+        m_workspaceManager = &WorkspaceManager::instance();
+        m_workspaceManager->setJobManager(&MediaJobManager::instance());
+    } catch (const SmartripperException &e) {
+        m_workspaceManager = nullptr;
+        const QString message = tr("Der Arbeitsbereich konnte nicht initialisiert werden:\n%1").arg(e.qMessage());
+        QTimer::singleShot(0, this, [this, message]() {
+            emit appendToConsole(message);
+            emit showAppDialog(tr("Festplatten-Fehler"), message, 2, false);
+        });
+    } catch (const std::exception &e) {
+        m_workspaceManager = nullptr;
+        const QString message = tr("Der Arbeitsbereich konnte nicht initialisiert werden:\n%1")
+                                    .arg(QString::fromUtf8(e.what()));
+        QTimer::singleShot(0, this, [this, message]() {
+            emit appendToConsole(message);
+            emit showAppDialog(tr("Festplatten-Fehler"), message, 2, false);
+        });
+    }
+
     m_waechter = new DerWaechterImWasser(m_workspaceManager, this);
 
     connect(m_waechter, &DerWaechterImWasser::drivesChanged, this, &Backend::drivesChanged);
+    connect(m_waechter, &DerWaechterImWasser::activeDrivesChanged,
+            this, &Backend::updateSourceValidity);
+    connect(m_waechter, &DerWaechterImWasser::discsSequenceValidChanged,
+            this, &Backend::updateSourceValidity);
+    connect(m_waechter, &DerWaechterImWasser::operationModeChanged, this, [this]() {
+        m_operationMode = m_waechter->operationMode();
+        emit operationModeChanged();
+    });
+    connect(m_waechter, &DerWaechterImWasser::modeLockedChanged, this, [this]() {
+        emit modeLockedChanged();
+        emit canStartChanged();
+    });
 
     m_treeManager = new TreeManager(this);
     m_episodeTreeManager = new EpisodeTreeManager(this);
@@ -42,9 +76,15 @@ Backend::Backend(QObject *parent) : QObject(parent) {
     m_codecManager = new CodecManager(this);
     m_messageBoxHandler = new AppMessageBoxHandler(this);
 
+    connect(m_codecManager, &CodecManager::availableCodecsChanged,
+            this, &Backend::availableCodecsChanged);
+    connect(m_streamManager, &StreamManager::activeStreamIndexChanged,
+            this, &Backend::updateActiveStreamProperties);
+
     // Initialisierung der neuen Manager
     m_strukturmanager = new Strukturmanager(m_treeManager, m_episodeTreeManager, this);
     m_metadataManager = new MetadataManager(m_waechter->aggregator(), this);
+    MediaJobManager::instance().setMetadataAggregator(m_waechter->aggregator());
 
     // ============================================================
     // 3. SIGNAL VERKNÜPFUNGEN
@@ -98,9 +138,18 @@ Backend::Backend(QObject *parent) : QObject(parent) {
     });
 
     connect(m_waechter, &DerWaechterImWasser::discSuccessfullyImported, this, [this](int discIndex) {
-        Q_UNUSED(discIndex);
-
-        auto *activeDisc = MediaJobManager::instance().activeDisc();
+        auto &jobManager = MediaJobManager::instance();
+        auto *activeDisc = jobManager.activeDisc();
+        if (!activeDisc) {
+            const QList<MediaDisc*> discs = jobManager.discs();
+            for (int i = 0; i < discs.size(); ++i) {
+                if (discs.at(i) && discs.at(i)->discIndex() == discIndex) {
+                    jobManager.setActiveDiscIndex(i);
+                    activeDisc = discs.at(i);
+                    break;
+                }
+            }
+        }
         if (activeDisc) {
             auto jobs = activeDisc->jobs();
             for (auto &job : jobs) {
@@ -124,12 +173,49 @@ Backend::Backend(QObject *parent) : QObject(parent) {
     // Titel-Vorschläge vom MetadataManager an das Backend weiterleiten
     connect(m_metadataManager, &MetadataManager::suggestTitle,
             this, &Backend::suggestTitle);
+
+    connect(&MediaJobManager::instance(), &MediaJobManager::activeDiscIndexChanged,
+            this, &Backend::refreshStreamsFromActiveJob);
+    connect(&MediaJobManager::instance(), &MediaJobManager::discsChanged,
+            this, &Backend::refreshStreamsFromActiveJob);
+
+    connect(m_treeManager, &QAbstractItemModel::dataChanged, this,
+            [this](const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles) {
+                if (!roles.isEmpty() && !roles.contains(TreeManager::IsSelectedRole)) {
+                    return;
+                }
+                for (int row = topLeft.row(); row <= bottomRight.row(); ++row) {
+                    const QModelIndex idx = m_treeManager->index(row, 0);
+                    if (!m_treeManager->data(idx, TreeManager::IsSelectedRole).toBool()) {
+                        continue;
+                    }
+                    const int titleIndex = m_treeManager->data(idx, TreeManager::TitleIndexRole).toInt();
+                    const int pgcIndex = m_treeManager->data(idx, TreeManager::PgcIndexRole).toInt();
+                    auto &jobManager = MediaJobManager::instance();
+                    for (MediaDisc *disc : jobManager.discs()) {
+                        if (!disc) continue;
+                        for (RipJob *job : disc->jobs()) {
+                            if (job && job->titleIndex() == titleIndex && job->chainIndex() == pgcIndex) {
+                                m_streamManager->setStreams(job->streams());
+                                updateActiveStreamProperties();
+                                return;
+                            }
+                        }
+                    }
+                }
+            });
+
+    m_operationMode = m_waechter->operationMode();
+    if (m_workspaceManager) {
+        m_targetPath = m_workspaceManager->getTargetBasePath();
+        updateTargetValidity(m_workspaceManager->isTargetBasePathValid(m_targetPath));
+    }
+    updateActiveStreamProperties();
+    updateSourceValidity();
 }
 
-Backend::~Backend(){
-    if (m_systemIntegration) {
-        m_systemIntegration->restoreAutoPlay();
-    }
+Backend::~Backend() {
+    MediaJobManager::instance().setMetadataAggregator(nullptr);
 }
 
 void Backend::handleDialogResponse(bool accepted) {
@@ -139,21 +225,193 @@ void Backend::handleDialogResponse(bool accepted) {
 }
 
 void Backend::prepareCodecOptionsForActiveStream() {
-    // Vorbereitet für den CodecManager
+    updateActiveStreamProperties();
+    if (m_codecManager) {
+        m_codecManager->loadCodecsForStreamType(m_activeStreamType);
+    }
+}
+
+QVariantList Backend::availableCodecs() const {
+    return m_codecManager ? m_codecManager->availableCodecs() : QVariantList();
+}
+
+bool Backend::saveCodecConfiguration(const QString &streamId, const QString &codecId, const QString &preset) {
+    if (!m_streamManager || !m_codecManager || codecId.trimmed().isEmpty()) {
+        return false;
+    }
+
+    int streamIndex = activeStreamIndexForId(streamId);
+    if (streamIndex < 0) {
+        return false;
+    }
+
+    MediaStreamData *stream = m_streamManager->getStream(streamIndex);
+    if (!stream) {
+        return false;
+    }
+
+    m_codecManager->loadCodecsForStreamType(stream->streamType());
+    bool knownCodec = false;
+    const QVariantList codecs = m_codecManager->availableCodecs();
+    for (const QVariant &entry : codecs) {
+        if (entry.toMap().value(QStringLiteral("id")).toString() == codecId) {
+            knownCodec = true;
+            break;
+        }
+    }
+    if (!knownCodec) {
+        return false;
+    }
+
+    m_streamManager->setActiveStreamIndex(streamIndex);
+    stream->setTargetCodec(codecId);
+
+    QJsonObject profile = m_codecManager->loadProfileFromSettings();
+    QJsonObject streamProfiles = profile.value(QStringLiteral("streams")).toObject();
+    streamProfiles.insert(streamId, QJsonObject{
+                                         {QStringLiteral("codec"), codecId},
+                                         {QStringLiteral("preset"), preset}
+                                     });
+    profile.insert(QStringLiteral("streams"), streamProfiles);
+    m_codecManager->saveProfileToSettings(profile);
+
+    updateActiveStreamProperties();
+    return true;
+}
+
+int Backend::activeStreamIndexForId(const QString &streamId) const {
+    if (!m_streamManager) {
+        return -1;
+    }
+
+    if (streamId.isEmpty()) {
+        return m_streamManager->activeStreamIndex();
+    }
+
+    bool ok = false;
+    const int numericId = streamId.toInt(&ok);
+    if (!ok) {
+        return -1;
+    }
+
+    for (int i = 0; i < m_streamManager->rowCount(); ++i) {
+        MediaStreamData *stream = m_streamManager->getStream(i);
+        if (stream && stream->streamIndex() == numericId) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void Backend::updateActiveStreamProperties() {
+    QString streamType = QStringLiteral("VIDEO");
+    QString streamId;
+
+    if (m_streamManager && m_streamManager->activeStreamIndex() >= 0) {
+        MediaStreamData *stream = m_streamManager->getStream(m_streamManager->activeStreamIndex());
+        if (stream) {
+            streamType = stream->streamType().toUpper();
+            streamId = QString::number(stream->streamIndex());
+        }
+    }
+
+    if (m_activeStreamType == streamType && m_activeStreamId == streamId) {
+        return;
+    }
+    m_activeStreamType = streamType;
+    m_activeStreamId = streamId;
+    emit activeStreamChanged();
+}
+
+void Backend::refreshStreamsFromActiveJob() {
+    MediaDisc *disc = MediaJobManager::instance().activeDisc();
+    if (!disc) {
+        m_streamManager->clearStreams();
+        updateActiveStreamProperties();
+        return;
+    }
+
+    const QList<RipJob*> jobs = disc->jobs();
+    for (RipJob *job : jobs) {
+        if (job && !job->streams().isEmpty()) {
+            m_streamManager->setStreams(job->streams());
+            updateActiveStreamProperties();
+            return;
+        }
+    }
+
+    m_streamManager->clearStreams();
+    updateActiveStreamProperties();
+}
+
+void Backend::updateSourceValidity() {
+    const bool valid = m_waechter && !m_waechter->getActiveDrives().isEmpty();
+    if (m_hasValidSource == valid) {
+        return;
+    }
+    m_hasValidSource = valid;
+    emit hasValidSourceChanged();
+    emit canStartChanged();
+}
+
+void Backend::updateTargetValidity(bool valid) {
+    if (m_hasValidTarget == valid) {
+        return;
+    }
+    m_hasValidTarget = valid;
+    emit hasValidTargetChanged();
+    emit canStartChanged();
+}
+
+void Backend::setTargetPath(const QString &path) {
+    QString normalized = path.trimmed();
+    if (normalized.startsWith(QLatin1String("file://"))) {
+        normalized = QUrl(normalized).toLocalFile();
+    }
+    if (!normalized.isEmpty()) {
+        normalized = QDir::cleanPath(QDir::fromNativeSeparators(normalized));
+    }
+
+    if (m_targetPath != normalized) {
+        m_targetPath = normalized;
+        emit targetPathChanged();
+    }
+
+    bool valid = false;
+    if (m_workspaceManager && !normalized.isEmpty()) {
+        valid = m_workspaceManager->setTargetBasePath(normalized);
+    }
+    updateTargetValidity(valid);
+}
+
+bool Backend::startRip(const QString &projectName, const QString &targetPath) {
+    if (!targetPath.isEmpty() && targetPath != m_targetPath) {
+        setTargetPath(targetPath);
+    }
+    if (!hasValidSource() || !m_hasValidTarget || !m_waechter) {
+        return false;
+    }
+
+    m_waechter->startRip(projectName, m_targetPath);
+    return true;
 }
 
 int Backend::operationMode() const {
     return m_operationMode;
 }
 
-void Backend::setOperationMode(int mode) {
-    if (m_operationMode != mode) {
-        m_operationMode = mode;
-        if (m_waechter) {
-            m_waechter->setOperationMode(mode);
-        }
-        emit operationModeChanged();
+bool Backend::setOperationMode(int mode) {
+    if (!m_waechter || m_waechter->modeLocked()) {
+        return false;
     }
+
+    m_waechter->setOperationMode(mode);
+    m_operationMode = m_waechter->operationMode();
+    return m_operationMode == mode;
+}
+
+bool Backend::modeLocked() const {
+    return m_waechter && m_waechter->modeLocked();
 }
 
 QVector<DriveManager*> Backend::drives() const {
@@ -205,7 +463,7 @@ void Backend::addToProject(const QString &sourcePath, const QString &customTitle
     }
 
     if (m_waechter) {
-        m_waechter->startRip();
+        m_waechter->startRip(projectName, m_targetPath);
     }
 }
 
@@ -213,9 +471,9 @@ void Backend::clearProject(bool resetSettings) {
     Q_UNUSED(resetSettings);
     m_discIndex = 0;
 
+    if (m_waechter) m_waechter->resetProjectState();
     if (m_workspaceManager) m_workspaceManager->performSmartCleanup();
     if (mediaJobManager()) mediaJobManager()->clearAll();
-    if (m_waechter) m_waechter->resetProjectState();
 
     emit appendToConsole(tr("[Backend] Projekt erfolgreich zurückgesetzt."));
 }
@@ -244,6 +502,8 @@ bool Backend::validateDiscIndexVsTitle(int discIndex, const QString &title) {
 }
 
 void Backend::createNewProject() {
+    if (m_waechter) m_waechter->resetProjectState();
+
     MediaJobManager::instance().clearAll();
     MediaJobManager::instance().setDvdName("");
 
@@ -252,7 +512,6 @@ void Backend::createNewProject() {
     if (m_episodeTreeManager) m_episodeTreeManager->clearTree();
 
     if (m_workspaceManager) m_workspaceManager->performSmartCleanup();
-    if (m_waechter) m_waechter->resetProjectState();
 
     emit appendToConsole(tr("[Backend] Projekt erfolgreich zurückgesetzt (Neues Projekt gestartet)."));
 }
@@ -417,8 +676,14 @@ void Backend::prepareFilterOptionsForActiveStream() {
 }
 
 void Backend::removeSelectedFilter() {
-    if (m_filterManager) {
-        m_filterManager->removeFilter(0);
+    if (m_filterManager && m_filterManager->selectedFilterIndex() >= 0) {
+        m_filterManager->removeFilter(m_filterManager->selectedFilterIndex());
+    }
+}
+
+void Backend::addFilterToActiveStream(const QString &filterId) {
+    if (m_filterManager && !filterId.trimmed().isEmpty()) {
+        m_filterManager->addFilter(filterId);
     }
 }
 
@@ -459,6 +724,6 @@ void Backend::addCurrentSelectionToProject(const QString &customTitle) {
     }
 
     if (m_waechter) {
-        m_waechter->startRip(projectName);
+        m_waechter->startRip(projectName, m_targetPath);
     }
 }

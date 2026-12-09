@@ -15,7 +15,7 @@ QVariant FilterManager::data(const QModelIndex &index, int role) const {
     if (!index.isValid() || !m_activeStream) return QVariant();
 
     const auto &filters = m_activeStream->filters();
-    if (index.row() >= filters.size()) return QVariant();
+    if (index.row() < 0 || index.row() >= filters.size()) return QVariant();
 
     QVariant var = filters.at(index.row());
     MediaFilterData filterData = var.value<MediaFilterData>();
@@ -25,6 +25,10 @@ QVariant FilterManager::data(const QModelIndex &index, int role) const {
     case ArgumentsRole:  return filterData.arguments;
     case EnabledRole:    return filterData.enabled;
     case FilterDataRole: return var;
+    case FilterConfigSummaryRole:
+        return filterData.arguments.isEmpty()
+                   ? filterData.filterName
+                   : QStringLiteral("%1 (%2)").arg(filterData.filterName, filterData.arguments);
     default:             return QVariant();
     }
 }
@@ -34,15 +38,18 @@ QHash<int, QByteArray> FilterManager::roleNames() const {
         {FilterNameRole, "filterName"},
         {ArgumentsRole, "arguments"},
         {EnabledRole, "enabled"},
-        {FilterDataRole, "filterData"}
+        {FilterDataRole, "filterData"},
+        {FilterConfigSummaryRole, "filterConfigSummary"}
     };
 }
 
 void FilterManager::setActiveStream(MediaStreamData *stream) {
     if (m_activeStream != stream) {
-        m_activeStream = stream;
         beginResetModel();
+        m_activeStream = stream;
+        m_selectedFilterIndex = -1;
         endResetModel();
+        emit selectedFilterIndexChanged();
     }
 }
 
@@ -50,12 +57,24 @@ QVariantList FilterManager::availableFilterOptions() const {
     return m_availableFilterOptions;
 }
 
-void FilterManager::addFilter(const QString &filterName, const QString &arguments) {
-    if (!m_activeStream) return;
+void FilterManager::setSelectedFilterIndex(int index) {
+    const int count = m_activeStream ? m_activeStream->filters().size() : 0;
+    const int bounded = (index >= 0 && index < count) ? index : -1;
+    if (m_selectedFilterIndex != bounded) {
+        m_selectedFilterIndex = bounded;
+        emit selectedFilterIndexChanged();
+    }
+}
 
-    beginInsertRows(QModelIndex(), m_activeStream->filters().size(), m_activeStream->filters().size());
+void FilterManager::addFilter(const QString &filterName, const QString &arguments) {
+    if (!m_activeStream || filterName.trimmed().isEmpty()) return;
+
+    const int newRow = m_activeStream->filters().size();
+    beginInsertRows(QModelIndex(), newRow, newRow);
     m_activeStream->addFilter(filterName, arguments);
     endInsertRows();
+
+    setSelectedFilterIndex(newRow);
 }
 
 void FilterManager::removeFilter(int index) {
@@ -65,17 +84,32 @@ void FilterManager::removeFilter(int index) {
         beginRemoveRows(QModelIndex(), index, index);
         m_activeStream->removeFilter(index);
         endRemoveRows();
+
+        const int count = m_activeStream->filters().size();
+        if (count == 0) {
+            setSelectedFilterIndex(-1);
+        } else if (m_selectedFilterIndex >= count) {
+            setSelectedFilterIndex(count - 1);
+        } else if (m_selectedFilterIndex == index) {
+            setSelectedFilterIndex(qMin(index, count - 1));
+        }
     }
 }
 
 void FilterManager::updateFilterParameter(int index, const QString &arguments) {
     if (!m_activeStream) return;
 
-    auto filters = m_activeStream->filters();
+    QVariantList filters = m_activeStream->filters();
     if (index >= 0 && index < filters.size()) {
-        MediaFilterData f = filters.at(index).value<MediaFilterData>();
-        f.arguments = arguments;
-        m_activeStream->removeFilter(index);
+        MediaFilterData filterData = filters.at(index).value<MediaFilterData>();
+        if (filterData.arguments == arguments) {
+            return;
+        }
+        filterData.arguments = arguments;
+        filters[index] = QVariant::fromValue(filterData);
+        m_activeStream->setFilters(filters);
+        const QModelIndex modelIndex = this->index(index, 0);
+        emit dataChanged(modelIndex, modelIndex, {ArgumentsRole, FilterDataRole, FilterConfigSummaryRole});
     }
 }
 
@@ -87,31 +121,32 @@ void FilterManager::fetchAvailableFiltersFromFFmpeg() {
     m_availableFilterOptions.clear();
 
     QProcess process;
-    process.start("ffmpeg", QStringList() << "-filters");
-    if (!process.waitForFinished(3000)) {
-        return;
-    }
+    process.start(QStringLiteral("ffmpeg"), QStringList() << QStringLiteral("-filters"));
+    if (process.waitForFinished(3000)) {
+        const QString output = QString::fromUtf8(process.readAllStandardOutput());
+        const QStringList lines = output.split('\n');
 
-    QString output = QString::fromUtf8(process.readAllStandardOutput());
-    QStringList lines = output.split('\n');
+        QRegularExpression rx(QStringLiteral("^\\s*([T.S<]|[\\. ]){3}\\s+(\\w+)\\s+([AV])->([AV])\\s+(.*)$"));
 
-    QRegularExpression rx("^\\s*([T.S<]|[\\. ]){3}\\s+(\\w+)\\s+([AV])->([AV])\\s+(.*)$");
+        for (const QString &line : lines) {
+            QRegularExpressionMatch match = rx.match(line);
+            if (match.hasMatch()) {
+                const QString filterId = match.captured(2);
+                const QString inType = match.captured(3);
+                const QString outType = match.captured(4);
+                const QString description = match.captured(5).trimmed();
 
-    for (const QString &line : lines) {
-        QRegularExpressionMatch match = rx.match(line);
-        if (match.hasMatch()) {
-            QString filterId = match.captured(2);
-            QString inType = match.captured(3);
-            QString outType = match.captured(4);
-            QString description = match.captured(5).trimmed();
+                QVariantMap filterInfo;
+                filterInfo[QStringLiteral("id")] = filterId;
+                filterInfo[QStringLiteral("filterId")] = filterId;
+                filterInfo[QStringLiteral("name")] = filterId;
+                filterInfo[QStringLiteral("displayName")] = filterId;
+                filterInfo[QStringLiteral("filterDisplayName")] = filterId;
+                filterInfo[QStringLiteral("description")] = description;
+                filterInfo[QStringLiteral("type")] = (inType == QLatin1String("V") || outType == QLatin1String("V")) ? QStringLiteral("video") : QStringLiteral("audio");
 
-            QVariantMap filterInfo;
-            filterInfo["id"] = filterId;
-            filterInfo["name"] = filterId;
-            filterInfo["description"] = description;
-            filterInfo["type"] = (inType == "V" || outType == "V") ? "video" : "audio";
-
-            m_availableFilterOptions.append(filterInfo);
+                m_availableFilterOptions.append(filterInfo);
+            }
         }
     }
 

@@ -38,7 +38,7 @@ public:
     explicit DerWaechterImWasser(WorkspaceManager *workspaceManager, QObject *parent = nullptr);
 
     /// Standard-Destruktor
-    ~DerWaechterImWasser() override = default;
+    ~DerWaechterImWasser() override;
 
     /** @brief Durchsucht das System nach verfügbaren DVD-Laufwerken. */
     void scanSystemForDrives();
@@ -92,7 +92,7 @@ public:
     Q_INVOKABLE void confirmModeChange(bool accepted);
 
     /** @brief Startet den Rip-Prozess für alle aktiven Laufwerke. */
-    Q_INVOKABLE void startRip(const QString &projectName = QString());
+    Q_INVOKABLE void startRip(const QString &projectName = QString(), const QString &targetBasePath = QString());
 
     /** @brief Wirft alle Laufwerksladen aus. */
     Q_INVOKABLE void ejectAllDrives();
@@ -130,6 +130,8 @@ signals:
 
 
 private:
+    /// Stoppt und entfernt alle aktiven Rip-Worker koordiniert
+    void stopAllRipManagers();
     /// Aktualisiert die Liste der aktiven Laufwerke
     void updateActiveDrives();
     /// Hilfsmethode zum Ermitteln der besten gemessenen Geschwindigkeit eines Laufwerks aus den Settings

@@ -15,6 +15,7 @@ class MetadataManager : public QObject {
     Q_PROPERTY(QVariantMap activeMetadataDetails READ activeMetadataDetails NOTIFY activeMetadataDetailsChanged)
     Q_PROPERTY(QString currentTitle READ currentTitle WRITE setCurrentTitle NOTIFY currentTitleChanged)
     Q_PROPERTY(QStringList availableTitles READ availableTitles NOTIFY availableTitlesChanged)
+    Q_PROPERTY(QVariantList seasonsModel READ seasonsModel NOTIFY seasonsModelChanged)
 
 public:
     explicit MetadataManager(MetadataAggregator *aggregator, QObject *parent = nullptr);
@@ -32,6 +33,9 @@ public:
     Q_INVOKABLE void updateAggregatorField(const QString &fieldName, const QString &value);
 
     Q_INVOKABLE void selectTitleIndex(int index);
+    Q_INVOKABLE void refreshSeasonsModel();
+
+    QVariantList seasonsModel() const { return m_seasonsModel; }
 
     QString currentTitle() const;
     void setCurrentTitle(const QString &title);
@@ -44,10 +48,12 @@ signals:
     void suggestTitle(const QString &title);
     void currentTitleChanged();
     void availableTitlesChanged();
+    void seasonsModelChanged();
 
 private:
     MetadataAggregator *m_aggregator = nullptr;
     int m_selectedProviderIndex = -1;
     QString m_currentTitle;
     QStringList m_availableTitles;
+    QVariantList m_seasonsModel;
 };

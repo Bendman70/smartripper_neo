@@ -4,13 +4,14 @@
 
 #include "DvdAnalyzer.h"
 
-MetadataAggregator::MetadataAggregator(QObject *parent)
+MetadataAggregator::MetadataAggregator(QObject *parent, bool loadDefaultProviders)
     : QObject(parent)
 {
-    QVector<BaseMetadataProvider*> detectedProviders = BaseMetadataProvider::createAllProviders(this);
-
-    for (auto *provider : detectedProviders) {
-        addProvider(provider);
+    if (loadDefaultProviders) {
+        const QVector<BaseMetadataProvider*> detectedProviders = BaseMetadataProvider::createAllProviders(this);
+        for (auto *provider : detectedProviders) {
+            addProvider(provider);
+        }
     }
 }
 
@@ -19,10 +20,13 @@ MetadataAggregator::~MetadataAggregator() {
 
 void MetadataAggregator::addProvider(BaseMetadataProvider *provider) {
     if (!provider) return;
+    if (m_slaveProviders.contains(provider) || m_aiProvider == provider) return;
 
     if (!provider->isEnabled()) {
         qDebug() << "[Aggregator] Provider" << provider->providerName() << "ist deaktiviert. Übersprungen.";
-        provider->deleteLater();
+        if (provider->parent() == this) {
+            provider->deleteLater();
+        }
         return;
     }
 
@@ -37,34 +41,78 @@ void MetadataAggregator::addProvider(BaseMetadataProvider *provider) {
         qDebug() << "[Aggregator] Slave-Provider registriert:" << provider->providerName();
     }
 
+    connect(provider, &BaseMetadataProvider::resultReadyForSearch,
+            this, [this, provider](quint64 generation, const MediaMetadata &metadata) {
+                handleProviderResult(provider, generation, metadata);
+            });
+    connect(provider, &BaseMetadataProvider::errorOccurredForSearch,
+            this, [this, provider](quint64 generation, const QString &errorString) {
+                handleProviderError(provider, generation, errorString);
+            });
     connect(provider, &BaseMetadataProvider::resultReady,
-            this, &MetadataAggregator::onProviderResultReady);
+            this, [this, provider](const MediaMetadata &metadata) {
+                if (!provider->usesGenerationGuardedResults()) {
+                    handleProviderResult(provider, provider->searchGeneration(), metadata);
+                }
+            });
     connect(provider, &BaseMetadataProvider::errorOccurred,
-            this, &MetadataAggregator::onProviderError);
+            this, [this, provider](const QString &errorString) {
+                if (!provider->usesGenerationGuardedResults()) {
+                    handleProviderError(provider, provider->searchGeneration(), errorString);
+                }
+            });
+}
+
+void MetadataAggregator::clearProviders() {
+    const QList<BaseMetadataProvider*> providers = m_slaveProviders;
+    m_slaveProviders.clear();
+    for (BaseMetadataProvider *provider : providers) {
+        if (provider) {
+            provider->cancelActiveSearch();
+            if (provider->parent() == this) {
+                provider->deleteLater();
+            }
+        }
+    }
+    if (m_aiProvider) {
+        m_aiProvider->cancelActiveSearch();
+        if (m_aiProvider->parent() == this) {
+            m_aiProvider->deleteLater();
+        }
+        m_aiProvider = nullptr;
+    }
+    reset();
 }
 
 void MetadataAggregator::searchMedia(const QString &rawQuery, bool isSeries) {
     m_isSeriesMode = isSeries;
-    m_collectedSlaveResults.clear();
-    m_receivedSlaveResponses = 0;
-    m_waitingForAi = false;
 
-    QString cleanHint = DvdAnalyzer::cleanMediaTitle(rawQuery);
+    QString cleanHint = DvdAnalyzer::cleanMediaTitle(rawQuery).trimmed();
     if (cleanHint.isEmpty()) {
-        cleanHint = rawQuery;
+        cleanHint = rawQuery.trimmed();
     }
 
+    if (cleanHint.isEmpty()) {
+        reset();
+        emit searchFailed("Titel darf nicht leer sein.");
+        return;
+    }
+
+    MediaMetadata master;
+    master.providerName = "Automatic-Master";
+    master.title = cleanHint;
+    master.isSeries = isSeries;
+
     emit suggestTitleRequested(cleanHint);
+    startSearch(master);
 }
 
 void MetadataAggregator::searchManual(const QString &manualTitle, bool isSeries) {
     m_isSeriesMode = isSeries;
-    m_collectedSlaveResults.clear();
-    m_receivedSlaveResponses = 0;
-    m_waitingForAi = false;
 
-    QString trimmedTitle = manualTitle.trimmed();
+    const QString trimmedTitle = manualTitle.trimmed();
     if (trimmedTitle.isEmpty()) {
+        reset();
         emit searchFailed("Titel darf nicht leer sein.");
         return;
     }
@@ -74,18 +122,60 @@ void MetadataAggregator::searchManual(const QString &manualTitle, bool isSeries)
     manualMaster.title = trimmedTitle;
     manualMaster.isSeries = isSeries;
 
-    m_masterMetadata = manualMaster;
+    startSearch(manualMaster);
+}
 
-    // Initialisiere den Aggregator-Master mit dem manuellen Titel, falls noch leer
-    if (m_aggregatedMetadata.title.isEmpty()) {
-        m_aggregatedMetadata.title = trimmedTitle;
-        m_aggregatedMetadata.providerName = "Aggregator (Kombiniert)";
+void MetadataAggregator::startSearch(const MediaMetadata &masterMeta) {
+    ++m_searchGeneration;
+    if (m_searchGeneration == 0) {
+        ++m_searchGeneration;
     }
 
-    executeSlaveSearch(manualMaster);
+    m_uiCandidates.clear();
+    m_collectedSlaveResults.clear();
+    m_respondedProviders.clear();
+    m_receivedSlaveResponses = 0;
+    m_expectedSlaveResponses = m_slaveProviders.size();
+    m_waitingForAi = false;
+    m_evaluationDone = false;
+
+    m_masterMetadata = masterMeta;
+    m_aggregatedMetadata = masterMeta;
+    m_aggregatedMetadata.providerName = "Aggregator (Kombiniert)";
+    m_activeMetadata = m_aggregatedMetadata;
+
+    emit metadataCandidatesChanged();
+
+    if (m_slaveProviders.isEmpty()) {
+        m_evaluationDone = true;
+        emit candidatesAvailable(QVariantList());
+        emit metadataChanged();
+        emit bestMetadataSelected(m_activeMetadata);
+        return;
+    }
+
+    executeSlaveSearch(masterMeta);
 }
 
 void MetadataAggregator::onProviderResultReady(const MediaMetadata &metadata) {
+    auto *provider = qobject_cast<BaseMetadataProvider*>(sender());
+    if (provider) {
+        handleProviderResult(provider, provider->searchGeneration(), metadata);
+    }
+}
+
+void MetadataAggregator::onProviderError(const QString &errorString) {
+    auto *provider = qobject_cast<BaseMetadataProvider*>(sender());
+    if (provider) {
+        handleProviderError(provider, provider->searchGeneration(), errorString);
+    }
+}
+
+void MetadataAggregator::handleProviderResult(BaseMetadataProvider *provider, quint64 generation, const MediaMetadata &metadata) {
+    if (!provider || generation != m_searchGeneration || m_evaluationDone) return;
+    if (!m_slaveProviders.contains(provider) || m_respondedProviders.contains(provider)) return;
+
+    m_respondedProviders.insert(provider);
     m_receivedSlaveResponses++;
     m_collectedSlaveResults.append(metadata);
 
@@ -98,7 +188,11 @@ void MetadataAggregator::onProviderResultReady(const MediaMetadata &metadata) {
     }
 }
 
-void MetadataAggregator::onProviderError(const QString &errorString) {
+void MetadataAggregator::handleProviderError(BaseMetadataProvider *provider, quint64 generation, const QString &errorString) {
+    if (!provider || generation != m_searchGeneration || m_evaluationDone) return;
+    if (!m_slaveProviders.contains(provider) || m_respondedProviders.contains(provider)) return;
+
+    m_respondedProviders.insert(provider);
     m_receivedSlaveResponses++;
     qDebug() << "[Aggregator] Slave-Provider-Fehler / Endstand erreicht:" << errorString;
 
@@ -108,15 +202,10 @@ void MetadataAggregator::onProviderError(const QString &errorString) {
 }
 
 void MetadataAggregator::executeSlaveSearch(const MediaMetadata &masterMeta) {
-    m_expectedSlaveResponses = m_slaveProviders.size();
-
-    if (m_expectedSlaveResponses == 0) {
-        emit bestMetadataSelected(masterMeta);
-        return;
-    }
-
     for (auto *provider : m_slaveProviders) {
-        provider->searchWithMaster(masterMeta);
+        if (provider) {
+            provider->startSearchWithMaster(masterMeta, m_searchGeneration);
+        }
     }
 }
 
@@ -131,23 +220,15 @@ int MetadataAggregator::calculateScore(const MediaMetadata &meta) const {
 }
 
 void MetadataAggregator::evaluateResults() {
+    if (m_evaluationDone) return;
+    m_evaluationDone = true;
+
     m_uiCandidates.clear();
     QVariantList qmlList;
 
     qDebug() << "\n[Aggregator] Führe Datenanreicherung (Enrichment) & Episoden-Aggregation durch...";
 
-    // Bestehende User-Eingaben im Aggregator-Master sichern
-    QString userTitle = m_aggregatedMetadata.title;
-    QString userSubTitle = m_aggregatedMetadata.subTitle;
-    QString userOrigTitle = m_aggregatedMetadata.originalTitle;
-    QString userSynopsis = m_aggregatedMetadata.synopsis;
-    QString userReleaseDate = m_aggregatedMetadata.releaseDate;
-    QString userStudio = m_aggregatedMetadata.studio;
-    QString userGenre = m_aggregatedMetadata.genre;
-    QString userCountry = m_aggregatedMetadata.country;
-    QByteArray userCover = m_aggregatedMetadata.coverData;
-    QList<EpisodeMetadata> userEpisodes = m_aggregatedMetadata.episodes; // Gespeicherte Episoden sichern
-
+    // Der aktuelle Aggregator-Master enthält den Suchtitel und ggf. Benutzereingaben.
     MediaMetadata enriched = m_aggregatedMetadata;
     enriched.providerName = "Aggregator (Kombiniert)";
 
@@ -155,7 +236,6 @@ void MetadataAggregator::evaluateResults() {
         if (meta.title.isEmpty()) continue;
         m_uiCandidates.append(meta);
 
-        // Enrichment: Felder durch Provider anreichern, User-Eingaben nicht überschreiben
         if (enriched.title.isEmpty() && !meta.title.isEmpty()) enriched.title = meta.title;
         if (enriched.subTitle.isEmpty() && !meta.subTitle.isEmpty()) enriched.subTitle = meta.subTitle;
         if (enriched.originalTitle.isEmpty() && !meta.originalTitle.isEmpty()) enriched.originalTitle = meta.originalTitle;
@@ -165,9 +245,8 @@ void MetadataAggregator::evaluateResults() {
         if (enriched.genre.isEmpty() && !meta.genre.isEmpty()) enriched.genre = meta.genre;
         if (enriched.country.isEmpty() && !meta.country.isEmpty()) enriched.country = meta.country;
         if (enriched.coverData.isEmpty() && !meta.coverData.isEmpty()) enriched.coverData = meta.coverData;
-        if (enriched.isSeries == false && meta.isSeries) enriched.isSeries = meta.isSeries;
+        if (!enriched.isSeries && meta.isSeries) enriched.isSeries = meta.isSeries;
 
-        // Episoden-Aggregation: Bevorzuge Provider wie "Fernsehserien.de", ansonsten erste verfügbare übernehmen
         if (meta.providerName.contains("Fernsehserien", Qt::CaseInsensitive) && !meta.episodes.isEmpty()) {
             enriched.episodes = meta.episodes;
             qDebug() << "[Aggregator] Fernsehserien.de Episoden bevorzugt übernommen. Anzahl Episoden:" << enriched.episodes.size();
@@ -176,29 +255,19 @@ void MetadataAggregator::evaluateResults() {
             qDebug() << "[Aggregator] Episoden erfolgreich aggregiert. Anzahl Staffeln/Episoden:" << enriched.episodes.size();
         }
 
-        QString yearStr = meta.releaseDate.isEmpty() ? "????" : meta.releaseDate.left(4);
+        const QString yearStr = meta.releaseDate.isEmpty() ? "????" : meta.releaseDate.left(4);
         QVariantMap map;
         map["label"] = QString("%1: \"%2\" (%3)").arg(meta.providerName, meta.title, yearStr);
         map["title"] = meta.title;
         qmlList.append(map);
     }
 
-    // Vorherige User-Eingaben und Episoden wiederherstellen / priorisieren
-    if (!userTitle.isEmpty()) enriched.title = userTitle;
-    if (!userSubTitle.isEmpty()) enriched.subTitle = userSubTitle;
-    if (!userOrigTitle.isEmpty()) enriched.originalTitle = userOrigTitle;
-    if (!userSynopsis.isEmpty()) enriched.synopsis = userSynopsis;
-    if (!userReleaseDate.isEmpty()) enriched.releaseDate = userReleaseDate;
-    if (!userStudio.isEmpty()) enriched.studio = userStudio;
-    if (!userGenre.isEmpty()) enriched.genre = userGenre;
-    if (!userCountry.isEmpty()) enriched.country = userCountry;
-    if (!userCover.isEmpty()) enriched.coverData = userCover;
-    if (!userEpisodes.isEmpty()) enriched.episodes = userEpisodes;
-
     m_aggregatedMetadata = enriched;
     m_activeMetadata = m_aggregatedMetadata;
 
     emit candidatesAvailable(qmlList);
+    emit metadataChanged();
+    emit bestMetadataSelected(m_activeMetadata);
 
     if (!m_uiCandidates.isEmpty() && !m_uiCandidates.first().title.isEmpty()) {
         emit suggestTitleRequested(m_uiCandidates.first().title);
@@ -206,18 +275,41 @@ void MetadataAggregator::evaluateResults() {
 }
 
 void MetadataAggregator::reset() {
+    ++m_searchGeneration;
+    if (m_searchGeneration == 0) {
+        ++m_searchGeneration;
+    }
+
+    for (BaseMetadataProvider *provider : std::as_const(m_slaveProviders)) {
+        if (provider) {
+            provider->cancelActiveSearch();
+        }
+    }
+    if (m_aiProvider) {
+        m_aiProvider->cancelActiveSearch();
+    }
+
     m_masterMetadata = MediaMetadata();
     m_aggregatedMetadata = MediaMetadata();
+    m_activeMetadata = MediaMetadata();
+    m_uiCandidates.clear();
     m_collectedSlaveResults.clear();
+    m_respondedProviders.clear();
     m_waitingForAi = false;
     m_expectedSlaveResponses = 0;
     m_receivedSlaveResponses = 0;
     m_isSeriesMode = false;
+    m_evaluationDone = true;
+
+    emit candidatesAvailable(QVariantList());
+    emit metadataCandidatesChanged();
+    emit metadataChanged();
 }
 
 void MetadataAggregator::setActiveCandidate(int index) {
     if (index < 0 || index >= m_uiCandidates.size()) return;
     m_activeMetadata = m_uiCandidates[index];
+    emit metadataChanged();
 }
 
 MediaMetadata MetadataAggregator::getCandidateMetadata(int index) const {
@@ -275,4 +367,5 @@ void MetadataAggregator::overrideActiveTitle(const QString &title) {
 void MetadataAggregator::overrideAggregatedMetadata(const MediaMetadata &meta) {
     m_aggregatedMetadata = meta;
     m_activeMetadata = m_aggregatedMetadata;
+    emit metadataChanged();
 }

@@ -2,6 +2,8 @@
 #include "../cpp/metadata/MetadataAggregator.h"
 #include "MediaJobManager.h"
 #include <QDebug>
+#include <QSet>
+#include <algorithm>
 
 MetadataManager::MetadataManager(MetadataAggregator *aggregator, QObject *parent)
     : QObject(parent), m_aggregator(aggregator)
@@ -10,6 +12,11 @@ MetadataManager::MetadataManager(MetadataAggregator *aggregator, QObject *parent
         connect(m_aggregator, &MetadataAggregator::candidatesAvailable,
                 this, [this](const QVariantList &/*candidates*/) {
                     emit metadataCandidatesChanged();
+                    emit activeMetadataDetailsChanged();
+                });
+
+        connect(m_aggregator, &MetadataAggregator::metadataChanged,
+                this, [this]() {
                     emit activeMetadataDetailsChanged();
                 });
 
@@ -23,6 +30,58 @@ MetadataManager::MetadataManager(MetadataAggregator *aggregator, QObject *parent
     // Wenn sich die Zielstaffel im JobManager ändert, aktualisieren sich auch die Details
     connect(&MediaJobManager::instance(), &MediaJobManager::targetSeasonChanged,
             this, &MetadataManager::activeMetadataDetailsChanged);
+    connect(&MediaJobManager::instance(), &MediaJobManager::targetSeasonChanged,
+            this, &MetadataManager::refreshSeasonsModel);
+    connect(&MediaJobManager::instance(), &MediaJobManager::metadataChanged,
+            this, &MetadataManager::refreshSeasonsModel);
+    connect(&MediaJobManager::instance(), &MediaJobManager::mediaEpisodesChanged,
+            this, &MetadataManager::refreshSeasonsModel);
+    connect(&MediaJobManager::instance(), &MediaJobManager::episodesChanged,
+            this, &MetadataManager::refreshSeasonsModel);
+    connect(this, &MetadataManager::activeMetadataDetailsChanged,
+            this, &MetadataManager::refreshSeasonsModel);
+
+    refreshSeasonsModel();
+}
+
+void MetadataManager::refreshSeasonsModel() {
+    QSet<int> seasons;
+    if (m_aggregator) {
+        const MediaMetadata metadata = m_aggregator->getAggregatedMetadata();
+        for (const EpisodeMetadata &episode : metadata.episodes) {
+            if (episode.seasonNumber > 0) {
+                seasons.insert(episode.seasonNumber);
+            }
+        }
+    }
+
+    const MediaMetadata jobMetadata = MediaJobManager::instance().metadata();
+    for (const EpisodeMetadata &episode : jobMetadata.episodes) {
+        if (episode.seasonNumber > 0) {
+            seasons.insert(episode.seasonNumber);
+        }
+    }
+
+    const QList<MediaEpisodes*> episodeContainers = MediaJobManager::instance().mediaEpisodes();
+    for (MediaEpisodes *container : episodeContainers) {
+        if (container && container->seasonNumber() > 0) {
+            seasons.insert(container->seasonNumber());
+        }
+    }
+
+    QList<int> sortedSeasons = seasons.values();
+    std::sort(sortedSeasons.begin(), sortedSeasons.end());
+
+    QVariantList model;
+    model.reserve(sortedSeasons.size());
+    for (int season : sortedSeasons) {
+        model.append(QString::number(season));
+    }
+
+    if (model != m_seasonsModel) {
+        m_seasonsModel = model;
+        emit seasonsModelChanged();
+    }
 }
 
 QVariantList MetadataManager::getMetadataCandidates() const {

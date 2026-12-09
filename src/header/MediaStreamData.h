@@ -54,6 +54,7 @@ public:
     void setDelay(int delay);
 
     QVariantList filters() const { return m_filters; }
+    void setFilters(const QVariantList &filters);
 
     Q_INVOKABLE void addFilter(const QString &name, const QString &args);
     Q_INVOKABLE void removeFilter(int index);

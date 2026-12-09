@@ -41,12 +41,13 @@ TronDialog {
     property string settingUiPath: ""
     property string settingValue: ""
     property string settingDataType: "string"
+    property bool isSecretSetting: false
 
     property bool isAllTabMode: false
 
     signal saveRequested(string key, string value, string categoryKey, string description, string uiPath, string dataType)
 
-    function openForEdit(key, value, desc, uiPath, dataType, catKey) {
+    function openForEdit(key, value, desc, uiPath, dataType, catKey, secret) {
         isAllTabMode = false;
         settingKey = key || "";
         settingValue = value || "";
@@ -54,6 +55,7 @@ TronDialog {
         settingUiPath = uiPath || "";
         categoryKey = catKey || "";
         settingDataType = dataType || "string";
+        isSecretSetting = secret === true;
 
         editDialog.open();
     }
@@ -73,6 +75,7 @@ TronDialog {
         settingDescription = "";
         settingUiPath = "";
         settingDataType = "string";
+        isSecretSetting = false;
 
         editDialog.open();
     }
@@ -331,6 +334,7 @@ TronDialog {
             onTextChanged: editDialog.settingValue = text
             color: "white"
             font.pixelSize: 12
+            echoMode: editDialog.isSecretSetting ? TextInput.Password : TextInput.Normal
             verticalAlignment: TextInput.AlignVCenter
             background: Rectangle { color: "#10141e"; border.color: "#2f4268"; radius: 4 }
         }

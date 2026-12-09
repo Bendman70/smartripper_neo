@@ -6,7 +6,7 @@
 class SystemIntegration : public QObject {
     Q_OBJECT
 public:
-    virtual ~SystemIntegration() override = default;
+    virtual ~SystemIntegration() override;
 
     virtual void suppressAutoPlay() = 0;
     virtual void restoreAutoPlay() = 0;
@@ -23,6 +23,11 @@ public:
      * @brief Liefert die globale Singleton-Instanz der SystemIntegration.
      */
     static SystemIntegration* instance();
+
+#ifdef SMARTRIPPER_TESTING
+    using TestInstanceFactory = SystemIntegration* (*)(QObject *parent);
+    static void setTestInstanceFactory(TestInstanceFactory factory);
+#endif
 
 protected:
     /**

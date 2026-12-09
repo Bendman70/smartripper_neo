@@ -21,6 +21,7 @@ class MediaJobManager : public QAbstractListModel {
     Q_PROPERTY(QList<MediaEpisodes*> mediaEpisodes READ mediaEpisodes NOTIFY mediaEpisodesChanged)
     Q_PROPERTY(int targetSeason READ targetSeason WRITE setTargetSeason NOTIFY targetSeasonChanged)
     Q_PROPERTY(bool canApplyManualAssignment READ canApplyManualAssignment NOTIFY episodesChanged)
+    Q_PROPERTY(QAbstractItemModel* jobModel READ jobModel CONSTANT)
 
 public:
     static MediaJobManager& instance() {
@@ -37,7 +38,10 @@ public:
         TitleIndexRole = Qt::UserRole + 1,
         TitleNameRole,
         EstimatedSizeRole,
-        SelectedForRipRole
+        SelectedForRipRole,
+        JobStatusRole,
+        JobTitleRole,
+        JobProgressRole
     };
 
     ~MediaJobManager() override;
@@ -51,6 +55,8 @@ public:
     Q_INVOKABLE void clearAll();
     Q_INVOKABLE void setActiveDiscIndex(int index);
     Q_INVOKABLE MediaEpisodes* addEpisodes(int discIndex);
+    Q_INVOKABLE MediaEpisodes* addEpisodes(int discIndex, int sourceTitleNumber, int sourcePgcNumber);
+    MediaEpisodes* findEpisodes(int discIndex, int sourceTitleNumber, int sourcePgcNumber) const;
     Q_INVOKABLE void removeEpisodes(int index);
     QList<MediaEpisodes*> mediaEpisodes() const { return m_episodes; }
     QList<MediaEpisodes*> getEpisodes() const { return m_episodes; }
@@ -72,6 +78,7 @@ public:
     Q_INVOKABLE QVariantMap getPreviewInfo(int discNumber, int episodeNumber) const;
 
     QList<MediaDisc*> discs() const { return m_discs; }
+    QAbstractItemModel* jobModel() const { return m_jobModel; }
     int activeDiscIndex() const { return m_activeDiscIndex; }
     MediaDisc* activeDisc() const;
 
@@ -84,7 +91,7 @@ public:
     int targetSeason() const { return m_targetSeason; }
     void setTargetSeason(int season);
 
-    void setMetadataAggregator(MetadataAggregator *aggregator) { m_metadataAggregator = aggregator; }
+    void setMetadataAggregator(MetadataAggregator *aggregator);
     MetadataAggregator* metadataAggregator() const { return m_metadataAggregator; }
 
 public slots:
@@ -106,6 +113,7 @@ private:
 
     QList<MediaDisc*> m_discs;
     QList<MediaEpisodes*> m_episodes;
+    QAbstractItemModel* m_jobModel = nullptr;
     int m_activeDiscIndex = -1;
     QString m_dvdName;
     MediaMetadata m_metadata;

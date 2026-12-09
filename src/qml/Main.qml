@@ -94,8 +94,8 @@ ApplicationWindow {
                 console.log("[Action] Starte parallelen Ripping-Vorgang...")
                 // Holt den Projektnamen direkt aus dem SourcePanel
                 var projectName = (pnlSourceInstance && pnlSourceInstance.seriesTitle) ? pnlSourceInstance.seriesTitle : "Unbenanntes_Medium"
-                if (backend && backend.derWaechterImWasser) {
-                    backend.derWaechterImWasser.startRip(projectName)
+                var targetPath = (pnlTargetInstance && pnlTargetInstance.targetText) ? pnlTargetInstance.targetText : ""
+                if (backend && backend.startRip(projectName, targetPath)) {
                     ripDialog.open()
                 }
             }

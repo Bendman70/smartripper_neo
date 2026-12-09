@@ -98,6 +98,10 @@ DriveManager::DriveManager(const QString &devicePath, QObject *parent)
     m_pollTimer->start();
 }
 
+DvdDiscNode DriveManager::snapshotDiscTree() const {
+    return m_dvdReader ? m_dvdReader->snapshotDiscTree() : DvdDiscNode();
+}
+
 void DriveManager::runAnalysis(const DvdDiscNode &discTree) {
     if (discTree.titles.isEmpty()) return;
 

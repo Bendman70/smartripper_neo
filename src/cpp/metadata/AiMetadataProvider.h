@@ -18,12 +18,15 @@ public:
         // kann später via SettingsManager oder Feature-Flag wieder auf 'true' gesetzt werden.
         return false;
     }
+protected:
+    void resetSearchState() override;
+
 private slots:
     void onAiResponseFinished(QNetworkReply *reply);
 
 private:
-    void processLocalHeuristic(const QString &rawQuery);
-    void executePostRequest(const QUrl &url, const QByteArray &jsonData);
+    void processLocalHeuristic(const QString &rawQuery, quint64 generation);
+    void executePostRequest(const QUrl &url, const QByteArray &jsonData, quint64 generation);
 
     QNetworkAccessManager *m_manager;
     bool m_isSeriesMode = false;

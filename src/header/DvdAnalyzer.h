@@ -28,6 +28,7 @@ public:
         int titleNumber = 1;
         int pgcNumber = 1;
         int angleNumber = 1;
+        int vtsNumber = 0;
         bool isHardcoreStructured = false;
         QString startTime = "00:00:00";
         QString endTime = "00:00:00";

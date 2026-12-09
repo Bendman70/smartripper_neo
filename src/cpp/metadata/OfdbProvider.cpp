@@ -10,6 +10,8 @@ OfdbProvider::OfdbProvider(QObject *parent)
 }
 
 void OfdbProvider::search(const QString &query, bool isSeries) {
+    m_isCurrentSeries = isSeries;
+    const quint64 generation = searchGeneration();
     QUrl url("https://www.ofdb.de/suchergebnis/");
 
     qDebug() << "\n[OfdbProvider] === STARTE POST-SUCHE ===";
@@ -23,13 +25,24 @@ void OfdbProvider::search(const QString &query, bool isSeries) {
     postData.addQueryItem("QSinput", query);
 
     QNetworkReply *reply = m_manager->post(request, postData.query(QUrl::FullyEncoded).toUtf8());
+    trackReply(reply, generation);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         onReplyFinished(reply);
     });
 }
 
+void OfdbProvider::resetSearchState() {
+    m_cachedMeta = MediaMetadata();
+}
+
 void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
+    if (!isReplyCurrent(reply)) {
+        if (reply) reply->deleteLater();
+        return;
+    }
+    const quint64 generation = generationForReply(reply);
+
     QVariant redirectAttr = reply->attribute(QNetworkRequest::RedirectionTargetAttribute);
     if (redirectAttr.isValid()) {
         QUrl redirectUrl = redirectAttr.toUrl();
@@ -42,6 +55,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
         QNetworkRequest request(redirectUrl);
         request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
         QNetworkReply *newReply = m_manager->get(request);
+        trackReply(newReply, generation);
         connect(newReply, &QNetworkReply::finished, this, [this, newReply]() {
             onReplyFinished(newReply);
         });
@@ -50,7 +64,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
 
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[OfdbProvider] NETZWERKFEHLER:" << reply->errorString();
-        emit errorOccurred(reply->errorString());
+        publishError(reply->errorString(), generation);
         reply->deleteLater();
         return;
     }
@@ -86,6 +100,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
             QNetworkRequest request(detailUrl);
             request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
             QNetworkReply *detailReply = m_manager->get(request);
+            trackReply(detailReply, generation);
             connect(detailReply, &QNetworkReply::finished, this, [this, detailReply]() {
                 onReplyFinished(detailReply);
             });
@@ -99,12 +114,11 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
     }
 
     bool isPlotPage = htmlContent.contains("Inhaltsangabe") && htmlContent.contains("bodytext");
-    static MediaMetadata cachedMeta;
 
     if (!isPlotPage) {
         // --- 2. SCHRITT: HAUPT-DETAILSEITE PARSEN & BASISDATEN SICHERN ---
-        cachedMeta = MediaMetadata();
-        cachedMeta.providerName = providerName();
+        m_cachedMeta = MediaMetadata();
+        m_cachedMeta.providerName = providerName();
 
         // Haupttitel & Jahr auslesen
         QRegularExpression titleRegex("<h1[^>]*itemprop=\"name\"[^>]*>(.*?)<\\/h1>");
@@ -114,10 +128,10 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
             QRegularExpression yearRegex("(.*)\\s+\\((\\d{4})\\)$");
             QRegularExpressionMatch yearMatch = yearRegex.match(rawTitleYear);
             if (yearMatch.hasMatch()) {
-                cachedMeta.title = yearMatch.captured(1).trimmed();
-                cachedMeta.releaseDate = yearMatch.captured(2).trimmed();
+                m_cachedMeta.title = yearMatch.captured(1).trimmed();
+                m_cachedMeta.releaseDate = yearMatch.captured(2).trimmed();
             } else {
-                cachedMeta.title = rawTitleYear;
+                m_cachedMeta.title = rawTitleYear;
             }
         }
 
@@ -125,14 +139,14 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
         QRegularExpression origRegex("<b>Originaltitel:<\\/b><\\/dt>\\s*<dd>(.*?)<\\/dd>");
         QRegularExpressionMatch origMatch = origRegex.match(htmlContent);
         if (origMatch.hasMatch()) {
-            cachedMeta.originalTitle = origMatch.captured(1).trimmed();
+            m_cachedMeta.originalTitle = origMatch.captured(1).trimmed();
         }
 
         // Herstellungsland auslesen
         QRegularExpression countryRegex("itemprop=\"countryOfOrigin\">([^<]+)<\\/span>");
         QRegularExpressionMatch countryMatch = countryRegex.match(htmlContent);
         if (countryMatch.hasMatch()) {
-            cachedMeta.country = countryMatch.captured(1).trimmed();
+            m_cachedMeta.country = countryMatch.captured(1).trimmed();
         }
 
         // Genres auslesen
@@ -147,7 +161,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
             }
         }
         if (!rawGenres.isEmpty()) {
-            cachedMeta.genre = rawGenres.join(", ");
+            m_cachedMeta.genre = rawGenres.join(", ");
         }
 
         // Weiterlesen-Link zur Plot-Seite suchen
@@ -160,6 +174,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
             QNetworkRequest request(plotUrl);
             request.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
             QNetworkReply *plotReply = m_manager->get(request);
+            trackReply(plotReply, generation);
             connect(plotReply, &QNetworkReply::finished, this, [this, plotReply]() {
                 onReplyFinished(plotReply);
             });
@@ -168,7 +183,7 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
     }
 
     // --- 3. SCHRITT: PLOT-SEITE PARSEN (Vollständiger Text & Cover von hier greifen) ---
-    MediaMetadata res = cachedMeta;
+    MediaMetadata res = m_cachedMeta;
 
     // Vollständige Beschreibung einlesen
     QRegularExpression h4Regex("<h4[^>]*class=\"mb15\"[^>]*>(.*?)<\\/h4>", QRegularExpression::DotMatchesEverythingOption);
@@ -217,7 +232,12 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
         imgRequest.setHeader(QNetworkRequest::UserAgentHeader, "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
 
         QNetworkReply *imgReply = m_manager->get(imgRequest);
-        connect(imgReply, &QNetworkReply::finished, this, [this, imgReply, res]() mutable {
+        trackReply(imgReply, generation);
+        connect(imgReply, &QNetworkReply::finished, this, [this, imgReply, res, generation]() mutable {
+            if (!isCurrentSearch(generation)) {
+                imgReply->deleteLater();
+                return;
+            }
             // WICHTIG: Erst prüfen, ob kein Fehler vorliegt und der Socket/Device überhaupt geöffnet ist!
             if (imgReply->error() == QNetworkReply::NoError && imgReply->isOpen()) {
                 res.coverData = imgReply->readAll();
@@ -228,13 +248,13 @@ void OfdbProvider::onReplyFinished(QNetworkReply *reply) {
             imgReply->deleteLater();
 
             qDebug() << "[OfdbProvider] PARSING & COVER VOLLSTÄNDIG ABGESCHLOSSEN.";
-            emit resultReady(res);
+            publishResult(res, generation);
         });
         return;
     }
 
     qDebug() << "[OfdbProvider] PARSING ABGESCHLOSSEN (Ohne Cover):";
-    emit resultReady(res);
+    publishResult(res, generation);
 }
 
 REGISTER_METADATA_PROVIDER(OfdbProvider)

@@ -12,10 +12,12 @@ import "../themes"
  */
 Rectangle {
     id: pnlSource
+    objectName: "sourcePanel"
 
     signal reloadRequested(string strPath)
     signal ejectRequested(string path)
 
+    property string seriesTitle: ""
     property bool isModeLocked: (backend && backend.derWaechterImWasser) ? backend.derWaechterImWasser.modeLocked : false
 
     Layout.fillWidth: true

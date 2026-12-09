@@ -12,7 +12,10 @@ TmdbProvider::TmdbProvider(QObject *parent)
 }
 
 void TmdbProvider::search(const QString &query, bool isSeries) {
-    QString apiKey = SettingsManager::instance()->getSetting("src", "tmdb_api_key").toString().trimmed();
+    m_isCurrentSeries = isSeries;
+    const quint64 generation = searchGeneration();
+    const QString apiKey = SettingsManager::instance()->getSetting("src", "tmdb_api_key").toString().trimmed();
+    const QString apiToken = SettingsManager::instance()->getSetting("src", "tmdb_api_token").toString().trimmed();
 
     // Endpoint je nach Serien- oder Film-Modus anpassen
     QString endpoint = m_isCurrentSeries
@@ -23,13 +26,19 @@ void TmdbProvider::search(const QString &query, bool isSeries) {
     QUrlQuery q;
     q.addQueryItem("query", query);
     q.addQueryItem("language", "de-DE");
-    if (!apiKey.isEmpty()) {
+    // TMDb Read Access Tokens werden bevorzugt als Bearer-Header übertragen.
+    // Ein reiner v3-API-Key benötigt weiterhin den Query-Parameter.
+    if (apiToken.isEmpty() && !apiKey.isEmpty()) {
         q.addQueryItem("api_key", apiKey);
     }
     url.setQuery(q);
 
     QNetworkRequest request = createRequest(url);
+    if (!apiToken.isEmpty()) {
+        request.setRawHeader("Authorization", "Bearer " + apiToken.toUtf8());
+    }
     QNetworkReply *reply = m_manager->get(request);
+    trackReply(reply, generation);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         onReplyFinished(reply);
@@ -37,9 +46,15 @@ void TmdbProvider::search(const QString &query, bool isSeries) {
 }
 
 void TmdbProvider::onReplyFinished(QNetworkReply *reply) {
+    if (!isReplyCurrent(reply)) {
+        if (reply) reply->deleteLater();
+        return;
+    }
+    const quint64 generation = generationForReply(reply);
+
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[TmdbProvider] Netzwerkfehler:" << reply->errorString();
-        emit errorOccurred(reply->errorString());
+        publishError(reply->errorString(), generation);
         reply->deleteLater();
         return;
     }
@@ -49,7 +64,7 @@ void TmdbProvider::onReplyFinished(QNetworkReply *reply) {
 
     if (doc.isNull() || !doc.isObject()) {
         qWarning() << "[TmdbProvider] Ungültiges JSON erhalten.";
-        emit errorOccurred("Ungültige Antwort von TMDb.");
+        publishError("Ungültige Antwort von TMDb.", generation);
         reply->deleteLater();
         return;
     }
@@ -91,7 +106,7 @@ void TmdbProvider::onReplyFinished(QNetworkReply *reply) {
     }
 
     qDebug() << "[TmdbProvider] Treffer gefunden:" << res.title << "(" << res.releaseDate.left(4) << ")";
-    emit resultReady(res);
+    publishResult(res, generation);
     reply->deleteLater();
 }
 

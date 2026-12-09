@@ -8,6 +8,7 @@ import "../controls"
 
 Rectangle {
     id: pnlWorker
+    objectName: "workerPanel"
     Layout.fillWidth: true
     Layout.fillHeight: true
     radius: uiRadius
@@ -95,7 +96,10 @@ Rectangle {
                                 Layout.maximumWidth: 45
                                 Layout.preferredHeight: 26
 
-                                model: (backend && backend.metadataManager && backend.metadataManager.seasonsModel) ? backend.metadataManager.seasonsModel : ["1", "2", "3", "4", "5"]
+                                model: (backend && backend.metadataManager && backend.metadataManager.seasonsModel
+                                                       && backend.metadataManager.seasonsModel.length > 0)
+                                                      ? backend.metadataManager.seasonsModel
+                                                      : ["1", "2", "3", "4", "5"]
 
                                 editText: (backend && backend.mediaJobManager) ? backend.mediaJobManager.targetSeason.toString() : "1"
 
@@ -586,7 +590,11 @@ Rectangle {
                                         CheckBox {
                                             checked: isChecked
                                             Layout.preferredWidth: 20
-                                            onToggled: isChecked = checked
+                                            onToggled: {
+                                                if (backend && backend.streamManager) {
+                                                    backend.streamManager.setStreamChecked(index, checked)
+                                                }
+                                            }
                                         }
 
                                         Text {
@@ -668,10 +676,20 @@ Rectangle {
                                 delegate: Rectangle {
                                     width: lvFilters.width
                                     height: 36
-                                    color: "#0c121d"
+                                    color: lvFilters.currentIndex === index ? "#1e3a5f" : "#0c121d"
                                     border.color: "#2f4268"
                                     border.width: 1
                                     radius: 2
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: {
+                                            lvFilters.currentIndex = index;
+                                            if (backend && backend.filterManager) {
+                                                backend.filterManager.selectedFilterIndex = index;
+                                            }
+                                        }
+                                    }
 
                                     RowLayout {
                                         anchors.fill: parent
@@ -898,75 +916,6 @@ Rectangle {
 
                         Item { Layout.fillWidth: true }
 
-                        Button {
-                            text: "Start Queue"
-                            Layout.preferredHeight: 24
-                            background: Rectangle {
-                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
-                                border.color: colNeonCyan
-                                border.width: 1
-                                radius: 2
-                            }
-                            contentItem: Text {
-                                text: parent.text
-                                color: colNeonCyan
-                                font.pixelSize: 11
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            onClicked: {
-                                if (backend && backend.mediaJobManager) {
-                                    backend.mediaJobManager.startQueue();
-                                }
-                            }
-                        }
-
-                        Button {
-                            text: "Pause"
-                            Layout.preferredHeight: 24
-                            background: Rectangle {
-                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
-                                border.color: "#2f4268"
-                                border.width: 1
-                                radius: 2
-                            }
-                            contentItem: Text {
-                                text: parent.text
-                                color: colTextLight
-                                font.pixelSize: 11
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            onClicked: {
-                                if (backend && backend.mediaJobManager) {
-                                    backend.mediaJobManager.pauseQueue();
-                                }
-                            }
-                        }
-
-                        Button {
-                            text: "Clear Finished"
-                            Layout.preferredHeight: 24
-                            background: Rectangle {
-                                color: parent.hovered ? "#1e3a5f" : "#0c121d"
-                                border.color: "#2f4268"
-                                border.width: 1
-                                radius: 2
-                            }
-                            contentItem: Text {
-                                text: parent.text
-                                color: colTextLight
-                                font.pixelSize: 11
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            onClicked: {
-                                if (backend && backend.mediaJobManager) {
-                                    backend.mediaJobManager.clearFinishedJobs();
-                                }
-                            }
-                        }
                     }
                 }
 

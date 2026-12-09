@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QString>
 #include <QSqlDatabase>
+#include <QThread>
 #include <qqml.h> // Wichtig für QML_SINGLETON
 
 /**
@@ -42,6 +43,21 @@ public:
     SettingsManager& operator=(const SettingsManager&) = delete;
 
     ~SettingsManager() = default;
+
+    /**
+     * @brief Setzt vor dem ersten instance()-Aufruf einen alternativen DB-Pfad (Tests).
+     */
+    static void setDatabasePathOverride(const QString &path);
+    static QString databasePathOverride();
+
+    /// Alternative Ablage für lokale Laufzeit-Secrets (Tests).
+    static void setSecretConfigPathOverride(const QString &path);
+    static QString secretConfigPathOverride();
+
+    /// Bekannte Secret-Schlüssel werden nie aus der versionierten Settings-DB gelesen.
+    static bool isSecretKey(const QString &settingKey);
+    static bool isSecretSetting(const QString &categoryKey, const QString &settingKey);
+    static QString maskedSecretValue();
 
     /// Unterstützte Datentypen für Konfigurationswerte
     enum class DataType {
@@ -124,7 +140,13 @@ signals:
 private:
     explicit SettingsManager(QObject *parent = nullptr);
 
-    QSqlDatabase m_db; ///< SQLite-Datenbankverbindung
+    QSqlDatabase m_db; ///< SQLite-Datenbankverbindung des Owner-Threads
+    QThread *m_ownerThread = nullptr;
+    QString m_databasePath;
+
+    QSqlDatabase databaseForCurrentThread() const;
+    void emitSettingsChanged();
+    void emitCategoriesChanged();
 
     /// Interne Hilfsfunktion zum Verschieben von Elementen in verketteten Listen
     void moveItemInChain(const QString &tableName, int id, bool moveUp, const QString &categoryKey);
@@ -134,4 +156,8 @@ private:
 
     /// Konvertiert einen Rohwert aus der DB in den durch dataType definierten Typ
     static QVariant convertToTypedVariant(const QVariant &rawValue, const QString &dataType);
+
+    static QString runtimeSecretValue(const QString &settingKey);
+    static bool storeRuntimeSecret(const QString &settingKey, const QString &value);
+    static QString secretConfigPath();
 };

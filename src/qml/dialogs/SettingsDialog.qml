@@ -21,29 +21,19 @@ TronDialog {
 
     property string currentCategory: "all"
     property bool isAdminMode: checkAdminMode()
-    property var currentSettingsModel: settingsManager ? settingsManager.getSettingsByCategory() : []
+    property var currentSettingsModel: settingsManager ? settingsManager.getSettingsByCategory(currentCategory) : []
     property var selectedItem: null
 
     Connections {
         target: settingsManager
 
         function onSettingsChanged() {
-            var newModel = settingsManager.getSettingsByCategory();
-            settingsDialog.currentSettingsModel = [];
-            settingsDialog.currentSettingsModel = newModel;
+            settingsDialog.currentSettingsModel = getSettingsModel();
             settingsDialog.isAdminMode = checkAdminMode();
-
-            settingsListView.model = [];
-            settingsListView.model = settingsDialog.currentSettingsModel;
         }
 
         function onCategoriesChanged() {
-            var newModel = settingsManager.getSettingsByCategory();
-            settingsDialog.currentSettingsModel = [];
-            settingsDialog.currentSettingsModel = newModel;
-
-            settingsListView.model = [];
-            settingsListView.model = settingsDialog.currentSettingsModel;
+            settingsDialog.currentSettingsModel = getSettingsModel();
         }
     }
 
@@ -141,14 +131,12 @@ TronDialog {
                 if (!currentItem) return;
                 settingsManager.moveSettingUp(currentItem.id);
                 settingsDialog.currentSettingsModel = getSettingsModel();
-                settingsListView.forceLayout();
             },
             onDownClicked: function() {
                 var currentItem = settingsDialog.selectedItem;
                 if (!currentItem) return;
                 settingsManager.moveSettingDown(currentItem.id);
                 settingsDialog.currentSettingsModel = getSettingsModel();
-                settingsListView.forceLayout();
             }
         },
         {
@@ -158,13 +146,19 @@ TronDialog {
             onClicked: function() {
                 if (settingsDialog.selectedItem) {
                     var itemCat = settingsDialog.selectedItem.categoryKey || currentCategory;
+                    var itemKey = settingsDialog.selectedItem.settingKey || "";
+                    var isSecret = settingsDialog.selectedItem.isSecret === true;
+                    var itemValue = isSecret
+                            ? settingsManager.getSetting(itemCat, itemKey)
+                            : (settingsDialog.selectedItem.value || "");
                     settingEditDialog.openForEdit(
-                                settingsDialog.selectedItem.settingKey || "",
-                                settingsDialog.selectedItem.value || "",
+                                itemKey,
+                                itemValue,
                                 settingsDialog.selectedItem.description || "",
                                 settingsDialog.selectedItem.uiPath || "",
                                 settingsDialog.selectedItem.dataType || "string",
-                                itemCat
+                                itemCat,
+                                isSecret
                                 );
                 } else {
                     settingEditDialog.openForAdd(currentCategory);
@@ -414,7 +408,6 @@ TronDialog {
             if (settingsManager) {
                 settingsManager.saveSetting(key, value, categoryKey, description, uiPath, dataType);
                 settingsDialog.currentSettingsModel = getSettingsModel();
-                settingsListView.forceLayout();
                 settingsDialog.selectedItem = null;
             }
         }

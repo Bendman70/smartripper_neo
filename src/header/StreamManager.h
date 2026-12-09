@@ -2,6 +2,7 @@
 
 #include <QAbstractListModel>
 #include <QVector>
+#include <QPointer>
 #include "MediaStreamData.h"
 
 class StreamManager : public QAbstractListModel {
@@ -20,7 +21,14 @@ public:
         LangRole,
         DelayRole,
         FiltersRole,
-        StreamObjectRole
+        StreamObjectRole,
+        IsSelectedRole,
+        StreamIdRole,
+        LangNameRole,
+        Details1Role,
+        Details2Role,
+        Details3Role,
+        CodecSummaryRole
     };
 
     explicit StreamManager(QObject *parent = nullptr);
@@ -28,6 +36,7 @@ public:
     // QAbstractListModel Interface Überschreibungen
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
     QHash<int, QByteArray> roleNames() const override;
 
     // Stream-Verwaltung für den aktiven Job/PGC
@@ -46,6 +55,6 @@ signals:
     void activeStreamIndexChanged();
 
 private:
-    QVector<MediaStreamData*> m_streams;
+    QVector<QPointer<MediaStreamData>> m_streams;
     int m_activeStreamIndex = -1;
 };

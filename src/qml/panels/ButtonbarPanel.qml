@@ -14,12 +14,14 @@ import "../dialogs"
  */
 Rectangle {
     id: pnlButtonbar
+    objectName: "buttonbarPanel"
 
     signal startRequested()
     signal cancelRequested() // <--- HIER ERGÄNZET
 
-    property bool hasValidSource: false
-    property bool hasValidTarget: false
+    property bool hasValidSource: (backend && backend.hasValidSource !== undefined) ? backend.hasValidSource : false
+    property bool hasValidTarget: (backend && backend.hasValidTarget !== undefined) ? backend.hasValidTarget : false
+    property var settingsDialog: null
     property bool isRipping: false
     property bool canStart: hasValidSource && hasValidTarget && !isRipping
 
@@ -330,6 +332,7 @@ Rectangle {
         // ============================================================
         Button {
             id: btnSettings
+            objectName: "settingsButton"
             Layout.fillWidth: true
             Layout.preferredHeight: 36
             property bool active: false
@@ -348,9 +351,25 @@ Rectangle {
                 color: btnSettings.active ? colNeonCyan : (btnSettings.pressed ? "#090d14" : "#1b2436")
             }
             onClicked: {
+                if (pnlButtonbar.settingsDialog) {
+                    pnlButtonbar.settingsDialog.open();
+                    return;
+                }
+
                 var component = Qt.createComponent("../dialogs/SettingsDialog.qml");
                 if (component.status === Component.Ready) {
                     var dialog = component.createObject(pnlButtonbar);
+                    if (!dialog) {
+                        console.log("Fehler beim Erzeugen des SettingsDialog:", component.errorString());
+                        return;
+                    }
+                    pnlButtonbar.settingsDialog = dialog;
+                    dialog.closed.connect(function() {
+                        if (pnlButtonbar.settingsDialog === dialog) {
+                            pnlButtonbar.settingsDialog = null;
+                        }
+                        dialog.destroy();
+                    });
                     dialog.open();
                 } else {
                     console.log("Fehler beim Laden des SettingsDialog:", component.errorString());

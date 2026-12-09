@@ -3,15 +3,17 @@
 #include <QObject>
 #include <QList>
 #include <QVariantList>
+#include <QSet>
 #include "BaseMetadataProvider.h"
 
 class MetadataAggregator : public QObject {
     Q_OBJECT
 public:
-    explicit MetadataAggregator(QObject *parent = nullptr);
+    explicit MetadataAggregator(QObject *parent = nullptr, bool loadDefaultProviders = true);
     ~MetadataAggregator() override;
 
     void addProvider(BaseMetadataProvider *provider);
+    void clearProviders();
 
     void searchMedia(const QString &rawQuery, bool isSeries);
     Q_INVOKABLE void searchManual(const QString &manualTitle, bool isSeries);
@@ -19,6 +21,7 @@ public:
     bool isSearchFinished() const {
         return !m_waitingForAi && (m_receivedSlaveResponses >= m_expectedSlaveResponses || m_slaveProviders.isEmpty());
     }
+    quint64 currentSearchGeneration() const { return m_searchGeneration; }
 
     void reset();
     void setActiveCandidate(int index);
@@ -37,6 +40,7 @@ signals:
     void searchFailed(const QString &reason);
     void candidatesAvailable(const QVariantList &candidates);
     void metadataCandidatesChanged();
+    void metadataChanged();
     void suggestTitleRequested(const QString &title);
 
 private slots:
@@ -44,7 +48,10 @@ private slots:
     void onProviderError(const QString &errorString);
 
 private:
+    void startSearch(const MediaMetadata &masterMeta);
     void executeSlaveSearch(const MediaMetadata &masterMeta);
+    void handleProviderResult(BaseMetadataProvider *provider, quint64 generation, const MediaMetadata &metadata);
+    void handleProviderError(BaseMetadataProvider *provider, quint64 generation, const QString &errorString);
     int calculateScore(const MediaMetadata &meta) const;
     void evaluateResults();
     bool isSameMedia(const MediaMetadata &base, const MediaMetadata &other) const;
@@ -63,4 +70,7 @@ private:
     int m_expectedSlaveResponses = 0;
     int m_receivedSlaveResponses = 0;
     bool m_isSeriesMode = false;
+    quint64 m_searchGeneration = 0;
+    QSet<BaseMetadataProvider*> m_respondedProviders;
+    bool m_evaluationDone = true;
 };

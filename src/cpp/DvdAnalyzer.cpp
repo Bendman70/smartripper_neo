@@ -104,8 +104,8 @@ int DvdAnalyzer::selectBestChainByLanguageChain(const DvdTitleNode &title, const
 
             bool languageMatch = false;
             for (const auto &audio : chain.audioStreams) {
-                QString lang(audio.languageCode);
-                if (lang.trimmed().compare(targetLang, Qt::CaseInsensitive) == 0) {
+                const QString lang = audio.language.trimmed();
+                if (lang.compare(targetLang, Qt::CaseInsensitive) == 0) {
                     languageMatch = true;
                     break;
                 }
@@ -156,6 +156,7 @@ DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const DvdDiscNode &dis
 
     int maxDurationSec = -1;
     int selectedTitleNum = 1;
+    int selectedVtsNum = 0;
     int selectedChainNum = 1;
 
     for (const auto &title : disc.titles) {
@@ -167,6 +168,7 @@ DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const DvdDiscNode &dis
                 if (totalSecs > maxDurationSec) {
                     maxDurationSec = totalSecs;
                     selectedTitleNum = title.number;
+                    selectedVtsNum = title.vtsNumber;
                     selectedChainNum = chain.number;
                 }
             }
@@ -176,6 +178,7 @@ DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const DvdDiscNode &dis
                 if (totalSecs > maxDurationSec) {
                     maxDurationSec = totalSecs;
                     selectedTitleNum = title.number;
+                    selectedVtsNum = title.vtsNumber;
                     selectedChainNum = chain.number;
                 }
             }
@@ -183,6 +186,7 @@ DvdAnalyzer::MainFeature DvdAnalyzer::findBestMainFeature(const DvdDiscNode &dis
     }
 
     bestFeature.titleNumber = selectedTitleNum;
+    bestFeature.vtsNumber = selectedVtsNum;
     bestFeature.pgcNumber = selectedChainNum;
     bestFeature.angleNumber = 1;
 
@@ -203,6 +207,7 @@ QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const DvdDisc
 
     struct EpisodeCandidate {
         int titleNumber;
+        int vtsNumber;
         int chainNumber;
         int durationSec;
     };
@@ -214,7 +219,7 @@ QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const DvdDisc
             int totalMinutes = totalSecs / 60;
 
             if (totalMinutes >= 15 && totalMinutes <= 59) {
-                candidates.append({title.number, chain.number, totalSecs});
+                candidates.append({title.number, title.vtsNumber, chain.number, totalSecs});
             }
         }
     }
@@ -242,6 +247,7 @@ QList<DvdAnalyzer::MainFeature> DvdAnalyzer::findAllSeriesEpisodes(const DvdDisc
     for (const auto &fc : filteredCandidates) {
         MainFeature ep;
         ep.titleNumber = fc.titleNumber;
+        ep.vtsNumber = fc.vtsNumber;
         ep.pgcNumber = fc.chainNumber;
         ep.angleNumber = 1;
         ep.isHardcoreStructured = hardcore;

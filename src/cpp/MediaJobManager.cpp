@@ -9,10 +9,74 @@
 #include <QXmlStreamWriter>
 #include <QDir>
 #include <QMetaProperty>
+#include <QXmlStreamReader>
+#include <QSet>
+
+namespace {
+class MediaJobListModel : public QAbstractListModel {
+public:
+    explicit MediaJobListModel(MediaJobManager *manager)
+        : QAbstractListModel(manager), m_manager(manager) {}
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override {
+        if (parent.isValid() || !m_manager) return 0;
+        MediaDisc *disc = m_manager->activeDisc();
+        return disc ? disc->jobs().size() : 0;
+    }
+
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override {
+        if (!index.isValid() || !m_manager) return QVariant();
+        MediaDisc *disc = m_manager->activeDisc();
+        if (!disc) return QVariant();
+
+        const QList<RipJob*> jobs = disc->jobs();
+        if (index.row() < 0 || index.row() >= jobs.size()) return QVariant();
+        const RipJob *job = jobs.at(index.row());
+        if (!job) return QVariant();
+
+        switch (role) {
+        case MediaJobManager::JobStatusRole:
+            if (job->isExportedToTs()) return QStringLiteral("FINISHED");
+            return job->isSelectedForRip() ? QStringLiteral("READY") : QStringLiteral("IDLE");
+        case MediaJobManager::JobTitleRole:
+            return job->titleName().isEmpty()
+                       ? QStringLiteral("Title %1 - Chain %2").arg(job->titleIndex()).arg(job->chainIndex())
+                       : job->titleName();
+        case MediaJobManager::JobProgressRole:
+            return job->isExportedToTs() ? 100 : 0;
+        default:
+            return QVariant();
+        }
+    }
+
+    QHash<int, QByteArray> roleNames() const override {
+        return {
+            {MediaJobManager::JobStatusRole, "jobStatus"},
+            {MediaJobManager::JobTitleRole, "jobTitle"},
+            {MediaJobManager::JobProgressRole, "jobProgress"}
+        };
+    }
+
+    void refresh() {
+        beginResetModel();
+        endResetModel();
+    }
+
+private:
+    MediaJobManager *m_manager = nullptr;
+};
+}
 
 MediaJobManager::MediaJobManager(QObject *parent)
     : QAbstractListModel(parent)
 {
+    m_jobModel = new MediaJobListModel(this);
+    connect(this, &MediaJobManager::discsChanged, m_jobModel, [this]() {
+        static_cast<MediaJobListModel*>(m_jobModel)->refresh();
+    });
+    connect(this, &MediaJobManager::activeDiscIndexChanged, m_jobModel, [this]() {
+        static_cast<MediaJobListModel*>(m_jobModel)->refresh();
+    });
 }
 
 MediaJobManager::~MediaJobManager() {
@@ -54,6 +118,7 @@ MediaDisc* MediaJobManager::addDisc(int discIndex, DriveManager *driveManager) {
             beginResetModel();
             endResetModel();
         }
+        static_cast<MediaJobListModel*>(m_jobModel)->refresh();
     });
 
     beginResetModel();
@@ -92,14 +157,23 @@ void MediaJobManager::removeDisc(int index) {
 }
 
 MediaEpisodes* MediaJobManager::addEpisodes(int discIndex) {
-    // Prüfen, ob für diese Disc bereits ein Container existiert
-    for (MediaEpisodes *epContainer : m_episodes) {
+    for (MediaEpisodes *epContainer : std::as_const(m_episodes)) {
         if (epContainer && epContainer->discNumber() == discIndex) {
             return epContainer;
         }
     }
 
+    return addEpisodes(discIndex, 1, 1);
+}
+
+MediaEpisodes* MediaJobManager::addEpisodes(int discIndex, int sourceTitleNumber, int sourcePgcNumber) {
+    if (MediaEpisodes *existing = findEpisodes(discIndex, sourceTitleNumber, sourcePgcNumber)) {
+        return existing;
+    }
+
     MediaEpisodes *newEpisodes = new MediaEpisodes(discIndex, this);
+    newEpisodes->sourceTitleNumber = sourceTitleNumber;
+    newEpisodes->sourcePgcNumber = sourcePgcNumber;
 
     connect(newEpisodes, &MediaEpisodes::episodesUpdated, this, [this]() {
         emit mediaEpisodesChanged();
@@ -108,16 +182,29 @@ MediaEpisodes* MediaJobManager::addEpisodes(int discIndex) {
 
     m_episodes.append(newEpisodes);
 
-    // WICHTIG: Episoden-Container ebenfalls nach Disc-Nummer sortieren
-    std::sort(m_episodes.begin(), m_episodes.end(), [](MediaEpisodes *a, MediaEpisodes *b) {
-        return a->discNumber() < b->discNumber();
+    std::sort(m_episodes.begin(), m_episodes.end(), [](const MediaEpisodes *a, const MediaEpisodes *b) {
+        if (a->discNumber() != b->discNumber()) return a->discNumber() < b->discNumber();
+        if (a->sourceTitleNumber != b->sourceTitleNumber) return a->sourceTitleNumber < b->sourceTitleNumber;
+        return a->sourcePgcNumber < b->sourcePgcNumber;
     });
 
     emit mediaEpisodesChanged();
     emit episodesChanged();
 
-    qDebug() << "[MediaJobManager] MediaEpisodes für Disc" << discIndex << "hinzugefügt und sortiert.";
+    qDebug() << "[MediaJobManager] MediaEpisodes für Disc" << discIndex
+             << "Titel" << sourceTitleNumber << "PGC" << sourcePgcNumber << "hinzugefügt und sortiert.";
     return newEpisodes;
+}
+
+MediaEpisodes* MediaJobManager::findEpisodes(int discIndex, int sourceTitleNumber, int sourcePgcNumber) const {
+    for (MediaEpisodes *epContainer : m_episodes) {
+        if (epContainer && epContainer->discNumber() == discIndex
+            && epContainer->sourceTitleNumber == sourceTitleNumber
+            && epContainer->sourcePgcNumber == sourcePgcNumber) {
+            return epContainer;
+        }
+    }
+    return nullptr;
 }
 
 void MediaJobManager::removeEpisodes(int index) {
@@ -230,6 +317,15 @@ QVariant MediaJobManager::data(const QModelIndex &index, int role) const {
     case TitleNameRole:      return job->titleName();
     case EstimatedSizeRole:  return job->estimatedSize();
     case SelectedForRipRole: return job->isSelectedForRip();
+    case JobStatusRole:
+        if (job->isExportedToTs()) return QStringLiteral("FINISHED");
+        return job->isSelectedForRip() ? QStringLiteral("READY") : QStringLiteral("IDLE");
+    case JobTitleRole:
+        return job->titleName().isEmpty()
+                   ? QStringLiteral("Title %1 - Chain %2").arg(job->titleIndex()).arg(job->chainIndex())
+                   : job->titleName();
+    case JobProgressRole:
+        return job->isExportedToTs() ? 100 : 0;
     default:                 return QVariant();
     }
 }
@@ -239,7 +335,10 @@ QHash<int, QByteArray> MediaJobManager::roleNames() const {
         {TitleIndexRole, "titleIndex"},
         {TitleNameRole, "titleName"},
         {EstimatedSizeRole, "estimatedSize"},
-        {SelectedForRipRole, "selectedForRip"}
+        {SelectedForRipRole, "selectedForRip"},
+        {JobStatusRole, "jobStatus"},
+        {JobTitleRole, "jobTitle"},
+        {JobProgressRole, "jobProgress"}
     };
 }
 
@@ -274,11 +373,13 @@ void MediaJobManager::enrichAndAssignEpisodesForTargetSeason() {
             aggMeta = m_metadataAggregator->getFinalMetadata();
         }
 
-        if (!aggMeta.episodes.isEmpty()) {
+        if (m_metadata.title.isEmpty() && !aggMeta.title.isEmpty()) {
             m_metadata = aggMeta;
-            if (!aggMeta.title.isEmpty() && m_dvdName != aggMeta.title) {
+            if (m_dvdName != aggMeta.title) {
                 setDvdName(aggMeta.title);
             }
+        } else if (m_metadata.episodes.isEmpty() && !aggMeta.episodes.isEmpty()) {
+            m_metadata.episodes = aggMeta.episodes;
         }
     }
 
@@ -449,6 +550,78 @@ QString MediaJobManager::exportStateToXml() const {
     if (!m_metadata.coverData.isEmpty()) {
         xml.writeTextElement("CoverBase64", QString::fromUtf8(m_metadata.coverData.toBase64()));
     }
+    if (!m_metadata.coverArtData.isEmpty()) {
+        xml.writeTextElement("CoverArtBase64", QString::fromUtf8(m_metadata.coverArtData.toBase64()));
+    }
+
+    if (!m_metadata.episodes.isEmpty()) {
+        xml.writeStartElement("MetadataEpisodes");
+        for (const EpisodeMetadata &episode : m_metadata.episodes) {
+            xml.writeStartElement("EpisodeMetadata");
+            xml.writeAttribute("seasonNumber", QString::number(episode.seasonNumber));
+            xml.writeAttribute("episodeNumber", QString::number(episode.episodeNumber));
+            xml.writeAttribute("title", episode.title);
+            xml.writeAttribute("overview", episode.overview);
+
+            if (!episode.chapters.isEmpty()) {
+                xml.writeStartElement("ChapterList");
+                for (const ChapterMetadata &chapter : episode.chapters) {
+                    xml.writeStartElement("ChapterMetadata");
+                    xml.writeAttribute("chapterIndex", QString::number(chapter.chapterIndex));
+                    xml.writeAttribute("startTime", chapter.startTime);
+                    xml.writeAttribute("name", chapter.name);
+                    xml.writeEndElement();
+                }
+                xml.writeEndElement();
+            }
+
+            if (!episode.tracks.isEmpty()) {
+                xml.writeStartElement("TrackList");
+                for (const TrackMetadata &track : episode.tracks) {
+                    xml.writeStartElement("TrackMetadata");
+                    xml.writeAttribute("streamIndex", QString::number(track.streamIndex));
+                    xml.writeAttribute("streamType", track.streamType);
+                    xml.writeAttribute("language", track.language);
+                    xml.writeAttribute("trackName", track.trackName);
+                    xml.writeAttribute("isDefault", track.isDefault ? "true" : "false");
+                    xml.writeAttribute("isForced", track.isForced ? "true" : "false");
+                    xml.writeEndElement();
+                }
+                xml.writeEndElement();
+            }
+
+            xml.writeEndElement();
+        }
+        xml.writeEndElement();
+    }
+
+    if (!m_metadata.movieChapters.isEmpty()) {
+        xml.writeStartElement("MovieChapters");
+        for (const ChapterMetadata &chapter : m_metadata.movieChapters) {
+            xml.writeStartElement("ChapterMetadata");
+            xml.writeAttribute("chapterIndex", QString::number(chapter.chapterIndex));
+            xml.writeAttribute("startTime", chapter.startTime);
+            xml.writeAttribute("name", chapter.name);
+            xml.writeEndElement();
+        }
+        xml.writeEndElement();
+    }
+
+    if (!m_metadata.movieTracks.isEmpty()) {
+        xml.writeStartElement("MovieTracks");
+        for (const TrackMetadata &track : m_metadata.movieTracks) {
+            xml.writeStartElement("TrackMetadata");
+            xml.writeAttribute("streamIndex", QString::number(track.streamIndex));
+            xml.writeAttribute("streamType", track.streamType);
+            xml.writeAttribute("language", track.language);
+            xml.writeAttribute("trackName", track.trackName);
+            xml.writeAttribute("isDefault", track.isDefault ? "true" : "false");
+            xml.writeAttribute("isForced", track.isForced ? "true" : "false");
+            xml.writeEndElement();
+        }
+        xml.writeEndElement();
+    }
+
     xml.writeEndElement(); // Metadata
 
     // --- Discs, RipJobs & Streams ---
@@ -523,167 +696,462 @@ QString MediaJobManager::exportStateToXml() const {
 /**
  * @brief Importiert den gesamten Sitzungs- und Job-Baum generisch über QMetaObject-Reflexion aus einem XML-String.
  */
+namespace {
+bool isValidSessionChild(const QString &name, const QString &parent) {
+    if (name == QLatin1String("SmartripperNeoSession")) return parent.isEmpty();
+    if (parent == QLatin1String("SmartripperNeoSession")) {
+        return name == QLatin1String("Metadata")
+            || name == QLatin1String("Discs")
+            || name == QLatin1String("EpisodesContainers");
+    }
+    if (parent == QLatin1String("Metadata")) {
+        return name == QLatin1String("CoverBase64")
+            || name == QLatin1String("CoverArtBase64")
+            || name == QLatin1String("MetadataEpisodes")
+            || name == QLatin1String("MovieChapters")
+            || name == QLatin1String("MovieTracks");
+    }
+    if (parent == QLatin1String("MetadataEpisodes")) {
+        return name == QLatin1String("EpisodeMetadata");
+    }
+    if (parent == QLatin1String("EpisodeMetadata")) {
+        return name == QLatin1String("ChapterList")
+            || name == QLatin1String("TrackList");
+    }
+    if (parent == QLatin1String("ChapterList") || parent == QLatin1String("MovieChapters")) {
+        return name == QLatin1String("ChapterMetadata");
+    }
+    if (parent == QLatin1String("TrackList") || parent == QLatin1String("MovieTracks")) {
+        return name == QLatin1String("TrackMetadata");
+    }
+    if (parent == QLatin1String("Discs")) {
+        return name == QLatin1String("MediaDisc");
+    }
+    if (parent == QLatin1String("MediaDisc")) {
+        return name == QLatin1String("Jobs");
+    }
+    if (parent == QLatin1String("Jobs")) {
+        return name == QLatin1String("RipJob") || name == QLatin1String("RipJobItem");
+    }
+    if (parent == QLatin1String("RipJob") || parent == QLatin1String("RipJobItem")) {
+        return name == QLatin1String("Streams");
+    }
+    if (parent == QLatin1String("Streams")) {
+        return name == QLatin1String("MediaStreamData");
+    }
+    if (parent == QLatin1String("MediaStreamData")) {
+        return name == QLatin1String("Filters");
+    }
+    if (parent == QLatin1String("Filters")) {
+        return name == QLatin1String("FilterItem");
+    }
+    if (parent == QLatin1String("EpisodesContainers")) {
+        return name == QLatin1String("MediaEpisodes");
+    }
+    if (parent == QLatin1String("MediaEpisodes")) {
+        return name == QLatin1String("EpisodeList");
+    }
+    if (parent == QLatin1String("EpisodeList")) {
+        return name == QLatin1String("Episode");
+    }
+    return false;
+}
+}
+
 bool MediaJobManager::importStateFromXml(const QString &xmlContent) {
     QXmlStreamReader xml(xmlContent);
 
-    clearAll();
-    beginResetModel();
+    QObject temporaryRoot;
+    QList<MediaDisc*> importedDiscs;
+    QList<MediaEpisodes*> importedEpisodeContainers;
+    MediaMetadata importedMetadata;
+    QString importedDvdName;
+    QString importedCoverArtBase64;
+    QString importedCoverArtDataBase64;
+    int importedActiveDiscIndex = -1;
+    int importedTargetSeason = 1;
 
     MediaDisc *currentDisc = nullptr;
     QList<RipJob*> currentJobs;
     RipJob *currentJob = nullptr;
-
     MediaEpisodes *currentEpContainer = nullptr;
     QList<Episode> currentEpisodes;
-    int importedActiveDiscIndex = -1;
+    EpisodeMetadata currentMetadataEpisode;
 
-    while (!xml.atEnd() && !xml.hasError()) {
-        QXmlStreamReader::TokenType token = xml.readNext();
+    QStringList openElements;
+    QString structuralError;
+    QString coverText;
+    QString coverArtText;
+    bool rootSeen = false;
+    bool rootClosed = false;
+
+    auto fail = [&structuralError](const QString &message) {
+        if (structuralError.isEmpty()) {
+            structuralError = message;
+        }
+    };
+
+    while (structuralError.isEmpty() && !xml.atEnd()) {
+        const QXmlStreamReader::TokenType token = xml.readNext();
 
         if (token == QXmlStreamReader::StartElement) {
-            QString name = xml.name().toString();
-            QXmlStreamAttributes attrs = xml.attributes();
+            const QString name = xml.name().toString();
+            const QXmlStreamAttributes attrs = xml.attributes();
 
-            if (name == "SmartripperNeoSession") {
-                setDvdName(attrs.value("dvdName").toString());
-                importedActiveDiscIndex = attrs.value("activeDiscIndex").toInt();
+            if (rootClosed) {
+                fail(QStringLiteral("Unerwartetes Element nach dem Wurzelelement: %1").arg(name));
+                break;
+            }
+
+            if (openElements.isEmpty()) {
+                if (name != QLatin1String("SmartripperNeoSession")) {
+                    fail(QStringLiteral("Ungültiges Wurzelelement: %1").arg(name));
+                    break;
+                }
+                rootSeen = true;
+            } else if (!isValidSessionChild(name, openElements.last())) {
+                fail(QStringLiteral("Ungültige XML-Verschachtelung: %1 in %2")
+                         .arg(name, openElements.last()));
+                break;
+            }
+
+            openElements.append(name);
+            const QString parentElement = openElements.size() >= 2
+                ? openElements.at(openElements.size() - 2) : QString();
+
+            if (name == QLatin1String("SmartripperNeoSession")) {
+                importedDvdName = attrs.value("dvdName").toString();
+
+                if (attrs.hasAttribute("activeDiscIndex")) {
+                    bool ok = false;
+                    const int value = attrs.value("activeDiscIndex").toInt(&ok);
+                    if (!ok) {
+                        fail(QStringLiteral("Ungültiger activeDiscIndex."));
+                        break;
+                    }
+                    importedActiveDiscIndex = value;
+                }
                 if (attrs.hasAttribute("targetSeason")) {
-                    setTargetSeason(attrs.value("targetSeason").toInt());
+                    bool ok = false;
+                    const int value = attrs.value("targetSeason").toInt(&ok);
+                    if (!ok || value < 1) {
+                        fail(QStringLiteral("Ungültige targetSeason."));
+                        break;
+                    }
+                    importedTargetSeason = value;
                 }
-            }
-            else if (name == "Metadata") {
-                for (const auto &attr : attrs) {
-                    readGadgetProperty(&m_metadata, MediaMetadata::staticMetaObject, attr.name().toString(), attr.value().toString());
+            } else if (name == QLatin1String("Metadata")) {
+                for (const QXmlStreamAttribute &attr : attrs) {
+                    readGadgetProperty(&importedMetadata, MediaMetadata::staticMetaObject,
+                                       attr.name().toString(), attr.value().toString());
                 }
-            }
-            else if (name == "CoverBase64") {
-                QString base64Str = xml.readElementText();
-                if (!base64Str.isEmpty()) {
-                    m_metadata.coverData = QByteArray::fromBase64(base64Str.toUtf8());
+            } else if (name == QLatin1String("CoverBase64")) {
+                coverText.clear();
+            } else if (name == QLatin1String("CoverArtBase64")) {
+                coverArtText.clear();
+            } else if (name == QLatin1String("EpisodeMetadata")) {
+                currentMetadataEpisode = EpisodeMetadata();
+                currentMetadataEpisode.seasonNumber = attrs.value("seasonNumber").toInt();
+                currentMetadataEpisode.episodeNumber = attrs.value("episodeNumber").toInt();
+                currentMetadataEpisode.title = attrs.value("title").toString();
+                currentMetadataEpisode.overview = attrs.value("overview").toString();
+            } else if (name == QLatin1String("ChapterMetadata")) {
+                ChapterMetadata chapter;
+                chapter.chapterIndex = attrs.value("chapterIndex").toInt();
+                chapter.startTime = attrs.value("startTime").toString();
+                chapter.name = attrs.value("name").toString();
+                if (parentElement == QLatin1String("ChapterList")) {
+                    currentMetadataEpisode.chapters.append(chapter);
+                } else if (parentElement == QLatin1String("MovieChapters")) {
+                    importedMetadata.movieChapters.append(chapter);
                 }
-            }
-            else if (name == "MediaDisc") {
-                int idx = attrs.value("discIndex").toInt();
-                if (idx == 0 && attrs.hasAttribute("index")) {
-                    idx = attrs.value("index").toInt();
+            } else if (name == QLatin1String("TrackMetadata")) {
+                TrackMetadata track;
+                track.streamIndex = attrs.value("streamIndex").toInt();
+                track.streamType = attrs.value("streamType").toString();
+                track.language = attrs.value("language").toString();
+                track.trackName = attrs.value("trackName").toString();
+                track.isDefault = attrs.value("isDefault").toString().compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0
+                    || attrs.value("isDefault").toString() == QLatin1String("1");
+                track.isForced = attrs.value("isForced").toString().compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0
+                    || attrs.value("isForced").toString() == QLatin1String("1");
+                if (parentElement == QLatin1String("TrackList")) {
+                    currentMetadataEpisode.tracks.append(track);
+                } else if (parentElement == QLatin1String("MovieTracks")) {
+                    importedMetadata.movieTracks.append(track);
                 }
-                currentDisc = new MediaDisc(idx, nullptr, this);
-                readPropertiesFromXml(attrs, currentDisc);
-                currentJobs.clear();
-            }
-            // Unterstützt den neuen Klassennamen RipJob und abwärtskompatibel RipJobItem
-            else if (name == "RipJob" || name == "RipJobItem") {
-                int tIdx = attrs.value("titleIndex").toInt();
-                int cIdx = attrs.value("chainIndex").toInt();
-                int aIdx = attrs.value("angleIndex").toInt();
+            } else if (name == QLatin1String("MediaDisc")) {
+                bool ok = false;
+                int discIndex = attrs.value("discIndex").toInt(&ok);
+                if (!attrs.hasAttribute("discIndex") && attrs.hasAttribute("index")) {
+                    discIndex = attrs.value("index").toInt(&ok);
+                } else if (!attrs.hasAttribute("discIndex")) {
+                    ok = false;
+                }
+                if (!ok || discIndex < 0) {
+                    fail(QStringLiteral("MediaDisc ohne gültigen discIndex."));
+                    break;
+                }
 
-                RipJob *job = new RipJob(tIdx, cIdx, aIdx, currentDisc);
+                currentDisc = new MediaDisc(discIndex, nullptr, &temporaryRoot);
+                readPropertiesFromXml(attrs, currentDisc);
+                currentDisc->setDiscIndex(discIndex);
+                currentJobs.clear();
+            } else if (name == QLatin1String("RipJob") || name == QLatin1String("RipJobItem")) {
+                if (!currentDisc) {
+                    fail(QStringLiteral("RipJob ohne umschließende MediaDisc."));
+                    break;
+                }
+
+                bool titleOk = false;
+                const int titleIndex = attrs.value("titleIndex").toInt(&titleOk);
+                if (!attrs.hasAttribute("titleIndex") || !titleOk || titleIndex < 0) {
+                    fail(QStringLiteral("RipJob ohne gültigen titleIndex."));
+                    break;
+                }
+
+                bool chainOk = true;
+                bool angleOk = true;
+                const int chainIndex = attrs.hasAttribute("chainIndex")
+                    ? attrs.value("chainIndex").toInt(&chainOk) : 1;
+                const int angleIndex = attrs.hasAttribute("angleIndex")
+                    ? attrs.value("angleIndex").toInt(&angleOk) : 1;
+                if (!chainOk || !angleOk || chainIndex < 0 || angleIndex < 0) {
+                    fail(QStringLiteral("RipJob mit ungültigen Index-Attributen."));
+                    break;
+                }
+
+                RipJob *job = new RipJob(titleIndex, chainIndex, angleIndex, currentDisc);
                 readPropertiesFromXml(attrs, job);
                 currentJobs.append(job);
                 currentJob = job;
-            }
-            else if (name == "MediaStreamData" && currentJob) {
-                int sIdx = attrs.value("streamIndex").toInt();
-                QString sType = attrs.value("streamType").toString();
-                auto *stream = new MediaStreamData(sIdx, sType, "", 0, "", 0, currentJob);
+            } else if (name == QLatin1String("MediaStreamData")) {
+                if (!currentJob) {
+                    fail(QStringLiteral("MediaStreamData ohne umschließenden RipJob."));
+                    break;
+                }
+                bool indexOk = true;
+                const int streamIndex = attrs.hasAttribute("streamIndex")
+                    ? attrs.value("streamIndex").toInt(&indexOk) : 0;
+                if (!indexOk || streamIndex < 0) {
+                    fail(QStringLiteral("MediaStreamData mit ungültigem streamIndex."));
+                    break;
+                }
+                const QString streamType = attrs.value("streamType").toString();
+                auto *stream = new MediaStreamData(streamIndex, streamType, QString(), 0,
+                                                   QString(), 0, currentJob);
                 readPropertiesFromXml(attrs, stream);
                 currentJob->addStream(stream);
-            }
-            else if (name == "FilterItem" && currentJob && !currentJob->streams().isEmpty()) {
-                MediaFilterData fData;
-                for (const auto &attr : attrs) {
-                    readGadgetProperty(&fData, MediaFilterData::staticMetaObject, attr.name().toString(), attr.value().toString());
+            } else if (name == QLatin1String("FilterItem")) {
+                if (!currentJob || currentJob->streams().isEmpty()) {
+                    fail(QStringLiteral("FilterItem ohne zugeordneten Stream."));
+                    break;
+                }
+                MediaFilterData filterData;
+                for (const QXmlStreamAttribute &attr : attrs) {
+                    readGadgetProperty(&filterData, MediaFilterData::staticMetaObject,
+                                       attr.name().toString(), attr.value().toString());
                 }
                 MediaStreamData *lastStream = currentJob->streams().last();
-                if (lastStream) {
-                    lastStream->addFilter(fData.filterName, fData.arguments);
+                lastStream->addFilter(filterData.filterName, filterData.arguments);
+                QVariantList filters = lastStream->filters();
+                if (!filters.isEmpty()) {
+                    MediaFilterData stored = filters.last().value<MediaFilterData>();
+                    stored.enabled = filterData.enabled;
+                    filters[filters.size() - 1] = QVariant::fromValue(stored);
+                    lastStream->setFilters(filters);
                 }
-            }
-            else if (name == "MediaEpisodes") {
-                int dNum = attrs.value("discNumber").toInt();
-                currentEpContainer = new MediaEpisodes(dNum, this);
+            } else if (name == QLatin1String("MediaEpisodes")) {
+                bool ok = false;
+                const int discNumber = attrs.value("discNumber").toInt(&ok);
+                if (!attrs.hasAttribute("discNumber") || !ok || discNumber < 0) {
+                    fail(QStringLiteral("MediaEpisodes ohne gültige discNumber."));
+                    break;
+                }
+                currentEpContainer = new MediaEpisodes(discNumber, &temporaryRoot);
                 readPropertiesFromXml(attrs, currentEpContainer);
                 currentEpisodes.clear();
-            }
-            else if (name == "Episode") {
-                Episode ep;
-                for (const auto &attr : attrs) {
-                    readGadgetProperty(&ep, Episode::staticMetaObject, attr.name().toString(), attr.value().toString());
+            } else if (name == QLatin1String("Episode")) {
+                if (!currentEpContainer) {
+                    fail(QStringLiteral("Episode ohne umschließenden MediaEpisodes-Container."));
+                    break;
                 }
-                currentEpisodes.append(ep);
+                Episode episode;
+                for (const QXmlStreamAttribute &attr : attrs) {
+                    readGadgetProperty(&episode, Episode::staticMetaObject,
+                                       attr.name().toString(), attr.value().toString());
+                }
+                currentEpisodes.append(episode);
             }
-        }
-        else if (token == QXmlStreamReader::EndElement) {
-            QString name = xml.name().toString();
+        } else if (token == QXmlStreamReader::Characters) {
+            if (!openElements.isEmpty() && openElements.last() == QLatin1String("CoverBase64")) {
+                coverText += xml.text();
+            } else if (!openElements.isEmpty() && openElements.last() == QLatin1String("CoverArtBase64")) {
+                coverArtText += xml.text();
+            }
+        } else if (token == QXmlStreamReader::EndElement) {
+            const QString name = xml.name().toString();
+            if (openElements.isEmpty() || openElements.last() != name) {
+                fail(QStringLiteral("Unerwartetes schließendes Element: %1").arg(name));
+                break;
+            }
 
-            if (name == "RipJob" || name == "RipJobItem") {
+            if (name == QLatin1String("CoverBase64")) {
+                importedCoverArtBase64 = coverText;
+                coverText.clear();
+            } else if (name == QLatin1String("CoverArtBase64")) {
+                importedCoverArtDataBase64 = coverArtText;
+                coverArtText.clear();
+            } else if (name == QLatin1String("EpisodeMetadata")) {
+                importedMetadata.episodes.append(currentMetadataEpisode);
+                currentMetadataEpisode = EpisodeMetadata();
+            } else if (name == QLatin1String("RipJob") || name == QLatin1String("RipJobItem")) {
                 currentJob = nullptr;
-            }
-            else if (name == "MediaDisc" && currentDisc) {
+            } else if (name == QLatin1String("MediaDisc")) {
+                if (!currentDisc) {
+                    fail(QStringLiteral("MediaDisc-Ende ohne Start."));
+                    break;
+                }
                 currentDisc->setJobs(currentJobs);
-                m_discs.append(currentDisc);
-                connect(currentDisc, &MediaDisc::discDataUpdated, this, [this, currentDisc]() {
-                    if (activeDisc() == currentDisc) {
-                        beginResetModel();
-                        endResetModel();
-                    }
-                });
+                importedDiscs.append(currentDisc);
                 currentDisc = nullptr;
-            }
-            else if (name == "MediaEpisodes" && currentEpContainer) {
+                currentJobs.clear();
+            } else if (name == QLatin1String("MediaEpisodes")) {
+                if (!currentEpContainer) {
+                    fail(QStringLiteral("MediaEpisodes-Ende ohne Start."));
+                    break;
+                }
                 currentEpContainer->setEpisodes(currentEpisodes);
-                m_episodes.append(currentEpContainer);
-                connect(currentEpContainer, &MediaEpisodes::episodesUpdated, this, [this]() {
-                    emit mediaEpisodesChanged();
-                    emit episodesChanged();
-                });
+                importedEpisodeContainers.append(currentEpContainer);
                 currentEpContainer = nullptr;
+                currentEpisodes.clear();
+            } else if (name == QLatin1String("SmartripperNeoSession")) {
+                rootClosed = true;
             }
+
+            openElements.removeLast();
+        } else if (token == QXmlStreamReader::Invalid) {
+            fail(xml.errorString());
         }
     }
 
-    if (importedActiveDiscIndex >= 0 && importedActiveDiscIndex < m_discs.size()) {
-        m_activeDiscIndex = importedActiveDiscIndex;
-    } else if (!m_discs.isEmpty()) {
-        m_activeDiscIndex = 0;
+    if (xml.hasError() && structuralError.isEmpty()) {
+        structuralError = xml.errorString();
+    }
+    if (!rootSeen) {
+        fail(QStringLiteral("XML enthält kein SmartripperNeoSession-Wurzelelement."));
+    }
+    if (!rootClosed || !openElements.isEmpty()) {
+        fail(QStringLiteral("XML-Dokument ist unvollständig."));
     }
 
-    endResetModel();
+    if (structuralError.isEmpty()) {
+        QSet<int> discIndexes;
+        for (MediaDisc *disc : std::as_const(importedDiscs)) {
+            if (!disc || discIndexes.contains(disc->discIndex())) {
+                fail(QStringLiteral("Doppelte oder ungültige MediaDisc im XML."));
+                break;
+            }
+            discIndexes.insert(disc->discIndex());
+        }
+    }
 
-    if (xml.hasError()) {
-        qWarning() << "[MediaJobManager] XML-Import-Fehler:" << xml.errorString();
+    if (!structuralError.isEmpty()) {
+        qWarning() << "[MediaJobManager] XML-Import abgelehnt:" << structuralError;
         return false;
     }
 
-    // Automatischen Episoden-Abgleich nach dem Import ausführen
-    enrichAndAssignEpisodesForTargetSeason();
+    if (!importedCoverArtBase64.isEmpty()) {
+        importedMetadata.coverData = QByteArray::fromBase64(importedCoverArtBase64.toUtf8());
+    }
+    if (!importedCoverArtDataBase64.isEmpty()) {
+        importedMetadata.coverArtData = QByteArray::fromBase64(importedCoverArtDataBase64.toUtf8());
+    }
+
+    int committedActiveDiscIndex = importedActiveDiscIndex;
+    if (committedActiveDiscIndex < 0 || committedActiveDiscIndex >= importedDiscs.size()) {
+        committedActiveDiscIndex = importedDiscs.isEmpty() ? -1 : 0;
+    }
+
+    beginResetModel();
+
+    qDeleteAll(m_discs);
+    m_discs.clear();
+    qDeleteAll(m_episodes);
+    m_episodes.clear();
+
+    m_discs = importedDiscs;
+    for (MediaDisc *disc : std::as_const(m_discs)) {
+        disc->setParent(this);
+        connect(disc, &MediaDisc::discDataUpdated, this, [this, disc]() {
+            if (activeDisc() == disc) {
+                beginResetModel();
+                endResetModel();
+            }
+        });
+    }
+
+    m_episodes = importedEpisodeContainers;
+    for (MediaEpisodes *episodes : std::as_const(m_episodes)) {
+        episodes->setParent(this);
+        connect(episodes, &MediaEpisodes::episodesUpdated, this, [this]() {
+            emit mediaEpisodesChanged();
+            emit episodesChanged();
+        });
+    }
+
+    m_dvdName = importedDvdName;
+    m_targetSeason = importedTargetSeason;
+    m_metadata = importedMetadata;
+    m_activeDiscIndex = committedActiveDiscIndex;
+
+    endResetModel();
 
     emit discsChanged();
+    emit activeDiscIndexChanged();
     emit episodesChanged();
     emit mediaEpisodesChanged();
-    emit activeDiscIndexChanged();
     emit metadataChanged();
+    emit dvdNameChanged();
+    emit targetSeasonChanged();
 
-    qDebug() << "[MediaJobManager] Session über QObject-Reflexion erfolgreich importiert.";
+    qDebug() << "[MediaJobManager] Session transaktional über QObject-Reflexion importiert.";
     return true;
 }
 
 bool MediaJobManager::allJobsDone() const {
-    if (m_discs.isEmpty()) {
-        return true;
-    }
-
-    for (MediaDisc *disc : m_discs) {
+    for (const MediaDisc *disc : m_discs) {
         if (!disc) continue;
 
         for (const RipJob *job : disc->jobs()) {
-            if (job && job->isSelectedForRip()) {
-                // Offene Prüflogik...
+            if (job && job->isSelectedForRip() && !job->isExportedToTs()) {
+                return false;
             }
         }
     }
 
     return true;
+}
+
+void MediaJobManager::setMetadataAggregator(MetadataAggregator *aggregator) {
+    if (m_metadataAggregator == aggregator) {
+        return;
+    }
+
+    if (m_metadataAggregator) {
+        disconnect(m_metadataAggregator, nullptr, this, nullptr);
+    }
+
+    m_metadataAggregator = aggregator;
+
+    if (m_metadataAggregator) {
+        connect(m_metadataAggregator, &MetadataAggregator::metadataChanged,
+                this, [this]() {
+                    if (m_metadataAggregator) {
+                        setMetadata(m_metadataAggregator->getFinalMetadata());
+                    }
+                });
+    }
 }
 
 void MediaJobManager::setMetadata(const MediaMetadata &metadata) {
@@ -691,6 +1159,12 @@ void MediaJobManager::setMetadata(const MediaMetadata &metadata) {
 
     if (!metadata.title.isEmpty() && m_dvdName != metadata.title) {
         setDvdName(metadata.title);
+    }
+
+    for (MediaDisc *disc : std::as_const(m_discs)) {
+        if (disc) {
+            disc->applyMetadata(m_metadata);
+        }
     }
 
     emit metadataChanged();
@@ -793,23 +1267,19 @@ void MediaJobManager::handleRipCompletedWithTree(bool success, const DvdDiscNode
             }
 
             quint64 totalSectors = 0;
-            if (!chainNode.angles.isEmpty()) {
-                for (const auto &cellRange : chainNode.angles.first().cellSectors) {
-                    if (cellRange.firstSector != 0 || cellRange.lastSector != 0) {
-                        totalSectors += (cellRange.lastSector - cellRange.firstSector + 1);
-                    }
-                }
+            if (!chainNode.angles.isEmpty() && !chainNode.hasInvalidSectorRanges) {
+                totalSectors = DvdNative::totalSectorCount(chainNode.angles.first().cellSectors);
             }
-            job->setEstimatedSize(totalSectors * 2048);
+            job->setEstimatedSize(static_cast<qint64>(totalSectors * DvdNative::SectorSize));
 
             jobs.append(job);
 
             if (chainNode.exportedToTs) {
                 QList<Episode> chainEps = DvdAnalyzer::analyzeEpisodesForChain(discIndex, titleNode.number, chainNode);
                 if (!chainEps.isEmpty()) {
-                    auto *epContainer = addEpisodes(discIndex);
-                    epContainer->sourceTitleNumber = titleNode.number;
-                    epContainer->sourcePgcNumber = chainNode.number;
+                    auto *epContainer = addEpisodes(discIndex, titleNode.number, chainNode.number);
+                    epContainer->sourceDiscId = discTree.discName;
+                    epContainer->sourceFileName = chainNode.exportPath;
                     epContainer->setEpisodes(chainEps);
                 }
             }
@@ -818,6 +1288,10 @@ void MediaJobManager::handleRipCompletedWithTree(bool success, const DvdDiscNode
 
     if (targetDisc) {
         targetDisc->setJobs(jobs);
+        const int newActiveIndex = m_discs.indexOf(targetDisc);
+        if (newActiveIndex >= 0) {
+            setActiveDiscIndex(newActiveIndex);
+        }
     }
 
     // 4. Abgleich anstoßen

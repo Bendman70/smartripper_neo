@@ -1,42 +1,76 @@
 #include "CinnamonSystemIntegration.h"
-#include <QProcess>
+#include "QProcessSystemCommandRunner.h"
+#include "SystemCommandRunner.h"
+
 #include <QDebug>
+#include <QProcess>
+
+namespace {
+const QString kMediaHandlingSchema = QStringLiteral("org.gnome.desktop.media-handling");
+const QString kAutorunNeverKey = QStringLiteral("autorun-never");
+}
 
 CinnamonSystemIntegration::CinnamonSystemIntegration(QObject *parent)
-    : LinuxSystemIntegration(parent) {
-    // Beim Start direkt den Zustand sichern und unterdrücken
+    : CinnamonSystemIntegration(new QProcessSystemCommandRunner(), true, parent) {
+}
+
+CinnamonSystemIntegration::CinnamonSystemIntegration(SystemCommandRunner *runner,
+                                                     bool takeOwnership,
+                                                     QObject *parent)
+    : LinuxSystemIntegration(parent)
+    , m_ownedRunner(takeOwnership ? runner : nullptr)
+    , m_runner(runner) {
+    if (!m_runner) {
+        m_ownedRunner.reset(new QProcessSystemCommandRunner());
+        m_runner = m_ownedRunner.data();
+    }
     suppressAutoPlay();
 }
 
 CinnamonSystemIntegration::~CinnamonSystemIntegration() {
-    // Beim Beenden der App den Originalzustand wiederherstellen
     restoreAutoPlay();
 }
 
-bool CinnamonSystemIntegration::fetchCurrentSetting() {
-    QProcess process;
-    process.start("gsettings", {"get", "org.gnome.desktop.media-handling", "autorun-never"});
-    process.waitForFinished(1000);
-    m_oldAutorunSetting = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-    return !m_oldAutorunSetting.isEmpty();
-}
-
 void CinnamonSystemIntegration::suppressAutoPlay() {
-    // Alten Wert sichern, falls noch nicht geschehen
-    if (m_oldAutorunSetting.isEmpty()) {
-        fetchCurrentSetting();
+    if (m_changed) {
+        return;
     }
 
-    // Auf true setzen, damit Mint keine Autoplay-Dialoge mehr öffnet
-    QProcess::execute("gsettings", {"set", "org.gnome.desktop.media-handling", "autorun-never", "true"});
+    QString currentValue;
+    if (!m_runner->readSetting(kMediaHandlingSchema, kAutorunNeverKey, currentValue)
+        || currentValue.trimmed().isEmpty()) {
+        qWarning() << "[SystemIntegration] Konnte autorun-never nicht lesen; Einstellung bleibt unverändert.";
+        return;
+    }
+
+    m_oldAutorunSetting = currentValue.trimmed();
+    if (m_oldAutorunSetting.compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0) {
+        return;
+    }
+
+    if (!m_runner->writeSetting(kMediaHandlingSchema, kAutorunNeverKey, QStringLiteral("true"))) {
+        qWarning() << "[SystemIntegration] Konnte autorun-never nicht aktivieren.";
+        return;
+    }
+
+    m_changed = true;
     qDebug() << "[SystemIntegration] Autoplay für Linux Mint/Cinnamon unterdrückt.";
 }
 
 void CinnamonSystemIntegration::restoreAutoPlay() {
-    if (!m_oldAutorunSetting.isEmpty()) {
-        // Ursprünglichen Wert (meist 'false') wiederherstellen
-        QProcess::execute("gsettings", {"set", "org.gnome.desktop.media-handling", "autorun-never", m_oldAutorunSetting});
+    if (m_restoreAttempted) {
+        return;
+    }
+    m_restoreAttempted = true;
+
+    if (!m_changed) {
+        return;
+    }
+
+    if (m_runner->writeSetting(kMediaHandlingSchema, kAutorunNeverKey, m_oldAutorunSetting)) {
         qDebug() << "[SystemIntegration] Ursprüngliches Autoplay-Verhalten wiederhergestellt.";
+    } else {
+        qWarning() << "[SystemIntegration] Wiederherstellung von autorun-never fehlgeschlagen.";
     }
 }
 

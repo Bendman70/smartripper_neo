@@ -19,15 +19,12 @@ DvdReader::DvdReader(QObject *parent) : QObject(parent) {}
 DvdReader::~DvdReader() = default;
 
 QString DvdReader::convertLanguageCode(const char langCode[2]) const {
-    if (!langCode || (langCode[0] == '\0' || langCode[0] == 32 || langCode[1] == '\0')) {
-        return "und";
-    }
-    char buf[3] = { langCode[0], langCode[1], '\0' };
-    QString lang = QString::fromLocal8Bit(buf).trimmed();
-    if (lang.isEmpty() || lang.length() < 2) {
-        return "und";
-    }
-    return lang.toLower();
+    return DvdNative::languageCodeToString(langCode);
+}
+
+DvdDiscNode DvdReader::snapshotDiscTree() const {
+    QMutexLocker<QRecursiveMutex> locker(&m_treeMutex);
+    return m_discTree;
 }
 
 QString DvdReader::getSystemMountPoint() {
@@ -138,6 +135,8 @@ bool DvdReader::checkHardcoreForVts(ifo_handle_t *vts_ifo) const {
 }
 
 bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
+    QMutexLocker<QRecursiveMutex> treeLocker(&m_treeMutex);
+
     QTextStream *stream = WorkspaceManager::instance().beginRunLog("DvdReader");
     int logLevel = WorkspaceManager::instance().getSettingsLogLevel();
 
@@ -195,6 +194,8 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
         return false;
     }
 
+    int numVts = vmg_ifo->vmgi_mat ? vmg_ifo->vmgi_mat->vmg_nr_of_title_sets : 0;
+
     // --- RADIKALER FILTER: Gültige Title-Mappings aus der tt_srpt extrahieren ---
     QSet<QPair<int, int>> validTitleChains;
     if (vmg_ifo->tt_srpt) {
@@ -204,18 +205,48 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
             int vtsNum = ttn_trn.title_set_nr;
             int vtsTtn = ttn_trn.vts_ttn;
 
-            ifo_handle_t *temp_vts_ifo = ifoOpen(dvd, vtsNum);
-            if (temp_vts_ifo) {
-                if (temp_vts_ifo->vts_ptt_srpt && vtsTtn > 0 && vtsTtn <= temp_vts_ifo->vts_ptt_srpt->nr_of_srpts) {
-                    int pgcNum = temp_vts_ifo->vts_ptt_srpt->title[vtsTtn - 1].ptt[0].pgcn;
-                    validTitleChains.insert({vtsNum, pgcNum});
-                }
-                ifoClose(temp_vts_ifo);
+            if (vtsNum <= 0 || vtsNum > numVts || vtsTtn <= 0) {
+                continue;
             }
+
+            ifo_handle_t *temp_vts_ifo = ifoOpen(dvd, vtsNum);
+            if (!temp_vts_ifo) {
+                continue;
+            }
+
+            if (temp_vts_ifo->vts_ptt_srpt && vtsTtn <= temp_vts_ifo->vts_ptt_srpt->nr_of_srpts) {
+                const auto &pttTitle = temp_vts_ifo->vts_ptt_srpt->title[vtsTtn - 1];
+                const int numPtts = pttTitle.nr_of_ptts;
+                const int numPgcs = temp_vts_ifo->vts_pgcit ? temp_vts_ifo->vts_pgcit->nr_of_pgci_srp : 0;
+
+                if (numPtts > 0 && pttTitle.ptt && numPgcs > 0) {
+                    QVector<DvdNative::PttTarget> targets;
+                    targets.reserve(numPtts);
+                    for (int pttIdx = 0; pttIdx < numPtts; ++pttIdx) {
+                        targets.append({pttTitle.ptt[pttIdx].pgcn, pttTitle.ptt[pttIdx].pgn});
+                    }
+
+                    QVector<int> programCounts;
+                    programCounts.reserve(numPgcs);
+                    for (int pgcIdx = 0; pgcIdx < numPgcs; ++pgcIdx) {
+                        const auto pgc = temp_vts_ifo->vts_pgcit->pgci_srp[pgcIdx].pgc;
+                        programCounts.append(pgc ? pgc->nr_of_programs : 0);
+                    }
+
+                    QStringList pttErrors;
+                    const QVector<int> validPgcs = DvdNative::validPgcNumbers(targets, numPgcs, programCounts, &pttErrors);
+                    for (const QString &error : pttErrors) {
+                        qWarning() << "[DvdReader] VTS" << vtsNum << "TTN" << vtsTtn << ":" << error;
+                    }
+                    for (int pgcNum : validPgcs) {
+                        validTitleChains.insert({vtsNum, pgcNum});
+                    }
+                }
+            }
+            ifoClose(temp_vts_ifo);
         }
     }
 
-    int numVts = vmg_ifo->vmgi_mat ? vmg_ifo->vmgi_mat->vmg_nr_of_title_sets : 0;
     int titleCounter = 1;
 
     auto bcdTimeToSeconds = [](const dvd_time_t &t) {
@@ -453,9 +484,16 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                     for (int s = 0; s < numSrpt; ++s) {
                         const auto &titlePtt = vts_ifo->vts_ptt_srpt->title[s];
                         int numPtts = titlePtt.nr_of_ptts;
+                        if (numPtts <= 0 || !titlePtt.ptt) {
+                            continue;
+                        }
                         for (int pttIdx = 0; pttIdx < numPtts; ++pttIdx) {
                             int targetPgcn = titlePtt.ptt[pttIdx].pgcn;
                             int targetPg = titlePtt.ptt[pttIdx].pgn;
+
+                            if (targetPgcn <= 0 || targetPg <= 0) {
+                                continue;
+                            }
 
                             if (targetPgcn == pgcNum) {
                                 chainNode.isMenuTarget = true;
@@ -503,7 +541,18 @@ bool DvdReader::openAndParseDvd(const QString &strDevicePath) {
                             CellSectorRange range;
                             range.firstSector = pgc->cell_playback[cellIdx].first_sector;
                             range.lastSector = pgc->cell_playback[cellIdx].last_sector;
-                            angleNode.cellSectors.append(range);
+
+                            const quint32 maxSector = vts_ifo->vtsi_mat ? vts_ifo->vtsi_mat->vts_last_sector : 0;
+                            const DvdNative::RangeValidation validation = DvdNative::validateRange(range, maxSector);
+                            if (!validation.valid) {
+                                chainNode.hasInvalidSectorRanges = true;
+                                qWarning() << "[DvdReader] Ungueltiger Zellbereich in PGC" << pgcNum
+                                           << "Zelle" << cellIdx << ":" << validation.errorMessage;
+                                continue;
+                            }
+                            if (!validation.empty) {
+                                angleNode.cellSectors.append(range);
+                            }
                         }
                     }
 

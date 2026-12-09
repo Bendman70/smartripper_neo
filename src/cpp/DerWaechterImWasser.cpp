@@ -30,6 +30,26 @@ DerWaechterImWasser::DerWaechterImWasser(WorkspaceManager *workspaceManager, QOb
     scanSystemForDrives();
 }
 
+DerWaechterImWasser::~DerWaechterImWasser() {
+    stopAllRipManagers();
+}
+
+void DerWaechterImWasser::stopAllRipManagers() {
+    const QVector<RipManager*> managers = m_activeRipManagers;
+    m_activeRipManagers.clear();
+
+    for (RipManager *manager : managers) {
+        if (!manager) {
+            continue;
+        }
+        disconnect(manager, nullptr, this, nullptr);
+        manager->stopAndWait();
+        delete manager;
+    }
+
+    emit activeRipManagersChanged();
+}
+
 void DerWaechterImWasser::scanSystemForDrives() {
     qDebug() << qPrintable(tr("[DerWaechterImWasser] Scanne das System nach Laufwerken..."));
 
@@ -160,53 +180,99 @@ void DerWaechterImWasser::notifyDiskProcessed(int finishedDiscIndex) {
     }
 }
 
-void DerWaechterImWasser::startRip(const QString &projectName) {
+void DerWaechterImWasser::startRip(const QString &projectName, const QString &targetBasePath) {
+    stopAllRipManagers();
+
+    auto reportWorkspaceError = [this](const QString &message) {
+        if (m_modeLocked) {
+            m_modeLocked = false;
+            emit modeLockedChanged();
+        }
+        qWarning() << "[DerWaechterImWasser]" << message;
+        emit validationFailed(tr("Festplatten-Fehler"), message);
+        emit showAppMessageDialogRequest(tr("Festplatten-Fehler"), message, true,
+                                         QString(), DialogAction::None);
+    };
+
+    if (!m_workspaceManager) {
+        reportWorkspaceError(tr("Kein WorkspaceManager vorhanden."));
+        return;
+    }
+
+    struct RipTarget {
+        DriveManager *drive = nullptr;
+        QString devicePath;
+        QString targetPath;
+        QString title;
+        int discIndex = 1;
+    };
+    QVector<RipTarget> targets;
+
+    try {
+        if (!targetBasePath.trimmed().isEmpty()
+            && !m_workspaceManager->setTargetBasePath(targetBasePath)) {
+            reportWorkspaceError(tr("Das Zielverzeichnis ist nicht verwendbar: %1").arg(targetBasePath));
+            return;
+        }
+        m_workspaceManager->prepareProjectWorkspace(projectName);
+
+        const QVector<DriveManager*> drives = getActiveDrives();
+        for (auto *drive : drives) {
+            if (!drive || !drive->isReadyToRumble()) continue;
+
+            RipTarget target;
+            target.drive = drive;
+            target.devicePath = drive->dvdPath();
+            if (target.devicePath.isEmpty()) target.devicePath = QStringLiteral("/dev/sr0");
+            target.title = drive->dvdTitle();
+            if (target.title.isEmpty()) target.title = tr("Unbenannte_Disc");
+            target.discIndex = drive->discIndex() > 0 ? drive->discIndex() : 1;
+            target.targetPath = m_workspaceManager->prepareDiscWorkspace(
+                QStringLiteral("Disc_%1").arg(target.discIndex));
+            targets.append(target);
+        }
+    } catch (const SmartripperException &e) {
+        reportWorkspaceError(e.qMessage());
+        return;
+    } catch (const std::exception &e) {
+        reportWorkspaceError(QString::fromUtf8(e.what()));
+        return;
+    } catch (...) {
+        reportWorkspaceError(tr("Unbekannter Fehler bei der Workspace-Vorbereitung."));
+        return;
+    }
+
     if (!m_modeLocked) {
         m_modeLocked = true;
         emit modeLockedChanged();
     }
 
-    qDebug() << qPrintable(tr("[DerWaechterImWasser] Starte Rip für Projekt: %1 (Modus: %2)").arg(projectName).arg(m_operationMode));
+    qDebug() << qPrintable(tr("[DerWaechterImWasser] Starte Rip für Projekt: %1 (Modus: %2)")
+                               .arg(projectName)
+                               .arg(m_operationMode));
 
-    m_activeRipManagers.clear();
-    emit activeRipManagersChanged();
-
-    if (m_workspaceManager) {
-        m_workspaceManager->prepareProjectWorkspace(projectName);
-    } else {
-        qWarning() << qPrintable(tr("[DerWaechterImWasser] Kein WorkspaceManager vorhanden!"));
-        return;
-    }
-
-    for (auto *drive : getActiveDrives()) {
-        if (!drive || !drive->isReadyToRumble()) continue;
-
-        QString path = drive->dvdPath();
-        if (path.isEmpty()) path = "/dev/sr0";
-        QString activeTitle = drive->dvdTitle();
-        if (activeTitle.isEmpty()) activeTitle = tr("Unbenannte_Disc");
-
-        int currentDiscIndex = drive->discIndex() > 0 ? drive->discIndex() : 1;
-        QString targetPath = m_workspaceManager->prepareDiscWorkspace(QString("Disc_%1").arg(currentDiscIndex));
-
-        RipManager *ripManager = new RipManager(drive, this);
+    for (const RipTarget &target : std::as_const(targets)) {
+        RipManager *ripManager = new RipManager(target.drive, this);
         m_activeRipManagers.append(ripManager);
         emit activeRipManagersChanged();
 
-        //Verbinde das Baum-Signal direkt mit dem MediaJobManager ---
         connect(ripManager, &RipManager::ripCompletedWithTree,
                 &MediaJobManager::instance(), &MediaJobManager::handleRipCompletedWithTree);
 
         connect(ripManager, &RipManager::ripFinished, this, [=, this](bool success, const QString &msg) {
-            qDebug() << qPrintable(tr("[DerWaechterImWasser] Rip-Prozess beendet für Disc %1. Erfolg: %2 (%3)").arg(currentDiscIndex).arg(success).arg(msg));
+            qDebug() << qPrintable(tr("[DerWaechterImWasser] Rip-Prozess beendet für Disc %1. Erfolg: %2 (%3)")
+                                       .arg(target.discIndex)
+                                       .arg(success)
+                                       .arg(msg));
 
             if (success) {
                 auto &jobMgr = MediaJobManager::instance();
                 jobMgr.setDvdName(projectName);
 
-                emit discSuccessfullyImported(currentDiscIndex);
+                emit discSuccessfullyImported(target.discIndex);
             } else {
-                qWarning() << qPrintable(tr("[DerWaechterImWasser] Rip fehlgeschlagen für Disc %1").arg(currentDiscIndex));
+                qWarning() << qPrintable(tr("[DerWaechterImWasser] Rip fehlgeschlagen für Disc %1")
+                                             .arg(target.discIndex));
             }
 
             m_activeRipManagers.removeAll(ripManager);
@@ -214,7 +280,7 @@ void DerWaechterImWasser::startRip(const QString &projectName) {
             ripManager->deleteLater();
         });
 
-        ripManager->startRip(path, targetPath, activeTitle);
+        ripManager->startRip(target.devicePath, target.targetPath, target.title);
     }
 }
 
@@ -326,13 +392,11 @@ void DerWaechterImWasser::checkOptimalDrivePlacement() {
             auto titles = drive->dvdReader()->getParsedTitles();
             for (const auto &title : titles) {
                 for (const auto &pgc : title.pgcs) {
-                    for (const auto &angles : pgc.angles) {
-                        for (const auto &cellRange : angles.cellSectors) {
-                            if (cellRange.lastSector >= cellRange.firstSector) {
-                                totalBytes += static_cast<qint64>(cellRange.lastSector - cellRange.firstSector + 1) * 2048;
-                            }
+for (const auto &angles : pgc.angles) {
+                            totalBytes += static_cast<qint64>(
+                                              DvdNative::totalSectorCount(angles.cellSectors)) *
+                                          DvdNative::SectorSize;
                         }
-                    }
                 }
             }
         }
@@ -474,6 +538,8 @@ double DerWaechterImWasser::getBestDriveSpeed(DriveManager *drive) const {
 // ================= NEUE METHODEN =================
 
 void DerWaechterImWasser::resetProjectState() {
+    stopAllRipManagers();
+
     m_modeLocked = false;
     m_metadataSearchTriggered = false;
     m_pendingMetadataTitle.clear();

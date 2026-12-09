@@ -1,16 +1,90 @@
 #include "BaseMetadataProvider.h"
 #include <QRegularExpression>
 #include <QDebug>
+#include <QNetworkReply>
 
 BaseMetadataProvider::BaseMetadataProvider(QObject *parent)
     : QObject(parent) {}
 
 void BaseMetadataProvider::searchWithMaster(const MediaMetadata &masterMeta) {
+    if (!m_generationContextPrepared) {
+        startSearchWithMaster(masterMeta, m_searchGeneration + 1);
+        return;
+    }
+
     m_masterMeta = masterMeta;
     m_isCurrentSeries = masterMeta.isSeries;
     m_cascadeQueries = generateCascadeQueries(masterMeta);
     m_cascadeStep = 0;
     executeNextCascadeStep();
+}
+
+void BaseMetadataProvider::startSearchWithMaster(const MediaMetadata &masterMeta, quint64 generation) {
+    cancelActiveSearch();
+    m_searchGeneration = generation;
+    m_generationContextPrepared = true;
+    searchWithMaster(masterMeta);
+    m_generationContextPrepared = false;
+}
+
+void BaseMetadataProvider::cancelActiveSearch() {
+    ++m_searchGeneration;
+
+    const QList<QPointer<QNetworkReply>> replies = m_activeReplies;
+    m_activeReplies.clear();
+    for (const QPointer<QNetworkReply> &reply : replies) {
+        if (reply) {
+            disconnect(reply, nullptr, this, nullptr);
+            reply->abort();
+            reply->deleteLater();
+        }
+    }
+
+    m_cascadeQueries.clear();
+    m_cascadeStep = 0;
+    resetSearchState();
+}
+
+void BaseMetadataProvider::resetSearchState() {
+}
+
+QNetworkReply* BaseMetadataProvider::trackReply(QNetworkReply *reply, quint64 generation) {
+    if (!reply) {
+        return nullptr;
+    }
+    reply->setProperty("smartripper_search_generation", QVariant::fromValue<qulonglong>(generation));
+    m_activeReplies.append(QPointer<QNetworkReply>(reply));
+    return reply;
+}
+
+quint64 BaseMetadataProvider::generationForReply(QNetworkReply *reply) const {
+    if (!reply) {
+        return 0;
+    }
+    const QVariant value = reply->property("smartripper_search_generation");
+    return value.isValid() ? value.toULongLong() : m_searchGeneration;
+}
+
+bool BaseMetadataProvider::isReplyCurrent(QNetworkReply *reply) const {
+    return reply && isCurrentSearch(generationForReply(reply));
+}
+
+void BaseMetadataProvider::publishResult(const MediaMetadata &metadata, quint64 generation) {
+    if (!isCurrentSearch(generation)) {
+        return;
+    }
+    m_usesGenerationGuardedResults = true;
+    emit resultReadyForSearch(generation, metadata);
+    emit resultReady(metadata);
+}
+
+void BaseMetadataProvider::publishError(const QString &errorString, quint64 generation) {
+    if (!isCurrentSearch(generation)) {
+        return;
+    }
+    m_usesGenerationGuardedResults = true;
+    emit errorOccurredForSearch(generation, errorString);
+    emit errorOccurred(errorString);
 }
 
 QNetworkRequest BaseMetadataProvider::createRequest(const QUrl &url) const {
@@ -66,7 +140,7 @@ void BaseMetadataProvider::executeNextCascadeStep() {
         search(query, m_isCurrentSeries);
     } else {
         qWarning() << "[" << providerName() << "] Alle Kaskadenstufen erfolglos.";
-        emit errorOccurred(providerName() + ": Keine Treffer nach allen Kaskadenstufen.");
+        publishError(providerName() + ": Keine Treffer nach allen Kaskadenstufen.", m_searchGeneration);
     }
 }
 

@@ -28,16 +28,26 @@ class Backend : public QObject {
 
     Q_PROPERTY(StreamManager* streamManager READ streamManager CONSTANT)
     Q_PROPERTY(FilterManager* filterManager READ filterManager CONSTANT)
-    Q_PROPERTY(CodecManager* codecManager CONSTANT)
+    Q_PROPERTY(CodecManager* codecManager READ codecManager CONSTANT)
     Q_PROPERTY(MediaJobManager* mediaJobManager READ mediaJobManager CONSTANT)
     Q_PROPERTY(WorkspaceManager* workspaceManager READ workspaceManager CONSTANT)
     Q_PROPERTY(DerWaechterImWasser* derWaechterImWasser READ derWaechterImWasser CONSTANT)
     Q_PROPERTY(QAbstractItemModel* streamModel READ streamModel CONSTANT)
 
     Q_PROPERTY(int operationMode READ operationMode WRITE setOperationMode NOTIFY operationModeChanged)
+    Q_PROPERTY(bool modeLocked READ modeLocked NOTIFY modeLockedChanged)
     Q_PROPERTY(bool isOnline READ isOnline NOTIFY onlineChanged)
     Q_PROPERTY(QVector<DriveManager*> drives READ drives NOTIFY drivesChanged)
     Q_PROPERTY(EpisodeTreeManager* episodeTreeManager READ episodeTreeManager CONSTANT)
+
+    Q_PROPERTY(bool hasValidSource READ hasValidSource NOTIFY hasValidSourceChanged)
+    Q_PROPERTY(bool hasValidTarget READ hasValidTarget NOTIFY hasValidTargetChanged)
+    Q_PROPERTY(bool canStart READ canStart NOTIFY canStartChanged)
+    Q_PROPERTY(QString targetPath READ targetPath WRITE setTargetPath NOTIFY targetPathChanged)
+
+    Q_PROPERTY(QString activeStreamType READ activeStreamType NOTIFY activeStreamChanged)
+    Q_PROPERTY(QString activeStreamId READ activeStreamId NOTIFY activeStreamChanged)
+    Q_PROPERTY(QVariantList availableCodecs READ availableCodecs NOTIFY availableCodecsChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -57,7 +67,19 @@ public:
     QAbstractItemModel* streamModel() const;
 
     int operationMode() const;
-    void setOperationMode(int mode);
+    Q_INVOKABLE bool setOperationMode(int mode);
+    bool modeLocked() const;
+
+    bool hasValidSource() const { return m_hasValidSource; }
+    bool hasValidTarget() const { return m_hasValidTarget; }
+    bool canStart() const { return hasValidSource() && m_hasValidTarget && !modeLocked(); }
+
+    QString targetPath() const { return m_targetPath; }
+    void setTargetPath(const QString &path);
+
+    QString activeStreamType() const { return m_activeStreamType; }
+    QString activeStreamId() const { return m_activeStreamId; }
+    QVariantList availableCodecs() const;
 
     QVector<DriveManager*> drives() const;
     bool isOnline() const;
@@ -83,10 +105,20 @@ public:
     Q_INVOKABLE void removeSelectedFilter();
     Q_INVOKABLE void selectStreamForCodec(int index);
     Q_INVOKABLE void prepareCodecOptionsForActiveStream();
+    Q_INVOKABLE bool saveCodecConfiguration(const QString &streamId, const QString &codecId, const QString &preset);
+    Q_INVOKABLE void addFilterToActiveStream(const QString &filterId);
+    Q_INVOKABLE bool startRip(const QString &projectName = QString(), const QString &targetPath = QString());
 
 signals:
     void appendToConsole(const QString &message);
     void operationModeChanged();
+    void modeLockedChanged();
+    void hasValidSourceChanged();
+    void hasValidTargetChanged();
+    void canStartChanged();
+    void targetPathChanged();
+    void activeStreamChanged();
+    void availableCodecsChanged();
     void showAppDialog(const QString &title, const QString &message, int warningLevel, bool showCancel);
     void onlineChanged();
     void drivesChanged();
@@ -99,6 +131,11 @@ private slots:
 
 private:
     bool validateDiscIndexVsTitle(int discIndex, const QString &title);
+    void updateActiveStreamProperties();
+    void refreshStreamsFromActiveJob();
+    void updateSourceValidity();
+    void updateTargetValidity(bool valid);
+    int activeStreamIndexForId(const QString &streamId) const;
 
     TreeManager *m_treeManager = nullptr;
     StreamManager *m_streamManager = nullptr;
@@ -116,5 +153,10 @@ private:
 
     int m_discIndex = 0;
     int m_operationMode = 0;
+    QString m_targetPath;
+    bool m_hasValidSource = false;
+    bool m_hasValidTarget = false;
+    QString m_activeStreamType = QStringLiteral("VIDEO");
+    QString m_activeStreamId;
     QUrl m_pendingFileUrl;
 };
